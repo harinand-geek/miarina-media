@@ -4,7 +4,6 @@ import 'package:miarina_media/engine/media_engine.dart';
 import 'package:miarina_media/features/online/native_online.dart';
 import 'package:miarina_media/features/online/online_data.dart';
 import 'package:miarina_media/features/online/online_playback.dart';
-import 'package:miarina_media/src/rust/api/online.dart' show OnlineTrack;
 
 class FakeNative implements NativeOnline {
   FakeNative({this.fail});

@@ -6,9 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../src/rust/api/online.dart' show OnlineTrack;
 import 'online_data.dart' show OnlineFailure, OnlineFailureKind;
+import 'online_helper.dart';
 
-/// Online listening found in the app's own process (Android: NewPipeOnline.kt,
-/// decision 0013): 2 to 4 s per stream instead of 15 to 30 s with yt-dlp.
+/// Online listening found by NewPipeExtractor (Android: NewPipeOnline.kt in
+/// the app's process; Windows: online_helper.dart; decision 0013): 2 to 4 s per stream instead of 15 to 30 s with yt-dlp.
 /// yt-dlp stays the fallback when this fails.
 @immutable
 class NativeStream {
@@ -93,9 +94,13 @@ class NewPipeOnline implements NativeOnline {
   }
 }
 
-final nativeOnlineProvider = Provider<NativeOnline?>(
-  (_) => Platform.isAndroid ? NewPipeOnline() : null,
-);
+/// Android: in the app's process; Windows: the helper shipped in
+/// tools/online (none in a development build: yt-dlp only).
+final nativeOnlineProvider = Provider<NativeOnline?>((_) {
+  if (Platform.isAndroid) return NewPipeOnline();
+  if (Platform.isWindows) return HelperOnline.find();
+  return null;
+});
 
 /// Tries [native] first, then [fallback] (yt-dlp), unless the request was
 /// canceled; the fallback's own failure is the one shown.

@@ -1,0 +1,39 @@
+Miarina Media - online listening helper (tools/online/)
+======================================================
+
+For online listening, Miarina Media runs a small Java program
+(tools/online/lib/online-helper.jar, part of Miarina Media, GPL-3.0) with a
+reduced Java runtime (tools/online/runtime/). It uses the libraries below,
+unmodified, each taken from the official release and checked against a
+pinned SHA-256 digest before being packaged.
+
+NewPipeExtractor v0.27.0  (lib/NewPipeExtractor-v0.27.0.jar)
+  License: GNU General Public License, version 3 or later (GPL-3.0.txt)
+  Source:  https://github.com/TeamNewPipe/NewPipeExtractor/tree/v0.27.0
+
+nanojson (TeamNewPipe fork, e9d656d)  (lib/nanojson-e9d656d.jar)
+  License: Apache License 2.0 or MIT (dual)
+  Source:  https://github.com/TeamNewPipe/nanojson
+
+jsoup 1.23.2  (lib/jsoup-1.23.2.jar)
+  License: MIT
+  Source:  https://github.com/jhy/jsoup
+
+Rhino 1.8.1 and rhino-engine 1.8.1  (lib/rhino-*.jar)
+  License: Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/)
+  Source:  https://github.com/mozilla/rhino (tag Rhino1_8_1_Release);
+           source jars on Maven Central (org.mozilla:rhino:1.8.1)
+
+protobuf-javalite 4.36.2  (lib/protobuf-javalite-4.36.2.jar)
+  License: BSD 3-Clause
+  Source:  https://github.com/protocolbuffers/protobuf
+
+JSR-305 annotations 3.0.2  (lib/jsr305-3.0.2.jar)
+  License: BSD 3-Clause
+  Source:  https://github.com/findbugsproject/findbugs
+
+Java runtime  (runtime/)
+  A reduced image of Eclipse Temurin (OpenJDK) 17 made with jlink.
+  License: GNU General Public License, version 2, with the Classpath
+  Exception; the notices of each module are in runtime/legal/.
+  Source:  https://github.com/adoptium/jdk17u
