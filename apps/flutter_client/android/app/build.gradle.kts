@@ -47,6 +47,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // NewPipeExtractor uses java.time, absent below Android 8 (minSdk 24).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -127,4 +129,9 @@ dependencies {
     implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
     // Must match rustls-platform-verifier-android in Cargo.lock (0.2.0).
     implementation("org.rustls:rustls-platform-verifier:0.2.0")
+    // Online listening (decision 0013): YouTube search and streams in the
+    // app's process, a few seconds faster than yt-dlp each time; yt-dlp
+    // stays for Obtenir and as the fallback. GPL-3.0, like the app.
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
 }

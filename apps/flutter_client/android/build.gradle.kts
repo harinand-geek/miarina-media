@@ -8,6 +8,13 @@ allprojects {
             url = uri("https://github.com/rustls/rustls-platform-verifier/raw/maven-archive/android-release-support/maven/")
             content { includeGroup("org.rustls") }
         }
+        // NewPipeExtractor (decision 0013: online listening on Android) and
+        // its nanojson, built by JitPack from TeamNewPipe's tags. Restricted
+        // to that group.
+        maven {
+            url = uri("https://jitpack.io")
+            content { includeGroup("com.github.TeamNewPipe") }
+        }
     }
 }
 

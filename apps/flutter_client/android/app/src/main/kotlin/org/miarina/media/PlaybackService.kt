@@ -7,6 +7,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -33,7 +34,7 @@ class PlaybackService : MediaLibraryService() {
     // Files, content URIs and streams as before; an online stream also gets
     // the headers it was resolved with (OnlineHeaders, decision 0011).
     val data = ResolvingDataSource.Factory(DefaultDataSource.Factory(this)) { spec ->
-      OnlineHeaders.of(spec.uri)?.let { spec.withAdditionalHeaders(it) } ?: spec
+      withYoutubeRange(OnlineHeaders.of(spec.uri)?.let { spec.withAdditionalHeaders(it) } ?: spec)
     }
     val player = ExoPlayer.Builder(this)
       .setMediaSourceFactory(DefaultMediaSourceFactory(data))
@@ -70,6 +71,35 @@ class PlaybackService : MediaLibraryService() {
         PlayerWidget.setPlaying(this@PlaybackService, isPlaying)
       }
     })
+  }
+
+  /**
+   * YouTube serves a stream read in one go about 25 times slower than one
+   * asked for by range (3.4 MB in 108 s against 4.8 s, measured
+   * 2026-11-28): each read of a googlevideo stream asks for its bytes with
+   * `range=` in the URL, which the server answers in full from there.
+   */
+  @OptIn(UnstableApi::class)
+  private fun withYoutubeRange(spec: DataSpec): DataSpec {
+    val uri = spec.uri
+    val host = uri.host ?: return spec
+    if (uri.scheme != "https" || !host.endsWith(".googlevideo.com") ||
+      uri.path != "/videoplayback" || uri.getQueryParameter("range") != null
+    ) {
+      return spec
+    }
+    val size = uri.getQueryParameter("clen")?.toLongOrNull() ?: return spec
+    val start = spec.position
+    if (start >= size) return spec
+    val end = if (spec.length != C.LENGTH_UNSET.toLong()) {
+      minOf(start + spec.length, size) - 1
+    } else {
+      size - 1
+    }
+    return spec.buildUpon()
+      .setUri(uri.buildUpon().appendQueryParameter("range", "$start-$end").build())
+      .setPosition(0)
+      .build()
   }
 
   override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session

@@ -14,6 +14,7 @@ import '../../src/rust/frb_generated.dart';
 import '../get/get_data.dart';
 import '../library/library_data.dart' show queueEntryOf;
 import '../playback/playback.dart';
+import 'native_online.dart';
 import 'online_data.dart';
 
 /// Online entries in the player (decision 0011). An entry keeps
@@ -52,6 +53,26 @@ class RustOnlineStreams implements OnlineStreams {
     bool fresh = false,
     bool ahead = false,
     bool clip = false,
+  }) async {
+    final native = _ref.read(nativeOnlineProvider);
+    return nativeFirst(
+      native == null
+          ? null
+          : () async {
+              final s = await native.resolve(videoId, clip: clip, fresh: fresh);
+              return source.withStream(s.url, mimeType: s.mime);
+            },
+      () => _ytdlp(source, videoId, fresh: fresh, ahead: ahead, clip: clip),
+    );
+  }
+
+  /// The same with yt-dlp (Windows, and Android's fallback).
+  Future<MediaSource> _ytdlp(
+    MediaSource source,
+    String videoId, {
+    required bool fresh,
+    required bool ahead,
+    required bool clip,
   }) async {
     if (!RustLib.instance.initialized) {
       throw const OnlineFailure(OnlineFailureKind.tools);

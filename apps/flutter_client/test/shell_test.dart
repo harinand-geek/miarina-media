@@ -14,6 +14,8 @@ import 'package:miarina_media/features/home/mix_screen.dart';
 import 'package:miarina_media/features/home/month_recap.dart';
 import 'package:miarina_media/features/import/import_data.dart';
 import 'package:miarina_media/features/library/library_data.dart';
+import 'package:miarina_media/features/library/phone_library.dart'
+    show PhoneTrackRow;
 import 'package:miarina_media/features/now_playing/lyrics_view.dart';
 import 'package:miarina_media/features/playback/listen_months.dart';
 import 'package:miarina_media/features/playback/playback.dart';
@@ -586,9 +588,12 @@ void main() {
       expect(engine.opened, isEmpty, reason: 'nothing plays yet');
       expect(find.text('Seuil'), findsOneWidget);
       expect(find.text('Lecture'), findsOneWidget);
-      await tester.tap(find.text('Seuil'));
+      // The mix's order follows the time of day: its first row.
+      final row = find.byType(PhoneTrackRow).first;
+      final title = tester.widget<PhoneTrackRow>(row).item.title;
+      await tester.tap(row);
       await settle(tester);
-      expect(Uri.decodeFull(engine.opened.single.uri.path), contains('Seuil'));
+      expect(Uri.decodeFull(engine.opened.single.uri.path), contains(title));
     });
   });
 }

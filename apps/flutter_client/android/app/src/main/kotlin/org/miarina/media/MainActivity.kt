@@ -21,6 +21,7 @@ class MainActivity : FlutterActivity() {
   private var homeWidget: HomeWidgetChannel? = null
   private var alarm: AlarmChannel? = null
   private var auto: AutoChannel? = null
+  private var newPipe: NewPipeOnline? = null
 
   @Volatile
   private var uiShown = false
@@ -96,6 +97,7 @@ class MainActivity : FlutterActivity() {
     homeWidget = HomeWidgetChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     alarm = AlarmChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     auto = AutoChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+    newPipe = NewPipeOnline(flutterEngine.dartExecutor.binaryMessenger)
   }
 
   override fun onPause() {
@@ -174,6 +176,8 @@ class MainActivity : FlutterActivity() {
     alarm = null
     auto?.dispose()
     auto = null
+    newPipe?.dispose()
+    newPipe = null
     super.cleanUpFlutterEngine(flutterEngine)
   }
 

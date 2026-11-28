@@ -9,6 +9,7 @@ import '../../src/rust/frb_generated.dart';
 import '../get/get_data.dart';
 import '../library/library_data.dart' show dbPathProvider;
 import '../playback/settings_store.dart';
+import 'native_online.dart';
 
 export '../../src/rust/api/online.dart' show OnlineOffer, OnlineTrack;
 
@@ -99,17 +100,23 @@ class RustOnlineApi implements OnlineApi {
     int limit = 20,
     bool background = false,
   }) async {
-    // The extractor belongs to Obtenir, started with the app.
-    await _ref.read(downloadsProvider.notifier).started;
-    try {
-      return (await onlineSearch(
-        query: query,
-        limit: limit,
-        background: background,
-      )).tracks;
-    } catch (e) {
-      throw OnlineFailure.of(e);
-    }
+    final native = _ref.read(nativeOnlineProvider);
+    return nativeFirst(
+      native == null ? null : () => native.search(query, limit: limit),
+      () async {
+        // The extractor belongs to Obtenir, started with the app.
+        await _ref.read(downloadsProvider.notifier).started;
+        try {
+          return (await onlineSearch(
+            query: query,
+            limit: limit,
+            background: background,
+          )).tracks;
+        } catch (e) {
+          throw OnlineFailure.of(e);
+        }
+      },
+    );
   }
 
   @override
