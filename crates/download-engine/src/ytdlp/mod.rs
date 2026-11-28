@@ -37,7 +37,9 @@ const ANALYZE_TIMEOUT: Duration = Duration::from_secs(90);
 /// Online listening: a search or a stream resolution the listener waits for
 /// (Python yt-dlp on Android starts slower than the Windows build).
 const SEARCH_TIMEOUT: Duration = Duration::from_secs(30);
-const RESOLVE_TIMEOUT: Duration = Duration::from_secs(30);
+/// A stream takes 8 to 15 s to find on a computer with QuickJS (measured
+/// 2026-11-28), more on a slow phone: 30 s failed too often.
+const RESOLVE_TIMEOUT: Duration = Duration::from_secs(60);
 const STDERR_TAIL: usize = 30;
 const MAX_LINE: usize = 4096;
 /// Prefix of the progress lines we ask yt-dlp to print.
@@ -60,7 +62,14 @@ fn base_args(components: &Components) -> Vec<String> {
         components.cache_dir().to_string_lossy().into_owned(),
     ];
     // Without a JavaScript runtime YouTube throttles downloads (measured
-    // 2.4x slower) and may hide formats; see docs/decisions/0002.
+    // 2.4x slower) and may hide formats; see docs/decisions/0002. A faster
+    // runtime installed on the computer comes first (decision 0013).
+    if let Some((name, path)) = system_js_runtime() {
+        args.extend([
+            "--js-runtimes".into(),
+            format!("{name}:{}", path.to_string_lossy()),
+        ]);
+    }
     if let Some(qjs) = components.quickjs() {
         args.extend([
             "--js-runtimes".into(),
@@ -68,6 +77,35 @@ fn base_args(components: &Components) -> Vec<String> {
         ]);
     }
     args
+}
+
+/// Deno or Node installed on the computer (Windows), found once in `PATH`:
+/// they solve YouTube's challenge about twice as fast as the bundled
+/// QuickJS (8 s against 15 s per stream, measured 2026-11-28). QuickJS is
+/// still given after it, for yt-dlp to fall back on.
+fn system_js_runtime() -> Option<(&'static str, PathBuf)> {
+    #[cfg(windows)]
+    {
+        static FOUND: std::sync::OnceLock<Option<(&'static str, PathBuf)>> =
+            std::sync::OnceLock::new();
+        FOUND
+            .get_or_init(|| {
+                let path = std::env::var_os("PATH")?;
+                [("deno", "deno.exe"), ("node", "node.exe")]
+                    .into_iter()
+                    .find_map(|(name, exe)| {
+                        std::env::split_paths(&path)
+                            .map(|dir| dir.join(exe))
+                            .find(|p| p.is_absolute() && p.is_file())
+                            .map(|p| (name, p))
+                    })
+            })
+            .clone()
+    }
+    #[cfg(not(windows))]
+    {
+        None
+    }
 }
 
 /// Reads one line of untrusted subprocess output. Invalid UTF-8 is replaced
@@ -929,18 +967,31 @@ mod tests {
     fn javascript_runtime_is_passed_only_when_installed() {
         let dir = tempfile::tempdir().unwrap();
         let components = Components::new(dir.path().to_path_buf()).unwrap();
-        assert!(!base_args(&components).contains(&"--js-runtimes".to_owned()));
+        let runtimes = |args: &[String]| -> Vec<String> {
+            args.windows(2)
+                .filter(|w| w[0] == "--js-runtimes")
+                .map(|w| w[1].clone())
+                .collect()
+        };
+        // Only a runtime installed on the computer (Deno or Node), if any.
+        let system: Vec<String> = system_js_runtime()
+            .map(|(name, p)| format!("{name}:{}", p.to_string_lossy()))
+            .into_iter()
+            .collect();
+        assert_eq!(runtimes(&base_args(&components)), system);
 
         let bundled = dir.path().join("bundled");
         let qjs_dir = bundled.join("quickjs").join("2aeabf0092c3262d");
         std::fs::create_dir_all(&qjs_dir).unwrap();
         std::fs::write(qjs_dir.join("qjs.exe"), b"exe").unwrap();
         let args = base_args(&components.with_bundled(bundled));
-        let at = args.iter().position(|a| a == "--js-runtimes").unwrap();
-        assert_eq!(
-            args[at + 1],
-            format!("quickjs:{}", qjs_dir.join("qjs.exe").to_string_lossy())
-        );
+        // The computer's runtime first, the bundled QuickJS to fall back on.
+        let mut expected = system;
+        expected.push(format!(
+            "quickjs:{}",
+            qjs_dir.join("qjs.exe").to_string_lossy()
+        ));
+        assert_eq!(runtimes(&args), expected);
     }
 
     #[test]

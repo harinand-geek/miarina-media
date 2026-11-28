@@ -571,11 +571,14 @@ void main() {
       expect(find.byKey(const ValueKey('resolving')), findsNothing);
     });
 
-    testWidgets('the first result is prepared; the next one too', (
+    testWidgets('the first results are prepared; the next one too', (
       tester,
     ) async {
       await pumpApp(tester, start: '${Routes.online}?q=zanak');
-      expect(streams.aheadCalls, [first], reason: 'likeliest click');
+      expect(streams.aheadCalls.first, first, reason: 'likeliest click first');
+      expect(streams.aheadCalls, contains(second), reason: 'the first three');
+      expect(streams.aheadCalls.length, lessThanOrEqualTo(3));
+      streams.aheadCalls.clear();
       await tester.tap(find.text('SAKATÉ BOY - Zanak Antesaka'));
       await settleOnline(tester);
       expect(streams.aheadCalls, contains(second), reason: 'next track');

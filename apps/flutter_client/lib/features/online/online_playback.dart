@@ -143,7 +143,10 @@ final onlineThumbnailProvider = FutureProvider.family<String?, String>(
   retry: (_, _) => null,
 );
 
-/// Finds [videoId]'s stream ahead (the first result of a search): a
+/// Results of a search whose streams are found ahead.
+const onlinePrepared = 3;
+
+/// Finds [videoId]'s stream ahead (the first results of a search): a
 /// click on it then plays at once. Failures are left to the click.
 void prepareOnline(WidgetRef ref, String videoId) => unawaited(
   ref

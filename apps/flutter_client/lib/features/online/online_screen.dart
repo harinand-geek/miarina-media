@@ -15,7 +15,7 @@ import '../library/groups.dart' show LibraryMessage;
 import '../../src/rust/api/library.dart' show LibraryItem;
 import 'online_data.dart';
 import 'online_obtain.dart' show onlineLocalKey, onlineLocalProvider;
-import 'online_playback.dart' show prepareOnline;
+import 'online_playback.dart' show onlinePrepared, prepareOnline;
 import 'online_widgets.dart';
 
 /// Typing pause before searching YouTube: each search starts the extractor,
@@ -210,13 +210,13 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
           onlineLocalProvider(onlineLocalKey(tracks.map((x) => x.videoId))),
         );
         final local = obtained.value ?? const <String, LibraryItem>{};
-        // The first result is the likeliest click: its stream is found
-        // now, so it plays at once (once known not to be obtained already).
+        // The first results are the likeliest clicks: their streams are
+        // found now, one after the other, so a tap on one plays at once
+        // (once known not to be obtained already).
         if (_prepared != q && results.hasValue && obtained.hasValue) {
           _prepared = q;
-          final first = tracks.first;
-          if (!local.containsKey(first.videoId)) {
-            prepareOnline(ref, first.videoId);
+          for (final tr in tracks.take(onlinePrepared)) {
+            if (!local.containsKey(tr.videoId)) prepareOnline(ref, tr.videoId);
           }
         }
         final more =
