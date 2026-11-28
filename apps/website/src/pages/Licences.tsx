@@ -74,6 +74,17 @@ export function Licences() {
             pour certains sites (YouTube). Source :{' '}
             <a href="https://github.com/quickjs-ng/quickjs">github.com/quickjs-ng/quickjs</a>.
           </li>
+          <li>
+            <strong>Écoute en ligne</strong> (dossier <span className="mono">tools/online</span>) :{' '}
+            <strong>NewPipeExtractor</strong> v0.27.0 — GNU GPL 3.0 ou ultérieure (
+            <a href="https://github.com/TeamNewPipe/NewPipeExtractor">
+              github.com/TeamNewPipe/NewPipeExtractor
+            </a>
+            ), avec Rhino 1.8.1 (MPL 2.0), jsoup 1.23.2 (MIT), nanojson (Apache 2.0 ou MIT),
+            protobuf-javalite 4.36.2 et JSR-305 (BSD). Ils tournent dans un environnement Java
+            réduit tiré d’Eclipse Temurin 17 (OpenJDK, GPL 2.0 avec l’exception Classpath ; les
+            avis de chaque module sont dans son dossier <span className="mono">legal</span>).
+          </li>
         </ul>
 
         <h2>Application Android</h2>
@@ -81,7 +92,8 @@ export function Licences() {
           Elle est construite avec Flutter (licence BSD) et flutter_rust_bridge (MIT). Son lecteur
           utilise AndroidX Media3 1.11.1 (Apache 2.0), dont son module HLS pour les clips en ligne, et son interface les icônes Phosphor (MIT).
           L’APK intègre youtubedl-android 0.18.1 (Python, FFmpeg, QuickJS) et yt-dlp 2026.08.19,
-          sous leurs propres licences. L’inventaire des sources correspondant exactement aux
+          sous leurs propres licences, ainsi que NewPipeExtractor v0.27.0 (GPL 3.0 ou ultérieure)
+          avec Rhino (MPL 2.0), jsoup (MIT), nanojson et protobuf-javalite pour l’écoute en ligne. L’inventaire des sources correspondant exactement aux
           bibliothèques natives de youtubedl-android reste incomplet.
         </p>
 

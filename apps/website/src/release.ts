@@ -11,12 +11,12 @@ export interface ReleaseFile {
 }
 
 export const RELEASE = {
-  version: '0.3.0',
+  version: '0.3.2',
   windows: {
-    version: '0.3.0',
-    name: 'MiarinaMedia-0.3.0-x64-setup.exe',
-    size: '113,6 Mio',
-    sha256: '82230c2cb5547aa35f5a8da0a139ff06f377a01ff4ffb741ee3f114df28dba84',
+    version: '0.3.2',
+    name: 'MiarinaMedia-0.3.2-x64-setup.exe',
+    size: '131,3 Mio',
+    sha256: 'f7c87547fba6dd479d0b13757b43e59e18fbd5be3902e646a4cd0cd6b7b32cd9',
   } satisfies ReleaseFile,
   /** Windows on the Beta channel, offered next to the stable build. */
   beta: {
@@ -33,10 +33,10 @@ export const RELEASE = {
     sha256: 'c58a620258ddf02417759d1249187e2acd4d71a3463c8e73b56d82d36aeb73be',
   } satisfies ReleaseFile,
   android: {
-    version: '0.3.0',
-    name: 'MiarinaMedia-0.3.0.apk',
-    size: '65,2 Mio',
-    sha256: 'fc7e329635e410b459235ca20448016d9d59decd9f08f6f100070e3d29c19ff5',
+    version: '0.3.2',
+    name: 'MiarinaMedia-0.3.2.apk',
+    size: '66,2 Mio',
+    sha256: '478e67d0a80817246ea6ca52d76d11c9e42ddc0084357dcb1827db3af4b47690',
   } satisfies ReleaseFile,
 };
 
@@ -65,9 +65,28 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    name: '0.3.2 · Windows et Android',
+    date: '28 novembre 2026',
+    current: true,
+    items: [
+      'En ligne plus rapide et plus fiable : un titre se lance en quelques secondes ; les premiers résultats sont préparés pendant que vous les regardez',
+      'Voir le clip sans coupure : la musique continue pendant que le clip arrive, puis il reprend au même moment',
+      'Barre de lecture : la partie déjà chargée s’affiche en clair devant la position',
+      'L’app apprend vos goûts sur l’appareil : titres écoutés jusqu’au bout ou passés, titres écoutés ensemble',
+      'Lecture aléatoire intelligente : jamais deux fois le même artiste à la suite, vos titres préférés plus souvent',
+      'Radio d’un titre, et la musique continue avec des titres proches quand la file se termine (réglages pour les désactiver)',
+      'Mix du moment (matin, après-midi, soir, nuit) selon vos habitudes ; les mix et suggestions s’ouvrent d’abord sur leurs titres',
+      'Votre mois : temps d’écoute, jours, artistes et titres les plus écoutés, mois par mois',
+      'Recherche tolérante aux fautes de frappe',
+      'Égaliseur retenu pour chaque sortie : haut-parleur, casque filaire, chaque appareil Bluetooth',
+      'Réveil en musique : heure, jours, mix du jour ou favoris, son progressif',
+      'Android : widget de lecture sur l’écran d’accueil, et Android Auto (listes à parcourir)',
+      'Android : en baissant le lecteur, le vinyle et les paroles rejoignent aussi le mini-lecteur',
+    ],
+  },
+  {
     name: '0.3.0 · Windows et Android',
     date: '26 novembre 2026',
-    current: true,
     items: [
       'En ligne : cherchez un titre ou un artiste et écoutez-le tout de suite dans le lecteur de l’app, sans le télécharger',
       'En ligne s’ouvre sur des grilles de clips : nouveautés, et d’après votre dernière recherche',

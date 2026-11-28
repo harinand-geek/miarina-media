@@ -2,6 +2,18 @@
 
 Préversions publiées sur https://media.miarina.org. Depuis la 0.1.7, recherche automatique et téléchargement des mises à jour dans les réglages, puis installation à la demande. L’installateur Windows n’est pas signé avec Authenticode.
 
+## Windows et Android 0.3.2 — 2026-11-28
+
+Décision 0013 : goûts appris sur l'appareil, lecture aléatoire intelligente, radio d'un titre, suite automatique, mix du moment (matin, après-midi, soir, nuit) et listes suggérées qui s'ouvrent d'abord, rétrospective du mois, recherche tolérante aux fautes, égaliseur par sortie, réveil en musique, widget d'écran d'accueil et Android Auto (Android) ; écoute en ligne avec NewPipeExtractor (Android dans l'app, Windows dans un petit processus Java livré avec un environnement réduit), yt-dlp en secours ; flux YouTube demandés par plages (Android) ; partie chargée sur la barre de lecture ; passage au clip sans coupure. Pas de changement de schéma de la base. Android Stable `org.miarina.media`, versionCode 2014, ARM64, même certificat (`11de8715…6479e1`). **Deux permissions ajoutées** pour le réveil : `SCHEDULE_EXACT_ALARM` (Android 12+ la demande une fois) et `RECEIVE_BOOT_COMPLETED`. L'installateur Windows passe de 113,8 à 131,3 Mio (environnement Java réduit de 29 Mo et bibliothèques de l'écoute en ligne). La 0.3.1 n'a pas été publiée : elle a seulement été installée sur le PC et le téléphone du propriétaire.
+
+| Fichier | Octets | SHA-256 |
+|---|---:|---|
+| MiarinaMedia-0.3.2-x64-setup.exe | 137708463 | f7c87547fba6dd479d0b13757b43e59e18fbd5be3902e646a4cd0cd6b7b32cd9 |
+| MiarinaMedia-0.3.2.apk | 69455316 | 478e67d0a80817246ea6ca52d76d11c9e42ddc0084357dcb1827db3af4b47690 |
+| MiarinaMedia-0.3.2-website.tar.gz | — | 804187efed62fa2623d3110f5d02ac73e100ddfae3c9722a9fca886254fb512b |
+
+Validation : 378 tests Flutter, tests Rust (download-engine, storage, pont), clippy, `flutter analyze`, TypeScript du site ; test d'intégration du processus Java empaqueté (recherche, flux, identifiant refusé, arrêt et relance). Mesures (PC du propriétaire, connexion lente le soir) : un flux YouTube en 6 s avec le processus Java chaud contre 10,6 à 14 s avec yt-dlp et Node ; sur la JVM de bureau plus tôt, 2,5 à 3,8 s. Le propriétaire a essayé la 0.3.1 sur le Redmi (écoute en ligne) : « c'est bon ». Installateur 0.3.2 installé en silence sur le PC du propriétaire (retour 0, version 0.3.2, données gardées, appli lancée). **Non testé** : machine Windows propre, Android Auto (pas de Desktop Head Unit), widget et réveil sur téléphone, mise à jour par Réglages › Mises à jour. Installateur non signé Authenticode.
+
 ## Windows et Android 0.3.0 — 2026-11-26
 
 Décision 0011 : écoute en ligne dans le lecteur de l'app, grilles de clips, voir le clip, Obtenir (Original, MP3 320, MP3 128) et obtention automatique en option, paroles automatiques (sous-titres YouTube, LRCLIB, Tononkira lu deux fois pour retirer les mots parasites), recherche manuelle, web et import .lrc, remplacer ou supprimer des paroles gardées ; thème sombre neutre, logos des sites, vol de la pochette et du titre vers le mini-lecteur (Android), écoutes en ligne dans les statistiques. Pas de changement de schéma de la base. Android Stable `org.miarina.media`, versionCode 2012, ARM64, même certificat (`11de8715…6479e1`), aucune permission ajoutée. La recherche de sous-titres OpenSubtitles n'est pas incluse (clé hors dépôt, version suivante).
