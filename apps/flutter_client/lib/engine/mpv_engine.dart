@@ -304,6 +304,8 @@ class MpvEngine implements MediaEngine {
         }),
       )
       ..add(s.buffering.listen((b) => _emit(_state.copyWith(buffering: b))))
+      // How far it is loaded: kept, shown with the next position.
+      ..add(s.buffer.listen((b) => _state = _state.copyWith(buffered: b)))
       ..add(
         s.volume.listen(
           (v) => _emit(_state.copyWith(volume: (v / 100).clamp(0.0, 1.0))),

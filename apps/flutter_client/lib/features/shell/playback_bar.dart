@@ -353,6 +353,9 @@ class _Seek extends ConsumerWidget {
             Expanded(
               child: ExpressiveSlider(
                 value: ratio,
+                buffered: total > Duration.zero
+                    ? snap.buffered.inMilliseconds / total.inMilliseconds
+                    : null,
                 wavy: true,
                 playing: snap.isPlaying && !snap.buffering,
                 bpm: uri == null

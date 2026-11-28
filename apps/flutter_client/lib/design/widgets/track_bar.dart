@@ -19,7 +19,11 @@ class TrackBar extends StatefulWidget {
     this.step = 0.05,
     this.thumbAlways = true,
     this.height = 20,
+    this.buffered,
   });
+
+  /// 0..1: how far the file is loaded, drawn lighter after [value] (like
+  /// YouTube's bar); null when unknown.
 
   /// 0..1.
   final double value;
@@ -31,6 +35,7 @@ class TrackBar extends StatefulWidget {
   final double step;
   final bool thumbAlways;
   final double height;
+  final double? buffered;
 
   @override
   State<TrackBar> createState() => _TrackBarState();
@@ -119,6 +124,7 @@ class _TrackBarState extends State<TrackBar> {
                 builder: (context, t, _) => CustomPaint(
                   painter: _TrackPainter(
                     value: value,
+                    buffered: widget.buffered,
                     track: c.line,
                     fill: widget.fillColor,
                     thumb: c.fg,
@@ -148,9 +154,11 @@ class _TrackPainter extends CustomPainter {
     required this.thumb,
     required this.thumbRadius,
     this.focus,
+    this.buffered,
   });
 
   final double value;
+  final double? buffered;
   final Color track;
   final Color fill;
   final Color thumb;
@@ -167,6 +175,16 @@ class _TrackPainter extends CustomPainter {
       Paint()..color = track,
     );
     final x = size.width * value;
+    final b = buffered;
+    if (b != null && b > value) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, y - h / 2, size.width * b.clamp(0.0, 1.0), h),
+          r,
+        ),
+        Paint()..color = Color.lerp(track, const Color(0xFFFFFFFF), 0.35)!,
+      );
+    }
     if (x > 0) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromLTWH(0, y - h / 2, x, h), r),
@@ -199,6 +217,7 @@ class _TrackPainter extends CustomPainter {
   @override
   bool shouldRepaint(_TrackPainter old) =>
       old.value != value ||
+      old.buffered != buffered ||
       old.thumbRadius != thumbRadius ||
       old.fill != fill ||
       old.track != track ||

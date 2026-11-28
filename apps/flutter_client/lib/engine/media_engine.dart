@@ -230,6 +230,7 @@ class PlaybackSnapshot {
     this.position = Duration.zero,
     this.duration = Duration.zero,
     this.buffering = false,
+    this.buffered = Duration.zero,
     this.volume = 1,
     this.speed = 1,
     this.repeat = RepeatSetting.off,
@@ -248,6 +249,10 @@ class PlaybackSnapshot {
   final Duration position;
   final Duration duration;
   final bool buffering;
+
+  /// How far the file is loaded ahead (the seek bars' lighter part, like
+  /// YouTube's); zero when the engine does not say.
+  final Duration buffered;
   final double volume;
   final double speed;
   final RepeatSetting repeat;
@@ -284,6 +289,7 @@ class PlaybackSnapshot {
     Duration? position,
     Duration? duration,
     bool? buffering,
+    Duration? buffered,
     double? volume,
     double? speed,
     RepeatSetting? repeat,
@@ -302,6 +308,7 @@ class PlaybackSnapshot {
       position: position ?? this.position,
       duration: duration ?? this.duration,
       buffering: buffering ?? this.buffering,
+      buffered: buffered ?? this.buffered,
       volume: volume ?? this.volume,
       speed: speed ?? this.speed,
       repeat: repeat ?? this.repeat,

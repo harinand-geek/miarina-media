@@ -67,7 +67,12 @@ class ExpressiveSlider extends StatefulWidget {
     this.stroke = 5,
     this.bpm,
     this.position,
+    this.buffered,
   });
+
+  /// 0..1: how far the file is loaded, drawn lighter after [value] (like
+  /// YouTube's bar); null when unknown.
+  final double? buffered;
 
   /// Wave on the beat (vinyl handoff, 2026-11-25): with the track's tempo
   /// and the current [position], the wave moves one wavelength per beat
@@ -191,6 +196,7 @@ class _ExpressiveSliderState extends State<ExpressiveSlider> {
                       size: Size.infinite,
                       painter: _SliderPainter(
                         value: value,
+                        buffered: widget.buffered,
                         phase: _beat(phase, amp).$1,
                         amplitude: _beat(phase, amp).$2,
                         active: enabled
@@ -318,9 +324,11 @@ class _SliderPainter extends CustomPainter {
     required this.thumb,
     required this.thumbHeight,
     this.thumbWidth = 4,
+    this.buffered,
   });
 
   final double value;
+  final double? buffered;
   final double phase;
   final double amplitude;
   final Color active;
@@ -367,6 +375,15 @@ class _SliderPainter extends CustomPainter {
     if (start < right) {
       line.color = inactive;
       canvas.drawLine(Offset(start, mid), Offset(right, mid), line);
+      // Loaded ahead: lighter, up to where the file is loaded.
+      final b = buffered;
+      if (b != null && b > value) {
+        final to = math.min(right, left + (right - left) * b.clamp(0.0, 1.0));
+        if (to > start) {
+          line.color = Color.lerp(inactive, active, 0.45)!;
+          canvas.drawLine(Offset(start, mid), Offset(to, mid), line);
+        }
+      }
       if (right - start > stroke * 2) {
         canvas.drawCircle(
           Offset(right - half, mid),
@@ -397,6 +414,7 @@ class _SliderPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SliderPainter old) =>
       old.value != value ||
+      old.buffered != buffered ||
       old.phase != phase ||
       old.amplitude != amplitude ||
       old.active != active ||

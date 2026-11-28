@@ -771,6 +771,9 @@ class _Controls extends ConsumerWidget {
           value: total > Duration.zero
               ? position.inMilliseconds / total.inMilliseconds
               : 0.0,
+          buffered: total > Duration.zero
+              ? snap.buffered.inMilliseconds / total.inMilliseconds
+              : null,
           fillColor: c.coral,
           semanticLabel: t.seek,
           semanticValue: '${formatClock(position)} / ${formatClock(total)}',

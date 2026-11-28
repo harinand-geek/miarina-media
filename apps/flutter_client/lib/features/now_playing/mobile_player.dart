@@ -997,6 +997,9 @@ class _MobilePlayerState extends ConsumerState<MobilePlayer>
           children: [
             ExpressiveSlider(
               value: ratio,
+              buffered: total > Duration.zero
+                  ? snap.buffered.inMilliseconds / total.inMilliseconds
+                  : null,
               wavy: true,
               playing: snap.isPlaying && !snap.buffering,
               bpm: entry == null

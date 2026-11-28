@@ -824,6 +824,40 @@ void main() {
       // The rest of the queue stays.
       expect(container.read(queueProvider).upcoming, hasLength(4));
     });
+
+    testWidgets('the music goes on while the clip is found', (tester) async {
+      await pumpApp(tester, start: '${Routes.online}?q=zanak');
+      await tester.tap(find.text('SAKATÉ BOY - Zanak Antesaka'));
+      await settleOnline(tester);
+      final sound = engine.opened.single;
+      engine.emit(
+        PlaybackSnapshot(
+          status: PlaybackStatus.playing,
+          source: sound,
+          position: const Duration(seconds: 75),
+          duration: const Duration(minutes: 4),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MiarinaApp)),
+      );
+      container.read(routerProvider).go(Routes.now);
+      await settleOnline(tester);
+      streams.gate = Completer();
+      await tester.tap(find.text('Voir le clip').last);
+      await settleOnline(tester);
+      // Still the sound, still playing.
+      expect(engine.opened.single, sound);
+      expect(engine.current.isPlaying, isTrue);
+      // The music went on to 1:21 meanwhile.
+      engine.emit(
+        engine.current.copyWith(position: const Duration(seconds: 81)),
+      );
+      streams.gate!.complete();
+      await settleOnline(tester);
+      expect(engine.opened.last.uri, onlineClipUri('AAAAAAAAAAA'));
+      expect(engine.starts.last, const Duration(seconds: 81));
+    });
   });
 
   group('lyrics (lot 7)', () {

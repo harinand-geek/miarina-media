@@ -151,6 +151,9 @@ class Media3Engine implements MediaEngine {
           milliseconds: (m['durationMs'] as num?)?.toInt() ?? 0,
         ),
         buffering: m['buffering'] == true,
+        buffered: Duration(
+          milliseconds: (m['bufferedMs'] as num?)?.toInt() ?? 0,
+        ),
         volume: (m['volume'] as num?)?.toDouble() ?? _state.volume,
         speed: (m['speed'] as num?)?.toDouble() ?? _state.speed,
         repeat: RepeatSetting.values.asNameMap()[m['repeat']] ?? _state.repeat,

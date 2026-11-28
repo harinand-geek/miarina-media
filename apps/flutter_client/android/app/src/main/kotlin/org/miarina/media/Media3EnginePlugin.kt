@@ -378,6 +378,7 @@ class Media3EnginePlugin(
       "positionMs" to c.currentPosition,
       "durationMs" to duration,
       "buffering" to (c.playbackState == Player.STATE_BUFFERING),
+      "bufferedMs" to c.bufferedPosition,
       "volume" to c.volume.toDouble(),
       "speed" to c.playbackParameters.speed.toDouble(),
       "repeat" to when (c.repeatMode) {

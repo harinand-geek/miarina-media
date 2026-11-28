@@ -288,15 +288,41 @@ class QueueController extends Notifier<QueueState> {
 
   /// Puts [entry] in place of the current one and plays it from [at]: an
   /// online track becomes its clip, and back (decision 0011, lot 8).
+  ///
+  /// The owner's request (2026-11-28): the music goes on while the clip's
+  /// stream is found, then the clip takes over where the music is then.
   Future<void> replaceCurrent(QueueEntry entry, {Duration? at}) async {
     if (state.position < 0) {
       await playAll([entry]);
       return;
     }
+    final before = state.current;
+    MediaSource? ready;
+    final id = entry.onlineId;
+    if (id != null) {
+      try {
+        ready = await ref
+            .read(onlineStreamsProvider)
+            .resolve(entry.source, id, clip: entry.isVideo);
+      } catch (_) {
+        // Found again below, with the player saying why if it fails.
+      }
+      // Another track was chosen meanwhile: that one plays.
+      if (!identical(state.current, before)) return;
+    }
+    var start = at;
+    final engine = _engine;
+    if (ready != null &&
+        engine != null &&
+        before != null &&
+        engine.current.source?.uri == before.source.uri &&
+        engine.current.position > Duration.zero) {
+      start = engine.current.position;
+    }
     final entries = List.of(state.entries);
     entries[state.order[state.position]] = entry;
     state = state.copyWith(entries: List.unmodifiable(entries));
-    await _load(startAt: at);
+    await _load(startAt: start, resolved: ready);
   }
 
   /// « Suivant » by the listener: the track left counts as passed when
@@ -549,6 +575,7 @@ class QueueController extends Notifier<QueueState> {
     bool fromStart = false,
     Duration? startAt,
     bool skipped = false,
+    MediaSource? resolved,
   }) async {
     final entry = state.current;
     final engine = _engine;
@@ -580,7 +607,11 @@ class QueueController extends Notifier<QueueState> {
     _refreshedOnline = null;
     _onlineAt = Duration.zero;
     var source = entry.source;
-    if (entry.onlineId != null) {
+    if (resolved != null) {
+      // Found while the previous one still played (replaceCurrent).
+      ref.read(onlinePlaybackProvider.notifier).clear();
+      source = resolved;
+    } else if (entry.onlineId != null) {
       // Finding the stream takes seconds: the previous track stops now,
       // and the bar shows the new one from 0:00, not the old duration.
       if (engine.current.source != null) await engine.stop();
