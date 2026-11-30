@@ -228,7 +228,13 @@ But : vérifier sur téléphone, avant de concevoir l’écran mobile, que les p
 - deux platines simultanées : focus, positions après 4 s, dérive entre platines, rapport de tempo à +6 % ;
 - Auto DJ réel de A vers B.
 
-Les mesures du téléphone sont à reporter ici après le premier passage.
+**Mesures du 30 novembre 2026** : Redmi Note 10 Pro (M2101K6G), Android 13. Test installé comme « Miarina Media Bêta » (`org.miarina.media.beta`), à côté de l’application du propriétaire, qui n’a pas été touchée. **3 tests réussis.**
+- **Analyse** d’un WAV de 30 s (44,1 kHz) : 1,5 s. BPM 120,05 pour 120 attendus, confiance 1,0, stabilité 1,0, −21,4 LUFS, crête −1,1 dBFS, premier son à 0,50 s pour 0,50 s attendu, fin à 29,55 s, 59 battements pour 59 attendus.
+- **Deux platines simultanées** : après 4 s, A à 3,852 s et B à 3,823 s, soit un écart de **29 ms**.
+- **Tempo +6 %** : rapport mesuré sur 6 s de **1,035** au lieu de 1,06, dans la tolérance du test. Hypothèse : ExoPlayer applique la nouvelle vitesse au son pas encore tamponné, donc une ou deux secondes jouent encore à l’ancienne vitesse. Sans gêne pour un réglage manuel ; à mesurer précisément avant toute synchronisation.
+- **Auto DJ** : transition complète de A vers B (crossfader à 1, A arrêtée, B en lecture).
+
+Sur Xiaomi (MIUI), l’installation par USB doit être acceptée sur le téléphone, faute de quoi elle échoue avec `INSTALL_FAILED_USER_RESTRICTED`.
 
 Reste pour l’adaptation complète :
 - écran mobile, d’après une maquette ;
