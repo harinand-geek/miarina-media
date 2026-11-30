@@ -10358,6 +10358,306 @@ abstract class L10n {
   /// In fr, this message translates to:
   /// **'ENCHAÎNER'**
   String get djMix;
+
+  /// No description provided for @tkBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à Miarina Media'**
+  String get tkBack;
+
+  /// No description provided for @tkRailConvert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convertir'**
+  String get tkRailConvert;
+
+  /// No description provided for @tkRailCapture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capturer'**
+  String get tkRailCapture;
+
+  /// No description provided for @tkStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'{running} en cours · {waiting} en attente'**
+  String tkStatus(int running, int waiting);
+
+  /// No description provided for @tkColName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get tkColName;
+
+  /// No description provided for @tkColDuration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée'**
+  String get tkColDuration;
+
+  /// No description provided for @tkColSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille'**
+  String get tkColSize;
+
+  /// No description provided for @tkColOutput.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortie'**
+  String get tkColOutput;
+
+  /// No description provided for @tkColState.
+  ///
+  /// In fr, this message translates to:
+  /// **'État'**
+  String get tkColState;
+
+  /// No description provided for @tkClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider'**
+  String get tkClear;
+
+  /// No description provided for @tkDrop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déposez des fichiers ici'**
+  String get tkDrop;
+
+  /// No description provided for @tkEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez des fichiers ou déposez-les ici. Chacun reçoit un format adapté, que vous pouvez changer.'**
+  String get tkEmptyBody;
+
+  /// No description provided for @tkToolEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez des fichiers : les réglages de l’outil s’ouvrent avant de les mettre dans la file.'**
+  String get tkToolEmptyBody;
+
+  /// No description provided for @tkConvertAllTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout convertir en'**
+  String get tkConvertAllTo;
+
+  /// No description provided for @tkFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dossier'**
+  String get tkFolder;
+
+  /// No description provided for @tkGo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convertir'**
+  String get tkGo;
+
+  /// No description provided for @tkSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 fichier} other{{count} fichiers}} · {size}'**
+  String tkSummary(int count, String size);
+
+  /// No description provided for @tkRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents'**
+  String get tkRecent;
+
+  /// No description provided for @tkDevices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareils'**
+  String get tkDevices;
+
+  /// No description provided for @tkSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get tkSearch;
+
+  /// No description provided for @tkPresetCol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préréglage'**
+  String get tkPresetCol;
+
+  /// No description provided for @tkPictureCol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image'**
+  String get tkPictureCol;
+
+  /// No description provided for @tkBitrateCol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débit'**
+  String get tkBitrateCol;
+
+  /// No description provided for @tkApplyAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliquer aux {count} fichiers'**
+  String tkApplyAll(int count);
+
+  /// No description provided for @tkNoRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos derniers choix apparaîtront ici.'**
+  String get tkNoRecent;
+
+  /// No description provided for @tkNoMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun format ne correspond.'**
+  String get tkNoMatch;
+
+  /// No description provided for @tkPSource.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identique à la source'**
+  String get tkPSource;
+
+  /// No description provided for @tkPSourceSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille d’image et qualité conservées'**
+  String get tkPSourceSub;
+
+  /// No description provided for @tkPRecommended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recommandé'**
+  String get tkPRecommended;
+
+  /// No description provided for @tkPBalanced.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon compromis'**
+  String get tkPBalanced;
+
+  /// No description provided for @tkPLight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier léger'**
+  String get tkPLight;
+
+  /// No description provided for @tkPSmallPhones.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petits téléphones'**
+  String get tkPSmallPhones;
+
+  /// No description provided for @tkAHigh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Haute qualité'**
+  String get tkAHigh;
+
+  /// No description provided for @tkAVeryGood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Très bonne qualité'**
+  String get tkAVeryGood;
+
+  /// No description provided for @tkAStandard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Standard'**
+  String get tkAStandard;
+
+  /// No description provided for @tkALight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Légère'**
+  String get tkALight;
+
+  /// No description provided for @tkLossless.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans perte'**
+  String get tkLossless;
+
+  /// No description provided for @tkLosslessSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qualité d’origine intégrale'**
+  String get tkLosslessSub;
+
+  /// No description provided for @tkIMedium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qualité moyenne'**
+  String get tkIMedium;
+
+  /// No description provided for @tkDPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get tkDPhone;
+
+  /// No description provided for @tkDTv.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grand écran, TV'**
+  String get tkDTv;
+
+  /// No description provided for @tkDShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partage rapide'**
+  String get tkDShare;
+
+  /// No description provided for @tkDOld.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ancien téléphone'**
+  String get tkDOld;
+
+  /// No description provided for @tkSource.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source'**
+  String get tkSource;
+
+  /// No description provided for @tkFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format'**
+  String get tkFormat;
+
+  /// No description provided for @tkNoSelection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sélectionnez un fichier pour voir ses détails.'**
+  String get tkNoSelection;
+
+  /// No description provided for @tkResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier obtenu'**
+  String get tkResult;
+
+  /// No description provided for @tkSkipped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichiers ignorés (type non pris en charge) : {count}'**
+  String tkSkipped(int count);
+
+  /// No description provided for @tkToolOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Outil : {tool}'**
+  String tkToolOf(String tool);
+
+  /// No description provided for @tkOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options'**
+  String get tkOptions;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

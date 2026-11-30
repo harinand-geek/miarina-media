@@ -210,6 +210,146 @@ bool convertAccepts(ConvertCategory category, String path) {
   );
 }
 
+/// The kind of a file, from its extension (videos first: an MP4 is a
+/// video); null when no tool takes it.
+ConvertCategory? convertKindOf(String path) {
+  for (final c in ConvertCategory.values) {
+    if (convertAccepts(c, path)) return c;
+  }
+  return null;
+}
+
+/// A preset of a format (Outils PC, proposition B): the options it sets.
+@immutable
+class ConvertPreset {
+  const ConvertPreset(
+    this.id, {
+    this.quality = 'source',
+    this.height = 0,
+    this.kbps = 0,
+  });
+  final String id;
+  final String quality;
+  final int height;
+  final int kbps;
+}
+
+const _videoPresets = [
+  ConvertPreset('source'),
+  ConvertPreset('1080', quality: 'high', height: 1080),
+  ConvertPreset('720', quality: 'high', height: 720),
+  ConvertPreset('480', quality: 'medium', height: 480),
+];
+
+/// The presets [target] offers, best first.
+List<ConvertPreset> convertPresets(String target) => switch (target) {
+  'mp4' || 'mkv' || 'webm' || 'avi' || 'mov' => _videoPresets,
+  // 3GP: small phones' sizes (480p at most).
+  '3gp' => const [
+    ConvertPreset('p480', quality: 'medium'),
+    ConvertPreset('360', quality: 'medium', height: 360),
+    ConvertPreset('240', quality: 'medium', height: 240),
+    ConvertPreset('144', quality: 'medium', height: 144),
+  ],
+  'gif' => const [
+    ConvertPreset('source'),
+    ConvertPreset('720', height: 720),
+    ConvertPreset('480', height: 480),
+  ],
+  'flac' || 'wav' => const [ConvertPreset('lossless', kbps: 192)],
+  'mp3' || 'm4a' || 'ogg' || 'opus' => const [
+    ConvertPreset('320', kbps: 320),
+    ConvertPreset('256', kbps: 256),
+    ConvertPreset('192', kbps: 192),
+    ConvertPreset('128', kbps: 128),
+  ],
+  'jpg' || 'webp' => const [
+    ConvertPreset('source'),
+    ConvertPreset('high', quality: 'high'),
+    ConvertPreset('medium', quality: 'medium'),
+  ],
+  _ => const [ConvertPreset('source')],
+};
+
+/// A file's output in the queue: a format and one of its presets, or a
+/// device (a format and preset chosen for it).
+@immutable
+class ConvertPick {
+  const ConvertPick(this.choice, this.preset, {this.device});
+  final ConvertChoice choice;
+  final ConvertPreset preset;
+
+  /// 'phone', 'tv', 'share', 'old' when chosen in Appareils.
+  final String? device;
+
+  ConvertCategory get category => choice.category;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ConvertPick &&
+      other.choice == choice &&
+      other.preset.id == preset.id &&
+      other.device == device;
+
+  @override
+  int get hashCode => Object.hash(choice, preset.id, device);
+}
+
+ConvertPreset _preset(String target, String id) =>
+    convertPresets(target).firstWhere((p) => p.id == id);
+
+/// Appareils: what a device plays well.
+final convertDevices = [
+  ConvertPick(
+    const ConvertChoice(ConvertCategory.video, 'mp4'),
+    _preset('mp4', '720'),
+    device: 'phone',
+  ),
+  ConvertPick(
+    const ConvertChoice(ConvertCategory.video, 'mp4'),
+    _preset('mp4', '1080'),
+    device: 'tv',
+  ),
+  const ConvertPick(
+    ConvertChoice(ConvertCategory.video, 'mp4'),
+    ConvertPreset('480', quality: 'small', height: 480),
+    device: 'share',
+  ),
+  ConvertPick(
+    const ConvertChoice(ConvertCategory.video, '3gp'),
+    _preset('3gp', '240'),
+    device: 'old',
+  ),
+];
+
+/// Each kind's output until one is chosen.
+final convertDefaults = {
+  ConvertCategory.video: ConvertPick(
+    const ConvertChoice(ConvertCategory.video, 'mp4'),
+    _preset('mp4', 'source'),
+  ),
+  ConvertCategory.audio: ConvertPick(
+    const ConvertChoice(ConvertCategory.audio, 'mp3'),
+    _preset('mp3', '320'),
+  ),
+  ConvertCategory.image: ConvertPick(
+    const ConvertChoice(ConvertCategory.image, 'png'),
+    _preset('png', 'source'),
+  ),
+};
+
+/// The tool chosen in the workspace's rail; null: Convertir (formats).
+final convertToolProvider =
+    NotifierProvider<ConvertToolNotifier, ConvertChoice?>(
+      ConvertToolNotifier.new,
+    );
+
+class ConvertToolNotifier extends Notifier<ConvertChoice?> {
+  @override
+  ConvertChoice? build() => null;
+  void set(ConvertChoice? choice) => state = choice;
+}
+
 @immutable
 class ConvertState {
   const ConvertState({
@@ -223,6 +363,9 @@ class ConvertState {
     this.outDir = '',
     this.last,
     this.lastOptions,
+    this.picks = const {},
+    this.defaults = const {},
+    this.recents = const [],
   });
 
   final List<ConvertJob> jobs;
@@ -238,6 +381,19 @@ class ConvertState {
   final ConvertChoice? last;
   final ConvertOptions? lastOptions;
 
+  /// The output chosen for each job (format and preset); jobs of an
+  /// earlier session have none, their target alone.
+  final Map<String, ConvertPick> picks;
+
+  /// Each kind's output for new files (« Tout convertir en »).
+  final Map<ConvertCategory, ConvertPick> defaults;
+
+  /// The latest outputs chosen, newest first (Récents).
+  final List<ConvertPick> recents;
+
+  ConvertPick defaultFor(ConvertCategory c) =>
+      defaults[c] ?? convertDefaults[c]!;
+
   bool get hasWork =>
       jobs.any((j) => j.state == 'waiting' || j.state == 'stopped');
 
@@ -252,6 +408,9 @@ class ConvertState {
     String? outDir,
     ConvertChoice? last,
     ConvertOptions? lastOptions,
+    Map<String, ConvertPick>? picks,
+    Map<ConvertCategory, ConvertPick>? defaults,
+    List<ConvertPick>? recents,
   }) => ConvertState(
     jobs: jobs ?? this.jobs,
     selected: identical(selected, _keep) ? this.selected : selected as String?,
@@ -263,6 +422,9 @@ class ConvertState {
     outDir: outDir ?? this.outDir,
     last: last ?? this.last,
     lastOptions: lastOptions ?? this.lastOptions,
+    picks: picks ?? this.picks,
+    defaults: defaults ?? this.defaults,
+    recents: recents ?? this.recents,
   );
 }
 
@@ -400,6 +562,100 @@ class ConvertController extends Notifier<ConvertState> {
     if (choice.joins && fit.length < 2) return true;
     await add(choice, fit, options);
     return true;
+  }
+
+  ConvertOptions _optionsOf(ConvertPick pick) => optionsFor(
+    quality: pick.preset.quality,
+    height: pick.preset.height,
+    audioKbps: pick.preset.kbps == 0 ? 192 : pick.preset.kbps,
+  );
+
+  void _remember(ConvertPick pick) {
+    state = state.copyWith(
+      recents: [
+        pick,
+        for (final r in state.recents)
+          if (r != pick) r,
+      ].take(6).toList(),
+    );
+  }
+
+  /// Files added in Convertir: each with its kind's output. Returns how
+  /// many no tool takes (left out).
+  Future<int> addFiles(List<String> files) async {
+    final api = _api;
+    if (api == null || files.isEmpty) return 0;
+    final groups = <ConvertCategory, List<String>>{};
+    var skipped = 0;
+    for (final f in files) {
+      final kind = convertKindOf(f);
+      if (kind == null) {
+        skipped++;
+      } else {
+        (groups[kind] ??= []).add(f);
+      }
+    }
+    for (final MapEntry(key: kind, value: paths) in groups.entries) {
+      final pick = state.defaultFor(kind);
+      final added = await api.add(
+        pick.category.name,
+        pick.choice.target,
+        paths,
+        _optionsOf(pick),
+      );
+      state = state.copyWith(
+        jobs: [...state.jobs, ...added],
+        picks: {...state.picks, for (final j in added) j.id: pick},
+        selected: added.isEmpty ? state.selected : added.first.id,
+      );
+    }
+    return skipped;
+  }
+
+  /// A job's output changed: the core has no update, so the job is
+  /// replaced where it stood. A running job keeps its output.
+  Future<void> retarget(String id, ConvertPick pick) async {
+    final api = _api;
+    final at = state.jobs.indexWhere((j) => j.id == id);
+    if (api == null || at < 0) return;
+    final job = state.jobs[at];
+    if (job.state == 'converting') return;
+    await api.remove(id);
+    final added = await api.add(
+      pick.category.name,
+      pick.choice.target,
+      job.inputs,
+      _optionsOf(pick),
+    );
+    final jobs = [...state.jobs]..removeWhere((j) => j.id == id);
+    jobs.insertAll(at.clamp(0, jobs.length), added);
+    final picks = {...state.picks}..remove(id);
+    state = state.copyWith(
+      jobs: jobs,
+      picks: {...picks, for (final j in added) j.id: pick},
+      selected: state.selected == id && added.isNotEmpty
+          ? added.first.id
+          : state.selected,
+    );
+    _remember(pick);
+  }
+
+  /// « Tout convertir en »: the output of new files of [kinds] (the pick's
+  /// own kind by default), and of those waiting in the queue; tools' jobs
+  /// and finished ones keep theirs.
+  Future<void> applyAll(ConvertPick pick, {Set<ConvertCategory>? kinds}) async {
+    final targets = kinds ?? {pick.category};
+    state = state.copyWith(
+      defaults: {...state.defaults, for (final k in targets) k: pick},
+    );
+    _remember(pick);
+    for (final job in List.of(state.jobs)) {
+      if (job.state == 'converting' || job.state == 'done') continue;
+      if (!state.picks.containsKey(job.id)) continue;
+      if (!targets.contains(convertKindOf(job.inputs.first))) continue;
+      if (state.picks[job.id] == pick) continue;
+      await retarget(job.id, pick);
+    }
   }
 
   Future<void> start() async {

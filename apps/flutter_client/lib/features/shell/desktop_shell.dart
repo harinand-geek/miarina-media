@@ -14,6 +14,8 @@ import '../now_playing/now_playing_screen.dart';
 import 'playback_bar.dart';
 import 'sidebar.dart';
 import 'title_bar.dart';
+import '../tools/tools_style.dart' show Tk;
+import '../tools/tools_workspace.dart';
 import '../dj/dj_background.dart';
 import '../dj/dj_screen.dart';
 import '../playback/audio_owner.dart';
@@ -98,6 +100,17 @@ class DesktopShell extends ConsumerWidget {
               // DJ familial brings its own title bar and controls (v2).
               : location == Routes.dj
               ? Scaffold(backgroundColor: c.sidebar, body: content)
+              // Outils PC: a workspace of its own, like DJ familial.
+              : isToolsRoute(location)
+              ? ToastPlacement(
+                  // Above the workspace's bottom bar.
+                  bottom: 72,
+                  width: 400,
+                  child: Scaffold(
+                    backgroundColor: Tk.bg,
+                    body: ToolsWorkspace(location: location, child: content),
+                  ),
+                )
               : ToastPlacement(
                   // Above the playback bar (88), centred.
                   bottom: hasBar ? 88 + 12 : 16,

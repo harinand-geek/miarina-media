@@ -6264,4 +6264,166 @@ class L10nMg extends L10n {
 
   @override
   String get djMix => 'AMPIDIRO';
+
+  @override
+  String get tkBack => 'Hiverina amin’ny Miarina Media';
+
+  @override
+  String get tkRailConvert => 'Hanova';
+
+  @override
+  String get tkRailCapture => 'Haka';
+
+  @override
+  String tkStatus(int running, int waiting) {
+    return '$running mandeha · $waiting miandry';
+  }
+
+  @override
+  String get tkColName => 'Anarana';
+
+  @override
+  String get tkColDuration => 'Faharetana';
+
+  @override
+  String get tkColSize => 'Habe';
+
+  @override
+  String get tkColOutput => 'Vokatra';
+
+  @override
+  String get tkColState => 'Toetra';
+
+  @override
+  String get tkClear => 'Fafao';
+
+  @override
+  String get tkDrop => 'Apetraho eto ny rakitra';
+
+  @override
+  String get tkEmptyBody =>
+      'Ampidiro ny rakitra na apetraho eto. Samy mahazo endrika mifanaraka aminy, azonao ovaina.';
+
+  @override
+  String get tkToolEmptyBody =>
+      'Ampidiro ny rakitra: misokatra ny fikirana alohan’ny hidirany ao amin’ny filaharana.';
+
+  @override
+  String get tkConvertAllTo => 'Avadiho ho';
+
+  @override
+  String get tkFolder => 'Lahatahiry';
+
+  @override
+  String get tkGo => 'Avadiho';
+
+  @override
+  String tkSummary(int count, String size) {
+    return '$count rakitra · $size';
+  }
+
+  @override
+  String get tkRecent => 'Vao haingana';
+
+  @override
+  String get tkDevices => 'Fitaovana';
+
+  @override
+  String get tkSearch => 'Hitady';
+
+  @override
+  String get tkPresetCol => 'Fikirana';
+
+  @override
+  String get tkPictureCol => 'Sary';
+
+  @override
+  String get tkBitrateCol => 'Tahan’ny angona';
+
+  @override
+  String tkApplyAll(int count) {
+    return 'Ampiharo amin’ireo rakitra $count';
+  }
+
+  @override
+  String get tkNoRecent => 'Hiseho eto ireo safidinao farany.';
+
+  @override
+  String get tkNoMatch => 'Tsy misy endrika mifanaraka.';
+
+  @override
+  String get tkPSource => 'Mitovy amin’ny loharano';
+
+  @override
+  String get tkPSourceSub => 'Voatahiry ny haben’ny sary sy ny kalitao';
+
+  @override
+  String get tkPRecommended => 'Atolotra';
+
+  @override
+  String get tkPBalanced => 'Mifandanja tsara';
+
+  @override
+  String get tkPLight => 'Rakitra maivana';
+
+  @override
+  String get tkPSmallPhones => 'Finday kely';
+
+  @override
+  String get tkAHigh => 'Kalitao ambony';
+
+  @override
+  String get tkAVeryGood => 'Kalitao tena tsara';
+
+  @override
+  String get tkAStandard => 'Mahazatra';
+
+  @override
+  String get tkALight => 'Maivana';
+
+  @override
+  String get tkLossless => 'Tsy misy very';
+
+  @override
+  String get tkLosslessSub => 'Kalitao tany am-boalohany manontolo';
+
+  @override
+  String get tkIMedium => 'Kalitao antonony';
+
+  @override
+  String get tkDPhone => 'Finday';
+
+  @override
+  String get tkDTv => 'Efijery lehibe, TV';
+
+  @override
+  String get tkDShare => 'Fizarana haingana';
+
+  @override
+  String get tkDOld => 'Finday taloha';
+
+  @override
+  String get tkSource => 'Loharano';
+
+  @override
+  String get tkFormat => 'Endrika';
+
+  @override
+  String get tkNoSelection => 'Fidio rakitra iray hahitana ny antsipiriany.';
+
+  @override
+  String get tkResult => 'Rakitra azo';
+
+  @override
+  String tkSkipped(int count) {
+    return 'Rakitra tsy noraisina (karazana tsy zakaina): $count';
+  }
+
+  @override
+  String tkToolOf(String tool) {
+    return 'Fitaovana: $tool';
+  }
+
+  @override
+  String get tkOptions => 'Safidy';
 }

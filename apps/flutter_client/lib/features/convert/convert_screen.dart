@@ -4,21 +4,21 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/router.dart';
 import '../../design/mm_icons.g.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/pressable.dart';
 import '../../l10n/app_localizations.dart';
 import '../cinema/cinema_widgets.dart' show PillSegment;
 import '../get/get_screens.dart' show bytes;
+import '../tools/tools_style.dart';
 import 'convert_data.dart';
+import 'convert_picker.dart';
 
-// Outils PC › Convertir (design_handoff_outils_pc, screen 4): categories
-// on the left, the conversion queue on the right, a status bar below. The
-// handoff describes the Tauri app; it is rebuilt here with the same tokens.
+// Outils PC › Convertir. Functions from design_handoff_outils_pc (screen
+// 4); the look is proposition B (design/proposition-convertir-pro,
+// chosen by the owner on 2026-11-30), in the Outils PC workspace.
 
 /// "Ajouter des fichiers": the files chosen (tests answer it).
 final convertFilePickerProvider =
@@ -123,6 +123,9 @@ String _categoryLabel(L10n t, ConvertCategory c) => switch (c) {
 ConvertCategory _categoryOf(String name) =>
     ConvertCategory.values.asNameMap()[name] ?? ConvertCategory.video;
 
+/// Outils PC › Convertir, proposition B: the queue as a table, the selected
+/// file in an inspector, the output and the folder below. In the rail's
+/// tools (Compresser, Découper…), files go through the tool's settings.
 class ConvertScreen extends ConsumerStatefulWidget {
   const ConvertScreen({super.key});
 
@@ -131,17 +134,24 @@ class ConvertScreen extends ConsumerStatefulWidget {
 }
 
 class _ConvertScreenState extends ConsumerState<ConvertScreen> {
-  ConvertCategory? _open = ConvertCategory.video;
   StreamSubscription<ConvertEnd>? _ended;
 
   @override
   void initState() {
     super.initState();
     _ended = ref.read(convertProvider.notifier).ended.listen(_onEnd);
-    // A recording sent here: say what to do with it.
-    if (ref.read(convertPendingProvider).isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _toast(L10n.of(context).recConvertPick);
+    // A recording sent here: it joins the queue (or the tool's settings).
+    final pending = ref.read(convertPendingProvider);
+    if (pending.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        final tool = ref.read(convertToolProvider);
+        if (tool != null) {
+          await _openTool(tool);
+        } else {
+          ref.read(convertPendingProvider.notifier).set(const []);
+          await _addFiles(pending);
+        }
       });
     }
   }
@@ -217,15 +227,66 @@ class _ConvertScreenState extends ConsumerState<ConvertScreen> {
     }
   }
 
-  Future<void> _choose(ConvertChoice choice) async {
-    if (choice.target == 'record') {
-      context.go(Routes.recorder);
-      return;
+  /// Files for Convertir: each kind takes its output; others are said.
+  Future<void> _addFiles(List<String> files) async {
+    final skipped = await ref.read(convertProvider.notifier).addFiles(files);
+    if (skipped > 0 && mounted) _toast(L10n.of(context).tkSkipped(skipped));
+  }
+
+  /// A tool's settings, with the files waiting for it.
+  Future<void> _openTool(ConvertChoice tool, {List<String>? files}) async {
+    if (files != null) {
+      ref.read(convertPendingProvider.notifier).set([
+        for (final f in files)
+          if (convertAccepts(tool.category, f)) f,
+      ]);
     }
     await showDialog<void>(
       context: context,
-      builder: (_) => _ChoiceDialog(choice: choice),
+      builder: (_) => Theme(
+        data: Theme.of(context),
+        child: _ChoiceDialog(choice: tool),
+      ),
     );
+  }
+
+  Future<void> _pickFiles() async {
+    final t = L10n.of(context);
+    final tool = ref.read(convertToolProvider);
+    final files = await ref.read(convertFilePickerProvider)(
+      tool == null ? t.navConvert : _categoryLabel(t, tool.category),
+      tool == null
+          ? {for (final c in ConvertCategory.values) ...convertExtensions[c]!}
+                .toList()
+          : convertExtensions[tool.category]!,
+    );
+    if (files.isEmpty || !mounted) return;
+    await _take(files);
+  }
+
+  Future<void> _pickFolder() async {
+    final dir = await getDirectoryPath();
+    if (dir == null) return;
+    final found = <String>[];
+    try {
+      await for (final e in Directory(dir).list()) {
+        if (e is File && convertKindOf(e.path) != null) found.add(e.path);
+        if (found.length > 500) break;
+      }
+    } catch (_) {}
+    found.sort();
+    if (found.isEmpty || !mounted) return;
+    await _take(found);
+  }
+
+  /// Files chosen or dropped: to the queue, or to the tool's settings.
+  Future<void> _take(List<String> files) async {
+    final tool = ref.read(convertToolProvider);
+    if (tool == null) {
+      await _addFiles(files);
+    } else {
+      await _openTool(tool, files: files);
+    }
   }
 
   Future<void> _remove() async {
@@ -262,123 +323,1106 @@ class _ConvertScreenState extends ConsumerState<ConvertScreen> {
     await ref.read(convertProvider.notifier).remove(job.id);
   }
 
+  /// The output of [job] (null: « Tout convertir en »), chosen under the
+  /// widget of [anchor].
+  Future<void> _chooseOutput(BuildContext anchor, ConvertJob? job) async {
+    final box = anchor.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    final s = ref.read(convertProvider);
+    final ctl = ref.read(convertProvider.notifier);
+    final kind = job == null ? null : convertKindOf(job.inputs.first);
+    final kinds = switch (kind) {
+      null => ConvertCategory.values.toSet(),
+      // A video can also become sound.
+      ConvertCategory.video => {ConvertCategory.video, ConvertCategory.audio},
+      final k => {k},
+    };
+    final same = [
+      for (final j in s.jobs)
+        if (s.picks.containsKey(j.id) &&
+            j.state != 'converting' &&
+            j.state != 'done' &&
+            convertKindOf(j.inputs.first) == kind)
+          j,
+    ];
+    final result = await showConvertPicker(
+      context,
+      anchor: rect,
+      kinds: kinds,
+      current: job == null
+          ? s.defaultFor(ConvertCategory.video)
+          : s.picks[job.id],
+      recents: s.recents,
+      applyCount: job == null ? 0 : same.length,
+    );
+    if (result == null || !mounted) return;
+    final (pick, all) = result;
+    if (job == null) {
+      // A sound output takes the videos too (their soundtrack).
+      await ctl.applyAll(
+        pick,
+        kinds: pick.category == ConvertCategory.audio
+            ? {ConvertCategory.audio, ConvertCategory.video}
+            : {pick.category},
+      );
+    } else if (all) {
+      await ctl.applyAll(pick, kinds: {kind!});
+    } else {
+      await ctl.retarget(job.id, pick);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final c = MmColors.of(context);
     final t = L10n.of(context);
     final s = ref.watch(convertProvider);
+    final tool = ref.watch(convertToolProvider);
     final ctl = ref.read(convertProvider.notifier);
     final available = ref.watch(convertApiProvider) != null;
     ref.listen(droppedFilesProvider, (_, next) async {
       final files = next.value;
       if (files == null || files.isEmpty) return;
-      final ok = await ctl.addDropped(files);
-      if (!ok && mounted) _toast(t.convDropNoChoice);
+      await _take(files);
     });
+    final selected = s.jobs.where((j) => j.id == s.selected).firstOrNull;
 
-    final header = Padding(
-      padding: const EdgeInsets.fromLTRB(32, 32, 32, 20),
+    final toolbar = Container(
+      height: 52,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Tk.hair)),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.navConvert, style: MmType.titleLg.copyWith(color: c.fg)),
-                const SizedBox(height: 4),
-                Text(t.convLead, style: MmType.bodySm.copyWith(color: c.muted)),
-              ],
-            ),
+          TkButton(
+            label: t.convAddFiles,
+            icon: PhosphorRegular.plus,
+            onTap: available ? _pickFiles : null,
           ),
-          const SizedBox(width: 12),
-          _ToolButton(
-            label: t.convRemove,
-            icon: PhosphorRegular.minusCircle,
-            onTap: s.selected == null ? null : _remove,
-          ),
-          const SizedBox(width: 8),
-          _ToolButton(
-            label: t.convClear,
-            icon: PhosphorRegular.broom,
-            onTap: s.jobs.isEmpty ? null : ctl.clear,
+          const SizedBox(width: 4),
+          TkButton(
+            label: t.convAddFolder,
+            icon: PhosphorRegular.folderPlus,
+            quiet: true,
+            onTap: available ? _pickFolder : null,
           ),
           Container(
             width: 1,
-            height: 24,
+            height: 18,
             margin: const EdgeInsets.symmetric(horizontal: 8),
-            color: c.line,
+            color: Tk.line,
           ),
-          if (s.running)
-            _ToolButton(
-              label: t.convStop,
-              icon: PhosphorFill.stop,
-              iconColor: c.danger,
-              onTap: ctl.stop,
-            )
-          else
-            _ToolButton(
-              label: t.convStart,
-              icon: PhosphorFill.play,
-              primary: true,
-              onTap: available && s.hasWork ? ctl.start : null,
-            ),
+          TkButton(
+            label: t.convRemove,
+            icon: PhosphorRegular.minusCircle,
+            quiet: true,
+            onTap: s.selected == null ? null : _remove,
+          ),
+          TkButton(
+            label: t.tkClear,
+            icon: PhosphorRegular.broom,
+            quiet: true,
+            onTap: s.jobs.isEmpty ? null : ctl.clear,
+          ),
         ],
       ),
+    );
+
+    final center = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        toolbar,
+        if (tool != null) _ToolStrip(tool: tool),
+        if (!available)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: Text(
+              t.convToolsMissing,
+              style: Tk.text(12.5, c: MmColors.graphite.warning),
+            ),
+          ),
+        Expanded(
+          child: s.jobs.isEmpty
+              ? _Empty(tool: tool, onAdd: available ? _pickFiles : null)
+              : _Table(
+                  jobs: s.jobs,
+                  selected: s.selected,
+                  picks: s.picks,
+                  onOutput: _chooseOutput,
+                ),
+        ),
+      ],
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        header,
-        if (!available)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(32, 0, 32, 12),
-            child: Text(
-              t.convToolsMissing,
-              style: MmType.bodySm.copyWith(color: c.warning),
-            ),
-          ),
         Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: c.divider)),
-            ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final left = (box.maxWidth * 0.3).clamp(232.0, 360.0);
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      width: left,
-                      decoration: BoxDecoration(
-                        border: Border(right: BorderSide(color: c.divider)),
-                      ),
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          for (final cat in ConvertCategory.values)
-                            _CategoryCard(
-                              category: cat,
-                              open: _open == cat,
-                              onToggle: () => setState(
-                                () => _open = _open == cat ? null : cat,
-                              ),
-                              onChoose: available ? _choose : null,
-                            ),
-                        ],
-                      ),
-                    ),
-                    const Expanded(child: _Queue()),
-                  ],
-                );
-              },
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: center),
+                // Narrow windows keep the queue whole.
+                if (box.maxWidth >= 1000)
+                  _Inspector(
+                    job: selected,
+                    pick: selected == null ? null : s.picks[selected.id],
+                    onOutput: _chooseOutput,
+                  ),
+              ],
             ),
           ),
         ),
-        _StatusBar(state: s),
+        _Footer(
+          state: s,
+          tool: tool,
+          available: available,
+          onOutput: (anchor) => _chooseOutput(anchor, null),
+        ),
       ],
+    );
+  }
+}
+
+/// The rail's tool: what it does; video or sound where it serves both.
+class _ToolStrip extends ConsumerWidget {
+  const _ToolStrip({required this.tool});
+  final ConvertChoice tool;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = L10n.of(context);
+    final both = tool.target == 'cut' || tool.target == 'join';
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: const BoxDecoration(
+        color: Tk.panel,
+        border: Border(bottom: BorderSide(color: Tk.hair)),
+      ),
+      child: Row(
+        children: [
+          Icon(_toolIcon(tool.target), size: 17, color: Tk.fg2),
+          const SizedBox(width: 10),
+          Text(
+            choiceLabel(t, tool),
+            style: Tk.text(13, weight: FontWeight.w600),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              choiceHelp(t, tool),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Tk.text(12.5, c: Tk.fg3),
+            ),
+          ),
+          if (both)
+            for (final c in const [
+              ConvertCategory.video,
+              ConvertCategory.audio,
+            ])
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: TkButton(
+                  label: _categoryLabel(t, c),
+                  height: 28,
+                  quiet: tool.category != c,
+                  onTap: () => ref
+                      .read(convertToolProvider.notifier)
+                      .set(ConvertChoice(c, tool.target, tool: true)),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty({required this.tool, required this.onAdd});
+  final ConvertChoice? tool;
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              tool == null
+                  ? PhosphorRegular.arrowsClockwise
+                  : _toolIcon(tool!.target),
+              size: 34,
+              color: Tk.fg4,
+            ),
+            const SizedBox(height: 14),
+            Text(t.convEmptyTitle, style: Tk.text(15, weight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            Text(
+              tool == null ? t.tkEmptyBody : t.tkToolEmptyBody,
+              textAlign: TextAlign.center,
+              style: Tk.text(12.5, c: Tk.fg3, height: 1.45),
+            ),
+            const SizedBox(height: 18),
+            TkButton(
+              label: t.convAddFiles,
+              icon: PhosphorRegular.plus,
+              primary: true,
+              height: 34,
+              onTap: onAdd,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------------ table
+
+/// What a job gives: its output format.
+String _outFormat(ConvertJob job) {
+  final cat = _categoryOf(job.category);
+  final ext = job.inputs.first.split('.').last.toLowerCase();
+  return switch (job.target) {
+    'frames' => 'jpg',
+    'join' || 'compress' when cat == ConvertCategory.video => 'mp4',
+    'join' || 'extract' when cat == ConvertCategory.audio => 'mp3',
+    'cut' || 'crop' || 'resize' => ext,
+    final f => f,
+  };
+}
+
+String _metaOf(BuildContext context, ConvertJob job) {
+  final src = job.source;
+  return [
+    job.inputs.first.split('.').last.toUpperCase(),
+    if (src.width > 0) '${src.width} × ${src.height}',
+    if (src.kbps > 0) '${src.kbps} kbit/s',
+  ].join(' · ');
+}
+
+class _Table extends StatelessWidget {
+  const _Table({
+    required this.jobs,
+    required this.selected,
+    required this.picks,
+    required this.onOutput,
+  });
+
+  final List<ConvertJob> jobs;
+  final String? selected;
+  final Map<String, ConvertPick> picks;
+  final Future<void> Function(BuildContext, ConvertJob?) onOutput;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Narrow: the measures leave first.
+        final wide = box.maxWidth >= 760;
+        Widget head(String text, {double? width, bool right = false}) {
+          final label = Text(
+            text,
+            textAlign: right ? TextAlign.right : TextAlign.left,
+            style: Tk.text(11.5, c: Tk.fg4),
+          );
+          return width == null
+              ? Expanded(child: label)
+              : SizedBox(width: width, child: label);
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: Tk.hair)),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 100),
+                  head(t.tkColName),
+                  if (wide) ...[
+                    head(t.tkColDuration, width: 64, right: true),
+                    const SizedBox(width: 12),
+                    head(t.tkColSize, width: 72, right: true),
+                  ],
+                  const SizedBox(width: 16),
+                  head(t.tkColOutput, width: 214),
+                  const SizedBox(width: 12),
+                  head(t.tkColState, width: 150),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                children: [
+                  for (final job in jobs)
+                    _JobRow(
+                      job: job,
+                      wide: wide,
+                      selected: job.id == selected,
+                      pick: picks[job.id],
+                      onOutput: onOutput,
+                    ),
+                  Container(
+                    height: 40,
+                    margin: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: Tk.line),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          PhosphorRegular.fileArrowUp,
+                          size: 15,
+                          color: Tk.fg4,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(t.tkDrop, style: Tk.text(12.5, c: Tk.fg4)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _JobRow extends ConsumerWidget {
+  const _JobRow({
+    required this.job,
+    required this.wide,
+    required this.selected,
+    required this.pick,
+    required this.onOutput,
+  });
+
+  final ConvertJob job;
+  final bool wide, selected;
+  final ConvertPick? pick;
+  final Future<void> Function(BuildContext, ConvertJob?) onOutput;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = L10n.of(context);
+    final cat = _categoryOf(job.category);
+    final src = job.source;
+    final kind = convertKindOf(job.inputs.first) ?? cat;
+    final title = job.inputs.length > 1
+        ? '${job.name} + ${job.inputs.length - 1}'
+        : job.name;
+    final duration = src.durationSecs > 0
+        ? _short(Duration(milliseconds: (src.durationSecs * 1000).round()))
+        : '—';
+    final size = src.size > BigInt.zero
+        ? bytes(context, src.size.toInt())
+        : '—';
+    // A format job can change its output until it runs.
+    final editable =
+        pick != null && job.state != 'converting' && job.state != 'done';
+    final choice = ConvertChoice(cat, job.target);
+    final outTitle = pick != null
+        ? pickTitle(t, pick!)
+        : choice.target == _outFormat(job)
+        ? job.target.toUpperCase()
+        : choiceLabel(t, choice);
+    final outSub = pick != null
+        ? pickSub(t, pick!)
+        : choice.target == _outFormat(job)
+        ? ''
+        : '→ ${_outFormat(job).toUpperCase()}';
+
+    return Pressable(
+      onTap: () => ref.read(convertProvider.notifier).select(job.id),
+      semanticLabel: '$title, ${_stateText(t, job.state)}',
+      selected: selected,
+      hoverColor: Tk.rowHover,
+      child: Container(
+        height: 64,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: selected ? Tk.sel : Colors.transparent,
+          border: Border(
+            left: BorderSide(
+              color: selected ? Tk.accent : Colors.transparent,
+              width: 2,
+            ),
+            bottom: const BorderSide(color: Tk.hair),
+          ),
+        ),
+        child: Row(
+          children: [
+            _Thumb(
+              kind: kind,
+              duration: src.durationSecs > 0 ? duration : null,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Tk.text(13, weight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _metaOf(context, job),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Tk.text(12, c: Tk.fg3),
+                  ),
+                ],
+              ),
+            ),
+            if (wide) ...[
+              SizedBox(
+                width: 64,
+                child: Text(
+                  duration,
+                  textAlign: TextAlign.right,
+                  style: Tk.text(12.5, c: Tk.fg2),
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 72,
+                child: Text(
+                  size,
+                  textAlign: TextAlign.right,
+                  style: Tk.text(12.5, c: Tk.fg2),
+                ),
+              ),
+            ],
+            const SizedBox(width: 16),
+            SizedBox(
+              width: 214,
+              child: Builder(
+                builder: (anchor) => _OutputCell(
+                  format: _outFormat(job),
+                  kind: tkKindOf(
+                    pick?.category ??
+                        (job.target == 'frames' ? ConvertCategory.image : cat),
+                  ),
+                  title: outTitle,
+                  sub: outSub,
+                  onTap: editable ? () => onOutput(anchor, job) : null,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(width: 150, child: _StateCell(job: job)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _short(Duration d) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  return d.inHours > 0
+      ? '${d.inHours}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}'
+      : '${two(d.inMinutes)}:${two(d.inSeconds % 60)}';
+}
+
+String _stateText(L10n t, String state) => switch (state) {
+  'converting' => t.stConverting,
+  'done' => t.stDone,
+  'stopped' => t.stStopped,
+  'failed' => t.stFailed,
+  _ => t.stWaiting,
+};
+
+class _Thumb extends StatelessWidget {
+  const _Thumb({required this.kind, required this.duration});
+  final ConvertCategory kind;
+  final String? duration;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 88,
+    height: 50,
+    decoration: BoxDecoration(
+      color: const Color(0xFF232427),
+      borderRadius: BorderRadius.circular(3),
+      border: Border.all(color: Tk.hair),
+    ),
+    child: Stack(
+      children: [
+        Center(child: Icon(_categoryIcon(kind), size: 20, color: Tk.fg4)),
+        if (duration != null && kind == ConvertCategory.video)
+          Positioned(
+            right: 3,
+            bottom: 3,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xB3000000),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: Text(
+                duration!,
+                style: Tk.text(10, c: const Color(0xFFDDDDDD)),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class _OutputCell extends StatefulWidget {
+  const _OutputCell({
+    required this.format,
+    required this.kind,
+    required this.title,
+    required this.sub,
+    required this.onTap,
+  });
+
+  final String format, title, sub;
+  final TkKind kind;
+  final VoidCallback? onTap;
+
+  @override
+  State<_OutputCell> createState() => _OutputCellState();
+}
+
+class _OutputCellState extends State<_OutputCell> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final open = widget.onTap != null;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Pressable(
+        onTap: widget.onTap,
+        tooltip: open ? t.tkColOutput : null,
+        semanticLabel: '${t.tkColOutput} ${widget.title}',
+        borderRadius: BorderRadius.circular(5),
+        child: Container(
+          height: 42,
+          padding: const EdgeInsets.only(left: 6, right: 8),
+          decoration: BoxDecoration(
+            color: open && _hover ? Tk.raised : Colors.transparent,
+            borderRadius: BorderRadius.circular(5),
+            border: Border.all(
+              color: open && _hover ? Tk.line : Colors.transparent,
+            ),
+          ),
+          child: Row(
+            children: [
+              TkFormatIcon(format: widget.format, kind: widget.kind),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Tk.text(12.5, weight: FontWeight.w600),
+                    ),
+                    if (widget.sub.isNotEmpty)
+                      Text(
+                        widget.sub,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Tk.text(11.5, c: Tk.fg3),
+                      ),
+                  ],
+                ),
+              ),
+              if (open)
+                const Icon(PhosphorRegular.caretDown, size: 13, color: Tk.fg4),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StateCell extends StatelessWidget {
+  const _StateCell({required this.job});
+  final ConvertJob job;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final text = _stateText(t, job.state);
+    return switch (job.state) {
+      'converting' => Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(text, style: Tk.text(12, c: Tk.fg2)),
+              ),
+              Text('${job.percent.round()}%', style: Tk.text(12, c: Tk.fg2)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: (job.percent / 100).clamp(0.0, 1.0)),
+              duration: const Duration(milliseconds: 900),
+              builder: (context, v, _) => LinearProgressIndicator(
+                value: v,
+                minHeight: 3,
+                backgroundColor: const Color(0xFF2E3033),
+                color: Tk.accent,
+              ),
+            ),
+          ),
+        ],
+      ),
+      'done' => Row(
+        children: [
+          const Icon(PhosphorFill.checkCircle, size: 14, color: Tk.ok),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              job.outSize == null
+                  ? text
+                  : '$text · ${bytes(context, job.outSize!.toInt())}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Tk.text(12, c: Tk.ok),
+            ),
+          ),
+        ],
+      ),
+      'failed' => Tooltip(
+        message: job.error ?? '',
+        child: Row(
+          children: [
+            const Icon(
+              PhosphorRegular.warningCircle,
+              size: 14,
+              color: Tk.danger,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Tk.text(12, c: Tk.danger),
+              ),
+            ),
+          ],
+        ),
+      ),
+      _ => Text(text, style: Tk.text(12, c: Tk.fg3)),
+    };
+  }
+}
+
+// -------------------------------------------------------------- inspector
+
+class _Inspector extends StatelessWidget {
+  const _Inspector({
+    required this.job,
+    required this.pick,
+    required this.onOutput,
+  });
+
+  final ConvertJob? job;
+  final ConvertPick? pick;
+  final Future<void> Function(BuildContext, ConvertJob?) onOutput;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final j = job;
+    return Container(
+      width: 300,
+      decoration: const BoxDecoration(
+        color: Tk.panel,
+        border: Border(left: BorderSide(color: Tk.hair)),
+      ),
+      child: j == null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Text(
+                  t.tkNoSelection,
+                  textAlign: TextAlign.center,
+                  style: Tk.text(12.5, c: Tk.fg3, height: 1.45),
+                ),
+              ),
+            )
+          : _details(context, t, j),
+    );
+  }
+
+  Widget _details(BuildContext context, L10n t, ConvertJob j) {
+    final src = j.source;
+    final cat = _categoryOf(j.category);
+    final kind = convertKindOf(j.inputs.first) ?? cat;
+    Widget kv(String k, String v) => Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 88,
+            child: Text(k, style: Tk.text(12.5, c: Tk.fg3)),
+          ),
+          Expanded(
+            child: Text(v, style: Tk.text(12.5, c: Tk.fg2)),
+          ),
+        ],
+      ),
+    );
+    Widget caption(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Text(
+        text,
+        style: Tk.text(11.5, weight: FontWeight.w600, c: Tk.fg4),
+      ),
+    );
+    final editable =
+        pick != null && j.state != 'converting' && j.state != 'done';
+    final choice = ConvertChoice(cat, j.target);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 52,
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: Tk.hair)),
+          ),
+          child: Text(
+            j.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Tk.text(13, weight: FontWeight.w600),
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF232427),
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(color: Tk.hair),
+                  ),
+                  child: Center(
+                    child: TkFormatIcon(
+                      format: j.inputs.first.split('.').last,
+                      kind: tkKindOf(kind),
+                      large: true,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              caption(t.tkSource),
+              kv(t.tkFormat, j.inputs.first.split('.').last.toUpperCase()),
+              if (src.width > 0)
+                kv(t.tkPictureCol, '${src.width} × ${src.height}'),
+              if (src.kbps > 0) kv(t.tkBitrateCol, '${src.kbps} kbit/s'),
+              if (src.durationSecs > 0)
+                kv(
+                  t.tkColDuration,
+                  _short(
+                    Duration(milliseconds: (src.durationSecs * 1000).round()),
+                  ),
+                ),
+              if (src.size > BigInt.zero)
+                kv(t.tkColSize, bytes(context, src.size.toInt())),
+              const SizedBox(height: 12),
+              caption(t.tkColOutput),
+              if (pick != null)
+                Builder(
+                  builder: (anchor) => TkSelectBox(
+                    height: 44,
+                    leading: TkFormatIcon(
+                      format: pick!.choice.target,
+                      kind: tkKindOf(pick!.category),
+                    ),
+                    label: pickTitle(t, pick!),
+                    sub: pickSub(t, pick!),
+                    onTap: editable ? () => onOutput(anchor, j) : null,
+                  ),
+                )
+              else ...[
+                kv(t.tkFormat, _outFormat(j).toUpperCase()),
+                if (choice.target != _outFormat(j))
+                  Text(
+                    t.tkToolOf(choiceLabel(t, choice)),
+                    style: Tk.text(12.5, c: Tk.fg2),
+                  ),
+              ],
+              if (j.state == 'done' && j.outPath != null) ...[
+                const SizedBox(height: 16),
+                caption(t.tkResult),
+                Text(
+                  j.outPath!.split(RegExp(r'[\\/]')).last,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Tk.text(12.5, c: Tk.fg2),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TkButton(
+                    label: t.convOpenFolder,
+                    icon: PhosphorRegular.folderOpen,
+                    onTap: () =>
+                        Process.run('explorer.exe', ['/select,', j.outPath!]),
+                  ),
+                ),
+              ],
+              if (j.state == 'failed' && j.error != null) ...[
+                const SizedBox(height: 16),
+                Text(j.error!, style: Tk.text(12, c: Tk.danger)),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ----------------------------------------------------------------- footer
+
+class _Footer extends ConsumerWidget {
+  const _Footer({
+    required this.state,
+    required this.tool,
+    required this.available,
+    required this.onOutput,
+  });
+
+  final ConvertState state;
+  final ConvertChoice? tool;
+  final bool available;
+  final void Function(BuildContext anchor) onOutput;
+
+  Future<void> _changeDir(WidgetRef ref) async {
+    final dir = await getDirectoryPath(
+      initialDirectory: ref.read(convertProvider).outDir,
+    );
+    if (dir != null) await ref.read(convertProvider.notifier).setOutDir(dir);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = L10n.of(context);
+    final ctl = ref.read(convertProvider.notifier);
+    final s = state;
+    final total = s.jobs.fold<int>(0, (n, j) => n + j.source.size.toInt());
+    final pick = s.defaultFor(ConvertCategory.video);
+    final folder = s.outDir.split(RegExp(r'[\\/]')).where((p) => p.isNotEmpty);
+    return Container(
+      height: 60,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: const BoxDecoration(
+        color: Tk.bar,
+        border: Border(top: BorderSide(color: Color(0xFF0C0C0D))),
+      ),
+      // A narrow window keeps the choices and the button; the words go.
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final roomy = box.maxWidth >= 1150;
+          return Row(
+            children: [
+              if (tool == null) ...[
+                if (roomy) ...[
+                  Text(t.tkConvertAllTo, style: Tk.text(12.5, c: Tk.fg3)),
+                  const SizedBox(width: 10),
+                ],
+                Builder(
+                  builder: (anchor) => TkSelectBox(
+                    width: 210,
+                    ground: Tk.raised,
+                    leading: TkFormatIcon(
+                      format: pick.choice.target,
+                      kind: tkKindOf(pick.category),
+                    ),
+                    label: pickTitle(t, pick),
+                    semanticLabel: '${t.tkConvertAllTo} ${pickTitle(t, pick)}',
+                    onTap: available ? () => onOutput(anchor) : null,
+                  ),
+                ),
+                const SizedBox(width: 18),
+              ],
+              if (roomy) ...[
+                Text(t.tkFolder, style: Tk.text(12.5, c: Tk.fg3)),
+                const SizedBox(width: 10),
+              ],
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: Tooltip(
+                    message: s.outDir,
+                    child: Container(
+                      height: 32,
+                      padding: const EdgeInsets.only(left: 10, right: 4),
+                      decoration: BoxDecoration(
+                        color: Tk.input,
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(color: Tk.hair),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            PhosphorRegular.folder,
+                            size: 15,
+                            color: Tk.fg3,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              folder.length > 2
+                                  ? folder.skip(folder.length - 2).join(' › ')
+                                  : s.outDir,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Tk.text(12.5, c: Tk.fg2),
+                            ),
+                          ),
+                          Pressable(
+                            onTap: () => _changeDir(ref),
+                            semanticLabel: t.getChange,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              child: Text(
+                                t.getChange,
+                                style: Tk.text(
+                                  12.5,
+                                  weight: FontWeight.w600,
+                                  c: Tk.accent,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              PopupMenuButton<String>(
+                tooltip: t.tkOptions,
+                color: Tk.pop,
+                onSelected: (v) => switch (v) {
+                  'multi' => ctl.setMulti(!s.multi),
+                  'shutdown' => ctl.setShutdown(!s.shutdown),
+                  _ => ctl.setNotify(!s.notify),
+                },
+                itemBuilder: (_) => [
+                  for (final (key, label, on) in [
+                    ('multi', t.convMulti, s.multi),
+                    ('shutdown', t.convShutdown, s.shutdown),
+                    ('notify', t.convNotify, s.notify),
+                  ])
+                    CheckedPopupMenuItem(
+                      value: key,
+                      checked: on,
+                      child: Text(label, style: Tk.text(13)),
+                    ),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        PhosphorRegular.slidersHorizontal,
+                        size: 15,
+                        color: Tk.fg3,
+                      ),
+                      if (roomy) ...[
+                        const SizedBox(width: 6),
+                        Text(t.tkOptions, style: Tk.text(12.5, c: Tk.fg2)),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  [
+                    if (s.jobs.isNotEmpty)
+                      t.tkSummary(s.jobs.length, bytes(context, total)),
+                    if (s.running || s.elapsed > Duration.zero)
+                      '${t.convElapsed} ${_clock(s.elapsed)}',
+                  ].join('  ·  '),
+                  maxLines: 1,
+                  textAlign: TextAlign.right,
+                  overflow: TextOverflow.ellipsis,
+                  style: Tk.text(12.5, c: Tk.fg3),
+                ),
+              ),
+              const SizedBox(width: 14),
+              if (s.running)
+                TkButton(
+                  label: t.convStop,
+                  icon: PhosphorFill.stop,
+                  height: 36,
+                  danger: true,
+                  onTap: ctl.stop,
+                )
+              else
+                TkButton(
+                  label: t.tkGo,
+                  icon: PhosphorFill.play,
+                  primary: true,
+                  height: 36,
+                  onTap: available && s.hasWork ? ctl.start : null,
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -389,14 +1433,12 @@ class _ToolButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.primary = false,
-    this.iconColor,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback? onTap;
   final bool primary;
-  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -419,7 +1461,7 @@ class _ToolButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: iconColor ?? fg),
+              Icon(icon, size: 18, color: fg),
               const SizedBox(width: 8),
               Text(
                 label,
@@ -427,191 +1469,6 @@ class _ToolButton extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryCard extends StatelessWidget {
-  const _CategoryCard({
-    required this.category,
-    required this.open,
-    required this.onToggle,
-    required this.onChoose,
-  });
-
-  final ConvertCategory category;
-  final bool open;
-  final VoidCallback onToggle;
-  final ValueChanged<ConvertChoice>? onChoose;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = MmColors.of(context);
-    final t = L10n.of(context);
-    final (tint, ground) = _tint(c, category);
-    final choices = convertCatalog[category]!;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: open ? c.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(MmRadius.xl),
-        border: Border.all(color: open ? c.line : Colors.transparent),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Pressable(
-            onTap: onToggle,
-            semanticLabel: _categoryLabel(t, category),
-            selected: open,
-            hoverColor: c.cardHover,
-            borderRadius: BorderRadius.circular(MmRadius.lg),
-            child: SizedBox(
-              height: 40,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(
-                  children: [
-                    Icon(_categoryIcon(category), size: 20, color: tint),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _categoryLabel(t, category),
-                        style: MmType.labelStrong.copyWith(color: c.fg),
-                      ),
-                    ),
-                    Text(
-                      '${choices.length}',
-                      style: MmType.monoStyle(size: 11.5, color: c.faint),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(
-                      open
-                          ? PhosphorRegular.caretUp
-                          : PhosphorRegular.caretDown,
-                      size: 16,
-                      color: c.muted,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (open)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final columns = (box.maxWidth / 84).floor().clamp(2, 6);
-                  final w = (box.maxWidth - 6 * (columns - 1)) / columns;
-                  return Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final choice in choices)
-                        SizedBox(
-                          width: w,
-                          child: _ChoiceTile(
-                            choice: choice,
-                            tint: tint,
-                            ground: ground,
-                            onTap: onChoose == null
-                                ? null
-                                : () => onChoose!(choice),
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile({
-    required this.choice,
-    required this.tint,
-    required this.ground,
-    required this.onTap,
-  });
-
-  final ConvertChoice choice;
-  final Color tint;
-  final Color ground;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = MmColors.of(context);
-    final t = L10n.of(context);
-    final label = choice.tool
-        ? choiceLabel(t, choice)
-        : '→ ${choice.target.toUpperCase()}';
-    return Pressable(
-      onTap: onTap,
-      tooltip: choiceHelp(t, choice),
-      semanticLabel: '$label, ${choiceHelp(t, choice)}',
-      hoverColor: c.cardHover,
-      borderRadius: BorderRadius.circular(MmRadius.lg),
-      child: Container(
-        height: 88,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: BoxDecoration(
-          color: c.bg,
-          borderRadius: BorderRadius.circular(MmRadius.lg),
-          border: Border.all(color: c.line),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (choice.tool)
-              Container(
-                width: 44,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: c.surface2,
-                  borderRadius: BorderRadius.circular(MmRadius.sm),
-                ),
-                child: Icon(_toolIcon(choice.target), size: 20, color: c.muted),
-              )
-            else
-              Container(
-                height: 28,
-                constraints: const BoxConstraints(minWidth: 44),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: ground,
-                  borderRadius: BorderRadius.circular(MmRadius.sm),
-                ),
-                child: Text(
-                  choice.target.toUpperCase(),
-                  style: MmType.monoStyle(
-                    size: 11.5,
-                    color: tint,
-                  ).copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: MmType.captionStrong.copyWith(
-                fontSize: 12,
-                height: 15 / 12,
-                color: c.fg,
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -1242,444 +2099,5 @@ class _ChoiceDialogState extends ConsumerState<_ChoiceDialog> {
     } catch (_) {
       return '';
     }
-  }
-}
-
-// ------------------------------------------------------------------ queue
-
-class _Queue extends ConsumerWidget {
-  const _Queue();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = MmColors.of(context);
-    final t = L10n.of(context);
-    final s = ref.watch(convertProvider);
-    Widget head(String text) => Text(
-      text.toUpperCase(),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: MmType.overline.copyWith(color: c.faint),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.divider)),
-          ),
-          child: Row(
-            children: [
-              SizedBox(width: 80, child: head(t.colPreview)),
-              const SizedBox(width: 16),
-              Expanded(flex: 2, child: head(t.colSource(s.jobs.length))),
-              const SizedBox(width: 16),
-              Expanded(child: head(t.colOutput)),
-            ],
-          ),
-        ),
-        Expanded(
-          child: s.jobs.isEmpty
-              ? Center(
-                  child: Container(
-                    margin: const EdgeInsets.all(24),
-                    padding: const EdgeInsets.all(28),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(MmRadius.xl),
-                      border: Border.all(color: c.lineStrong),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          PhosphorRegular.arrowsClockwise,
-                          size: 40,
-                          color: c.faintIcon,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          t.convEmptyTitle,
-                          style: MmType.title.copyWith(color: c.fg),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          t.convEmptyBody,
-                          textAlign: TextAlign.center,
-                          style: MmType.bodySm.copyWith(color: c.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                  children: [
-                    for (final job in s.jobs) ...[
-                      _JobRow(job: job, selected: job.id == s.selected),
-                      const SizedBox(height: 8),
-                    ],
-                    Container(
-                      height: 52,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(MmRadius.lg),
-                        border: Border.all(color: c.lineStrong),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            PhosphorRegular.fileArrowUp,
-                            size: 18,
-                            color: c.faint,
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              t.convDropHint,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: MmType.bodySm.copyWith(
-                                fontSize: 12.5,
-                                color: c.faint,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-        ),
-      ],
-    );
-  }
-}
-
-class _JobRow extends ConsumerWidget {
-  const _JobRow({required this.job, required this.selected});
-
-  final ConvertJob job;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = MmColors.of(context);
-    final t = L10n.of(context);
-    final cat = _categoryOf(job.category);
-    final (tint, _) = _tint(c, cat);
-    final src = job.source;
-    final ext = job.inputs.first.split('.').last.toUpperCase();
-    final meta = [
-      if (src.size > BigInt.zero) bytes(context, src.size.toInt()),
-      if (src.width > 0) '${src.width} × ${src.height}',
-      if (src.kbps > 0) '${src.kbps} kbit/s',
-      if (src.durationSecs > 0)
-        _clock(Duration(milliseconds: (src.durationSecs * 1000).round())),
-    ].join(' · ');
-    final choice = ConvertChoice(cat, job.target);
-    final tool = switch (job.target) {
-      'join' ||
-      'cut' ||
-      'crop' ||
-      'compress' ||
-      'frames' ||
-      'extract' ||
-      'resize' => choiceLabel(t, choice),
-      _ => t.convLineSame,
-    };
-    final out = switch (job.target) {
-      'frames' => '→ JPG',
-      'join' || 'compress' when cat == ConvertCategory.video => '→ MP4',
-      'join' || 'extract' when cat == ConvertCategory.audio => '→ MP3',
-      'cut' || 'crop' || 'resize' => '→ $ext',
-      final f => '→ ${f.toUpperCase()}',
-    };
-    final (stateIcon, stateColor, stateText) = switch (job.state) {
-      'converting' => (
-        PhosphorRegular.arrowsClockwise,
-        c.chipText,
-        t.stConverting,
-      ),
-      'done' => (PhosphorRegular.checkCircle, c.accent, t.stDone),
-      'stopped' => (PhosphorRegular.pauseCircle, c.muted, t.stStopped),
-      'failed' => (PhosphorRegular.warningCircle, c.danger, t.stFailed),
-      _ => (PhosphorRegular.clock, c.muted, t.stWaiting),
-    };
-    final right = switch (job.state) {
-      'converting' => '${job.percent.round()}%',
-      'done' when job.outSize != null => bytes(context, job.outSize!.toInt()),
-      _ => '',
-    };
-    final title = job.inputs.length > 1
-        ? '${job.name} + ${job.inputs.length - 1}'
-        : job.name;
-    return Pressable(
-      onTap: () => ref.read(convertProvider.notifier).select(job.id),
-      semanticLabel: '$title, $stateText',
-      selected: selected,
-      borderRadius: BorderRadius.circular(MmRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? c.selected : c.surface,
-          borderRadius: BorderRadius.circular(MmRadius.lg),
-          border: Border.all(color: selected ? c.chipBorder : c.line),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 80,
-              height: 45,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: c.hatchA,
-                        borderRadius: BorderRadius.circular(MmRadius.md),
-                      ),
-                      child: Icon(_categoryIcon(cat), size: 22, color: tint),
-                    ),
-                  ),
-                  Positioned(
-                    right: 4,
-                    bottom: 4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(MmRadius.xs),
-                      ),
-                      child: Text(
-                        ext,
-                        style: MmType.monoStyle(size: 9.5, color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              flex: 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: MmType.labelStrong.copyWith(
-                      fontSize: 13.5,
-                      color: c.fg,
-                    ),
-                  ),
-                  if (meta.isNotEmpty)
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: MmType.monoStyle(size: 11.5, color: c.muted),
-                    ),
-                  Text(
-                    tool,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: MmType.caption.copyWith(color: c.faint),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          out,
-                          style: MmType.monoStyle(
-                            size: 13,
-                            color: c.fg,
-                          ).copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      Text(
-                        right,
-                        style: MmType.monoStyle(size: 12, color: c.muted),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(MmRadius.pill),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(
-                        end: job.state == 'done'
-                            ? 1
-                            : (job.percent / 100).clamp(0.0, 1.0),
-                      ),
-                      duration: const Duration(milliseconds: 900),
-                      builder: (context, v, _) => LinearProgressIndicator(
-                        value: v,
-                        minHeight: 4,
-                        backgroundColor: c.line,
-                        color: job.state == 'converting' || job.state == 'done'
-                            ? c.accent
-                            : c.faintIcon,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Tooltip(
-                    message: job.error ?? '',
-                    child: Row(
-                      children: [
-                        Icon(stateIcon, size: 15, color: stateColor),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            job.state == 'failed' && job.error != null
-                                ? '$stateText · ${job.error}'
-                                : stateText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: MmType.captionStrong.copyWith(
-                              fontSize: 12,
-                              color: stateColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ------------------------------------------------------------- status bar
-
-class _StatusBar extends ConsumerWidget {
-  const _StatusBar({required this.state});
-
-  final ConvertState state;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = MmColors.of(context);
-    final t = L10n.of(context);
-    final ctl = ref.read(convertProvider.notifier);
-    return Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: c.sidebar,
-        border: Border(top: BorderSide(color: c.divider)),
-      ),
-      child: Row(
-        children: [
-          Icon(PhosphorRegular.folder, size: 15, color: c.muted),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Tooltip(
-              message: state.outDir,
-              child: Text(
-                state.outDir,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: MmType.monoStyle(size: 11.5, color: c.muted),
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          _Check(
-            label: t.convMulti,
-            value: state.multi,
-            onChanged: ctl.setMulti,
-          ),
-          const Spacer(),
-          Text(
-            '${t.convElapsed} ',
-            style: MmType.caption.copyWith(color: c.muted),
-          ),
-          Text(
-            _clock(state.elapsed),
-            style: MmType.monoStyle(size: 12, color: c.fg),
-          ),
-          const SizedBox(width: 14),
-          _Check(
-            label: t.convShutdown,
-            value: state.shutdown,
-            onChanged: ctl.setShutdown,
-          ),
-          const SizedBox(width: 14),
-          _Check(
-            label: t.convNotify,
-            value: state.notify,
-            onChanged: ctl.setNotify,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The handoff's 14 px check box.
-class _Check extends StatelessWidget {
-  const _Check({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = MmColors.of(context);
-    return Pressable(
-      onTap: () => onChanged(!value),
-      semanticLabel: label,
-      selected: value,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              color: value ? c.accent : Colors.transparent,
-              borderRadius: BorderRadius.circular(4),
-              border: value ? null : Border.all(color: c.faintIcon, width: 1.5),
-            ),
-            child: value
-                ? const Icon(
-                    PhosphorRegular.check,
-                    size: 12,
-                    color: Color(0xFF062320),
-                  )
-                : null,
-          ),
-          const SizedBox(width: 6),
-          Text(label, style: MmType.caption.copyWith(color: c.muted)),
-        ],
-      ),
-    );
   }
 }

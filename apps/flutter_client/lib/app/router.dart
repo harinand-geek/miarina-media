@@ -27,6 +27,7 @@ import '../features/playlists/playlists_screen.dart';
 import '../features/online/online_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/recorder/recorder_screen.dart';
+import '../features/tools/screenshot_tool.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/torrents/torrents_screen.dart';
 import '../features/home/listen_home_screen.dart';
@@ -79,6 +80,10 @@ abstract final class Routes {
   /// Outils PC (Windows): Convertir, Enregistrer l'écran.
   static const convert = '/get/convert';
   static const recorder = '/get/recorder';
+
+  /// Outils PC › Capture d'écran: its settings and shortcuts in the
+  /// workspace.
+  static const screenshot = '/get/screenshot';
   static const getBrowser = '/get/browser';
   static const getTorrents = '/get/torrents';
   static const getHistory = '/get/history';
@@ -309,6 +314,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             screen(Routes.convert, () => const ConvertScreen()),
           if (desktop && Platform.isWindows)
             screen(Routes.recorder, () => const RecorderScreen()),
+          if (desktop && Platform.isWindows)
+            screen(Routes.screenshot, () => const ScreenshotToolScreen()),
           GoRoute(
             path: Routes.getDownloads,
             pageBuilder: (context, state) => _ScreenPage(

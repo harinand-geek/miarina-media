@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Convertir · proposition pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+:root{
+  --bg:#121212;--surface:#1C1C1C;--surface2:#242424;--sidebar:#0E0E0E;--line:#2E2E2E;--lineStrong:#363636;
+  --divider:#222;--hover:#232323;--selected:#14302D;--fg:#F1F1F1;--fgSoft:#CFCFCF;--muted:#A0A0A0;--faint:#717171;
+  --accent:#35C9BD;--accentSubtle:#1F3A3C;--chip:#5FE0D5;--coral:#FF7A45;--coralSoft:#FF9166;--amber:#E8B04B;--danger:#F07070;
+  --vid:#35C9BD;--aud:#FF7A45;--img:#E8B04B;--dev:#8FA6FF;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',monospace}
+.app{display:flex;flex-direction:column;height:900px;width:1440px;overflow:hidden;position:relative;background:#141414}
+/* sidebar (simplified, as in the app) */
+.side{background:var(--sidebar);border-right:1px solid var(--divider);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.side .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:4px 8px 16px}
+.side .brand i{color:var(--accent);font-size:20px}
+.side a{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:19px;color:var(--muted);font-size:13.5px;font-weight:600;text-decoration:none}
+.side a i{font-size:18px}
+.side a.on{background:var(--surface);color:var(--fg)}
+.side a.on i{color:var(--accent)}
+.side .cap{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--faint);padding:16px 12px 6px}
+/* main */
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:18px 24px 14px;border-bottom:1px solid var(--divider)}
+.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.top .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--lineStrong);background:var(--surface);color:var(--fg);font:600 13px Manrope;cursor:pointer;white-space:nowrap}
+.btn i{font-size:17px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#06201E;font-weight:700}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--fgSoft)}
+.btn.split{padding-right:8px}
+.btn.split .caret{border-left:1px solid rgba(6,32,30,.25);padding-left:8px;margin-left:2px}
+/* tools toolbar */
+.tools{display:flex;align-items:center;gap:4px;padding:8px 24px;border-bottom:1px solid var(--divider);background:#151515}
+.tools .lbl{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--faint);margin-right:8px}
+.tool{display:flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:7px;color:var(--fgSoft);font-size:12.5px;font-weight:600}
+.tool i{font-size:16px;color:var(--muted)}
+.tool:hover{background:var(--hover)}
+.tools .sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+/* list */
+.list{flex:1;overflow:hidden;padding:14px 24px;display:flex;flex-direction:column;gap:10px}
+.head{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);padding:0 4px}
+.head b{color:var(--fg);font-weight:700}
+.row{display:grid;grid-template-columns:132px minmax(0,1fr) 28px 250px 150px 74px;align-items:center;gap:14px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.row.sel{border-color:#2E6A68;background:#1A2423}
+.thumb{position:relative;width:132px;height:74px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#2c3a3a,#1b2222)}
+.thumb.a2{background:linear-gradient(135deg,#3a2c26,#201715)}
+.thumb.a3{background:linear-gradient(135deg,#2b2b3d,#17171f)}
+.thumb.aud{background:linear-gradient(135deg,#3a2620,#1f1410);display:flex;align-items:center;justify-content:center}
+.thumb.aud i{font-size:28px;color:var(--coralSoft)}
+.thumb .dur{position:absolute;right:5px;bottom:5px;font:700 10.5px 'JetBrains Mono';background:rgba(0,0,0,.72);padding:1px 5px;border-radius:4px}
+.thumb .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.0}
+.src .name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.src .meta{display:flex;gap:10px;margin-top:6px;font:500 11.5px 'JetBrains Mono';color:var(--muted)}
+.src .meta span{white-space:nowrap}
+.src .acts{display:flex;gap:2px;margin-top:8px}
+.src .acts span{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.src .acts span:hover{background:var(--hover)}
+.src .acts i{font-size:14px}
+.arrow{color:var(--faint);font-size:20px;text-align:center}
+.target{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px 0 8px;border:1px solid var(--lineStrong);border-radius:10px;background:var(--surface2);cursor:pointer}
+.target.open{border-color:var(--accent);box-shadow:0 0 0 3px rgba(53,201,189,.15)}
+.target .t1{font-size:13px;font-weight:700}
+.target .t2{font:500 11px 'JetBrains Mono';color:var(--muted);margin-top:3px}
+.target .caret{margin-left:auto;color:var(--muted);font-size:16px}
+.out .size{font:700 12.5px 'JetBrains Mono'}
+.out .est{font-size:11px;color:var(--faint);margin-top:3px}
+.bar{height:5px;border-radius:3px;background:#2A2A2A;margin-top:8px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);border-radius:3px}
+.state{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;margin-top:6px}
+.endacts{display:flex;gap:4px;justify-content:flex-end}
+.ibtn{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:17px}
+.ibtn:hover{background:var(--hover);color:var(--fg)}
+.ibtn.go{background:var(--accentSubtle);color:var(--chip)}
+.drop{height:48px;border:1px dashed var(--lineStrong);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--faint)}
+/* bottom bar */
+.foot{display:flex;align-items:center;gap:16px;padding:12px 24px;border-top:1px solid var(--divider);background:#151515}
+.field{display:flex;flex-direction:column;gap:5px}
+.field .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--faint)}
+.select{display:flex;align-items:center;gap:9px;height:38px;padding:0 10px 0 7px;border:1px solid var(--lineStrong);border-radius:9px;background:var(--surface);font-size:12.5px;font-weight:700;min-width:250px}
+.select .caret{margin-left:auto;color:var(--muted)}
+.path{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border:1px solid var(--lineStrong);border-radius:9px;background:var(--surface);font:500 12px 'JetBrains Mono';color:var(--fgSoft);width:330px}
+.path i{color:var(--muted);font-size:16px}
+.path .ch{margin-left:auto;font:700 12px Manrope;color:var(--chip)}
+.toggle{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;color:var(--fgSoft);height:38px;align-self:flex-end}
+.sw{width:32px;height:18px;border-radius:9px;background:#3A3A3A;position:relative}
+.sw::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#bbb}
+.sw.on{background:var(--accent)}.sw.on::after{left:16px;background:#06201E}
+.go-all{height:44px;padding:0 22px;font-size:14px;border-radius:10px;align-self:flex-end}
+/* format icon: a document with a coloured band (Miarina's file icon family) */
+.fi{position:relative;width:30px;height:36px;flex:none}
+.fi .doc{position:absolute;inset:0;border-radius:4px 9px 4px 4px;background:#2E2E2E;border:1px solid #444;clip-path:polygon(0 0,70% 0,100% 25%,100% 100%,0 100%)}
+.fi .fold{position:absolute;right:0;top:0;width:9px;height:9px;background:#555;clip-path:polygon(0 0,0 100%,100% 100%);border-radius:0 0 0 2px}
+.fi .band{position:absolute;left:-3px;right:3px;bottom:5px;height:12px;border-radius:2px;display:flex;align-items:center;justify-content:center;font:800 7.5px 'JetBrains Mono';letter-spacing:.02em;color:#0b0b0b}
+.fi .glyph{position:absolute;left:0;right:0;top:5px;text-align:center;font-size:11px;color:#9a9a9a}
+.fi.v .band{background:var(--vid)}.fi.a .band{background:var(--aud)}.fi.i .band{background:var(--img)}.fi.d .band{background:var(--dev)}
+.fi.v .glyph{color:var(--vid)}.fi.a .glyph{color:var(--aud)}.fi.i .glyph{color:var(--img)}.fi.d .glyph{color:var(--dev)}
+.fi.sm{width:24px;height:29px}.fi.sm .band{height:10px;font-size:6.5px;bottom:4px}.fi.sm .glyph{font-size:9px;top:4px}.fi.sm .fold{width:7px;height:7px}
+/* picker */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.picker{position:absolute;left:700px;top:208px;width:680px;height:470px;background:#1A1A1A;border:1px solid #3A3A3A;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+.ptop{display:flex;align-items:center;gap:4px;padding:10px 12px 0 14px;border-bottom:1px solid var(--line)}
+.ptab{position:relative;height:40px;padding:0 12px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--muted)}
+.ptab i{font-size:15px}
+.ptab.on{color:var(--fg);font-weight:700}
+.ptab.on::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
+.psearch{margin-left:auto;margin-bottom:6px;display:flex;align-items:center;gap:7px;height:32px;width:170px;padding:0 10px;border-radius:8px;background:#121212;border:1px solid var(--line);font-size:12px;color:var(--faint)}
+.pbody{flex:1;display:grid;grid-template-columns:210px 1fr;min-height:0}
+.flist{border-right:1px solid var(--line);overflow:hidden;padding:6px}
+.fmt{display:flex;align-items:center;gap:12px;height:48px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:700}
+.fmt .d{font-size:11px;font-weight:500;color:var(--faint);margin-left:auto}
+.fmt.on{background:var(--selected);box-shadow:inset 3px 0 0 var(--accent)}
+.fmt:not(.on):hover{background:var(--hover)}
+.presets{padding:8px 10px;overflow:hidden}
+.pcap{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--faint);padding:6px 8px 8px}
+.pre{display:grid;grid-template-columns:28px 1fr 110px 24px;align-items:center;gap:10px;height:46px;padding:0 10px;border-radius:9px}
+.pre i.k{font-size:18px;color:var(--vid)}
+.pre .n{font-size:13px;font-weight:700}
+.pre .n small{display:block;font-size:11px;font-weight:500;color:var(--faint);margin-top:2px}
+.pre .r{font:500 11.5px 'JetBrains Mono';color:var(--muted)}
+.pre .ck{color:var(--accent);font-size:17px;opacity:0}
+.pre.on{background:var(--selected)}
+.pre.on .ck{opacity:1}
+.pre:not(.on):hover{background:var(--hover)}
+.pfoot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.pfoot .apply{display:flex;align-items:center;gap:8px}
+.chk{width:16px;height:16px;border-radius:4px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#06201E;font-size:11px}
+.badge{font:700 10px 'JetBrains Mono';padding:2px 6px;border-radius:4px;background:var(--accentSubtle);color:var(--chip)}
+.hide{display:none}
+
+.wbar{display:flex;align-items:center;gap:6px;height:48px;padding:0 10px 0 4px;background:#101010;border-bottom:1px solid #000}
+.back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#A8A8A8;font-size:20px}
+.wtitle{display:flex;flex-direction:column;gap:1px;min-width:150px;padding-right:12px;border-right:1px solid #262626;margin-right:6px}
+.wtitle span{font-size:9.5px;font-weight:700;letter-spacing:.12em;color:#8C8C8C}
+.wtitle b{font-size:13px;font-weight:700}
+.wtabs{display:flex;height:48px}
+.wtab{position:relative;display:flex;align-items:center;gap:7px;padding:0 14px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#8C8C8C}
+.wtab i{font-size:15px}
+.wtab.on{color:#F1F1F1;background:#1A1A1A}
+.wtab.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent)}
+.wstat{display:flex;align-items:center;gap:7px;font-size:11px;color:#A0A0A0;padding:0 12px}
+.tools{background:#181818 !important;padding:8px 16px !important}
+.list{padding:12px 16px !important;background:#141414}
+.head{font-size:10.5px !important;letter-spacing:.08em;color:#717171 !important;padding:0 14px 0 160px !important}
+.row{border-radius:6px !important;background:#1C1C1C !important;border-color:#262626 !important}
+.target,.select,.path{border-radius:5px !important}
+.btn{border-radius:5px !important}
+.picker{border-radius:8px !important}
+.thumb{border-radius:4px !important}
+.foot{background:#101010 !important;border-top:1px solid #000 !important;padding:12px 16px !important}
+.drop{border-radius:6px !important}
+
+.main{flex:1;min-height:0}
+.tool{white-space:nowrap}
+.head{padding:0 4px !important}
+.scrim{background:rgba(0,0,0,.5) !important}
+.fi{width:34px;height:41px}
+.fi .band{height:14px;font-size:8.5px;bottom:6px}
+.fi .glyph{font-size:12px;top:6px}
+.fi .fold{width:10px;height:10px}
+.fi.sm{width:26px;height:32px}.fi.sm .band{height:11px;font-size:7px;bottom:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="main">
+    <div class="wbar">
+      <span class="back" title="Retour à Miarina Media"><i class="ph ph-arrow-left"></i></span>
+      <div class="wtitle"><span>OUTILS PC</span><b>Convertir</b></div>
+      <div class="wtabs">
+        <span class="wtab on"><i class="ph ph-arrows-clockwise"></i>CONVERTIR</span>
+        <span class="wtab"><i class="ph ph-file-zip"></i>COMPRESSER</span>
+        <span class="wtab"><i class="ph ph-scissors"></i>COUPER ET ROGNER</span>
+        <span class="wtab"><i class="ph ph-record"></i>ENREGISTRER L’ÉCRAN</span>
+        <span class="wtab"><i class="ph ph-camera"></i>CAPTURE D’ÉCRAN</span>
+      </div>
+      <div class="grow"></div>
+      <span class="wstat mono"><i class="ph-fill ph-circle" style="color:var(--accent);font-size:8px"></i>1 en cours · 2 en attente</span>
+      <span class="ibtn" title="Réglages des outils"><i class="ph ph-gear-six"></i></span>
+    </div>
+
+    <div class="tools">
+      <button class="btn primary split"><i class="ph-bold ph-plus"></i>Ajouter des fichiers<span class="caret"><i class="ph-bold ph-caret-down"></i></span></button>
+      <button class="btn"><i class="ph ph-folder-plus"></i>Ajouter un dossier</button>
+      <span class="sep"></span>
+      <span class="lbl">OUTILS</span>
+      <span class="tool"><i class="ph ph-scissors"></i>Couper</span>
+      <span class="tool"><i class="ph ph-crop"></i>Rogner</span>
+      <span class="tool"><i class="ph ph-stack"></i>Fusionner</span>
+      <span class="tool"><i class="ph ph-file-zip"></i>Compresser</span>
+      <span class="tool"><i class="ph ph-music-notes-simple"></i>Extraire l’audio</span>
+      <span class="tool"><i class="ph ph-images"></i>Images</span>
+      <span class="tool"><i class="ph ph-arrows-out-simple"></i>Redimensionner</span>
+      <div class="grow"></div>
+            <span class="tool"><i class="ph ph-trash"></i>Vider la liste</span>
+    </div>
+
+    <div class="list">
+      <div class="head"><b>4 FICHIERS</b><span class="mono">1,9 Go · 48 min</span></div>
+
+      <div class="row">
+        <div class="thumb"><span class="dur">30:11</span></div>
+        <div class="src">
+          <div class="name">Voyage à Nosy Be.mkv</div>
+          <div class="meta"><span>MKV</span><span>1920×1080</span><span>812 Mo</span><span>H.264 · AAC</span></div>
+          <div class="acts"><span><i class="ph ph-scissors"></i>Couper</span><span><i class="ph ph-crop"></i>Rogner</span><span><i class="ph ph-sliders-horizontal"></i>Réglages</span></div>
+        </div>
+        <i class="ph ph-arrow-right arrow"></i>
+        <div class="target open" id="t1">
+          <div class="fi v"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-film-strip glyph"></i><div class="band">MP4</div></div>
+          <div><div class="t1">MP4 · HD 1080p</div><div class="t2">1920×1080 · H.264</div></div>
+          <i class="ph-bold ph-caret-down caret"></i>
+        </div>
+        <div class="out"><div class="size">≈ 640 Mo</div><div class="est">Prêt</div></div>
+        <div class="endacts"><span class="ibtn go"><i class="ph-fill ph-play"></i></span><span class="ibtn"><i class="ph ph-x"></i></span></div>
+      </div>
+
+      <div class="row">
+        <div class="thumb a2"><span class="dur">04:52</span></div>
+        <div class="src">
+          <div class="name">Concert Ambalavao.mp4</div>
+          <div class="meta"><span>MP4</span><span>1280×720</span><span>186 Mo</span><span>H.264 · AAC</span></div>
+          <div class="acts"><span><i class="ph ph-scissors"></i>Couper</span><span><i class="ph ph-crop"></i>Rogner</span><span><i class="ph ph-sliders-horizontal"></i>Réglages</span></div>
+        </div>
+        <i class="ph ph-arrow-right arrow"></i>
+        <div class="target">
+          <div class="fi v"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-film-strip glyph"></i><div class="band">MP4</div></div>
+          <div><div class="t1">MP4 · Identique à la source</div><div class="t2">1280×720 · H.264</div></div>
+          <i class="ph-bold ph-caret-down caret"></i>
+        </div>
+        <div class="out"><div class="size">62 %</div><div class="bar"><div style="width:62%"></div></div><div class="state" style="color:var(--chip)"><i class="ph ph-arrows-clockwise"></i>Conversion… 1 min 12 s</div></div>
+        <div class="endacts"><span class="ibtn"><i class="ph-fill ph-pause"></i></span><span class="ibtn"><i class="ph ph-x"></i></span></div>
+      </div>
+
+      <div class="row">
+        <div class="thumb aud"><i class="ph-fill ph-music-notes"></i><span class="dur">03:41</span></div>
+        <div class="src">
+          <div class="name">Interview radio.wav</div>
+          <div class="meta"><span>WAV</span><span>44,1 kHz</span><span>37 Mo</span><span>Stéréo</span></div>
+          <div class="acts"><span><i class="ph ph-scissors"></i>Couper</span><span><i class="ph ph-sliders-horizontal"></i>Réglages</span></div>
+        </div>
+        <i class="ph ph-arrow-right arrow"></i>
+        <div class="target">
+          <div class="fi a"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-music-note glyph"></i><div class="band">MP3</div></div>
+          <div><div class="t1">MP3 · Haute qualité</div><div class="t2">320 kbit/s · 44,1 kHz</div></div>
+          <i class="ph-bold ph-caret-down caret"></i>
+        </div>
+        <div class="out"><div class="size">8,5 Mo</div><div class="state" style="color:var(--chip)"><i class="ph-fill ph-check-circle"></i>Terminé</div></div>
+        <div class="endacts"><span class="ibtn"><i class="ph ph-folder-open"></i></span><span class="ibtn"><i class="ph ph-x"></i></span></div>
+      </div>
+
+      <div class="row">
+        <div class="thumb a3"><span class="dur">12:07</span></div>
+        <div class="src">
+          <div class="name">Mariage de Hanta.mov</div>
+          <div class="meta"><span>MOV</span><span>3840×2160</span><span>1,1 Go</span><span>HEVC · AAC</span></div>
+          <div class="acts"><span><i class="ph ph-scissors"></i>Couper</span><span><i class="ph ph-crop"></i>Rogner</span><span><i class="ph ph-sliders-horizontal"></i>Réglages</span></div>
+        </div>
+        <i class="ph ph-arrow-right arrow"></i>
+        <div class="target">
+          <div class="fi d"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-device-mobile glyph"></i><div class="band">MP4</div></div>
+          <div><div class="t1">Téléphone Android</div><div class="t2">MP4 · 1280×720 · H.264</div></div>
+          <i class="ph-bold ph-caret-down caret"></i>
+        </div>
+        <div class="out"><div class="size">≈ 210 Mo</div><div class="est">Prêt</div></div>
+        <div class="endacts"><span class="ibtn go"><i class="ph-fill ph-play"></i></span><span class="ibtn"><i class="ph ph-x"></i></span></div>
+      </div>
+
+      <div class="drop"><i class="ph ph-upload-simple"></i>Glissez des fichiers ici pour les ajouter</div>
+    </div>
+
+    <div class="foot">
+      <div class="field"><span class="k">CONVERTIR TOUT EN</span>
+        <div class="select"><div class="fi v sm"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-film-strip glyph"></i><div class="band">MP4</div></div>MP4 · HD 1080p<i class="ph-bold ph-caret-down caret"></i></div></div>
+      <div class="field"><span class="k">ENREGISTRER DANS</span>
+        <div class="path"><i class="ph ph-folder"></i>C:\Users\Miarina\Videos\Converti<span class="ch">Changer</span></div></div>
+      <div class="toggle"><span class="sw"></span>Fusionner en un fichier</div>
+      <div class="grow"></div>
+      <div class="toggle"><span class="sw on"></span>Notifier à la fin</div>
+      <button class="btn primary go-all"><i class="ph-fill ph-play"></i>Tout convertir</button>
+    </div>
+  </main>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="picker" id="picker">
+    <div class="ptop">
+      <span class="ptab"><i class="ph ph-clock-counter-clockwise"></i>Récents</span>
+      <span class="ptab on"><i class="ph ph-film-strip"></i>Vidéo</span>
+      <span class="ptab"><i class="ph ph-music-note"></i>Audio</span>
+      <span class="ptab"><i class="ph ph-image"></i>Image</span>
+      <span class="ptab"><i class="ph ph-device-mobile"></i>Appareils</span>
+      <span class="psearch"><i class="ph ph-magnifying-glass"></i>Rechercher un format</span>
+    </div>
+    <div class="pbody">
+      <div class="flist">
+        <div class="fmt on"><div class="fi v"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-film-strip glyph"></i><div class="band">MP4</div></div>MP4<span class="d">Lisible partout</span></div>
+        <div class="fmt"><div class="fi v"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-film-strip glyph"></i><div class="band">MKV</div></div>MKV<span class="d">Pistes multiples</span></div>
+        <div class="fmt"><div class="fi v"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-film-strip glyph"></i><div class="band">WEBM</div></div>WebM<span class="d">Web</span></div>
+        <div class="fmt"><div class="fi v"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-film-strip glyph"></i><div class="band">MOV</div></div>MOV<span class="d">Apple</span></div>
+        <div class="fmt"><div class="fi v"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-film-strip glyph"></i><div class="band">AVI</div></div>AVI<span class="d">Anciens lecteurs</span></div>
+        <div class="fmt"><div class="fi v"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-film-strip glyph"></i><div class="band">3GP</div></div>3GP<span class="d">Très léger</span></div>
+        <div class="fmt"><div class="fi v"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-gif glyph"></i><div class="band">GIF</div></div>GIF<span class="d">Animation</span></div>
+      </div>
+      <div class="presets">
+        <div class="pcap">QUALITÉ · MP4 (H.264 + AAC)</div>
+        <div class="pre"><i class="ph ph-equals k"></i><div class="n">Identique à la source<small>Même taille d’image, qualité conservée</small></div><span class="r">Automatique</span><i class="ph-bold ph-check ck"></i></div>
+        <div class="pre"><i class="ph ph-monitor k"></i><div class="n">4K Ultra HD<small>Grands écrans</small></div><span class="r">3840 × 2160</span><i class="ph-bold ph-check ck"></i></div>
+        <div class="pre on"><i class="ph ph-monitor-play k"></i><div class="n">HD 1080p<small>Recommandé</small></div><span class="r">1920 × 1080</span><i class="ph-bold ph-check ck"></i></div>
+        <div class="pre"><i class="ph ph-television-simple k"></i><div class="n">HD 720p<small>Bon compromis</small></div><span class="r">1280 × 720</span><i class="ph-bold ph-check ck"></i></div>
+        <div class="pre"><i class="ph ph-device-mobile k"></i><div class="n">SD 480p<small>Petit fichier</small></div><span class="r">854 × 480</span><i class="ph-bold ph-check ck"></i></div>
+        <div class="pre"><i class="ph ph-sliders-horizontal k" style="color:var(--muted)"></i><div class="n">Personnaliser…<small>Débit, images/s, codec</small></div><span class="r"></span><i class="ph-bold ph-check ck"></i></div>
+      </div>
+    </div>
+    <div class="pfoot"><span class="apply"><span class="chk"><i class="ph-bold ph-check"></i></span>Appliquer à tous les fichiers</span><div class="grow"></div><span>Taille estimée</span><span class="badge">≈ 640 Mo</span></div>
+  </div>
+</div>
+<script>
+// ?picker=0 : the list alone; ?tab=audio : the audio tab.
+const q = new URLSearchParams(location.search);
+if (q.get('picker') === '0') { picker.classList.add('hide'); scrim.classList.add('hide'); t1.classList.remove('open'); }
+if (q.get('tab') === 'audio') {
+  document.querySelectorAll('.ptab').forEach((t, i) => t.classList.toggle('on', i === 2));
+  document.querySelector('.flist').innerHTML = [['MP3','Lisible partout'],['M4A','AAC, Apple'],['FLAC','Sans perte'],['WAV','Non compressé'],['OGG','Libre'],['OPUS','Très efficace']]
+    .map(([f,d],i)=>`<div class="fmt ${i?'':'on'}"><div class="fi a"><div class="doc"></div><div class="fold"></div><i class="ph-fill ph-music-note glyph"></i><div class="band">${f}</div></div>${f}<span class="d">${d}</span></div>`).join('');
+  document.querySelector('.presets').innerHTML = `<div class="pcap">QUALITÉ · MP3</div>` + [['ph-equals','Identique à la source','Débit le plus proche de l’original','Automatique'],['ph-star','Haute qualité','Recommandé','320 kbit/s'],['ph-music-note','Standard','Bon compromis','192 kbit/s'],['ph-feather','Légère','Petit fichier','128 kbit/s']]
+    .map(([ic,n,s,r],i)=>`<div class="pre ${i===1?'on':''}"><i class="ph ${ic} k" style="color:var(--aud)"></i><div class="n">${n}<small>${s}</small></div><span class="r">${r}</span><i class="ph-bold ph-check ck"></i></div>`).join('');
+  document.querySelector('.badge').textContent = '≈ 8,5 Mo';
+}
+</script>
+</body>
+</html>

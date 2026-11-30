@@ -138,6 +138,51 @@ class MmColors extends ThemeExtension<MmColors> {
     hatchB: Color(0xFF242424),
   );
 
+  /// Outils PC (owner's choice B, 2026-11-30): graphite greys, one accent
+  /// kept for the main action, the selection and progress. Always dark,
+  /// like DJ familial.
+  static const graphite = MmColors(
+    brightness: Brightness.dark,
+    bg: Color(0xFF18191B),
+    surface: Color(0xFF1E1F22),
+    surface2: Color(0xFF242528),
+    sidebar: Color(0xFF131416),
+    playerChrome: Color(0xFF131416),
+    line: Color(0xFF333438),
+    lineStrong: Color(0xFF404146),
+    divider: Color(0xFF2A2B2E),
+    cardHover: Color(0xFF26282B),
+    selected: Color(0xFF1B2928),
+    overlayBorder: Color(0xFF3A3B40),
+    fg: Color(0xFFECEDEE),
+    fgSoft: Color(0xFFB4B6BB),
+    muted: Color(0xFF8A8D93),
+    faint: Color(0xFF62656B),
+    faintIcon: Color(0xFF45474C),
+    // One accent: the coral of play becomes it too (switches…).
+    accent: Color(0xFF35C9BD),
+    accentStrong: Color(0xFF35C9BD),
+    accentSubtle: Color(0xFF1F3A3C),
+    chipText: Color(0xFF5FE0D5),
+    chipBorder: Color(0xFF2E6A68),
+    coral: Color(0xFF35C9BD),
+    coralHover: Color(0xFF5FE0D5),
+    coralPress: Color(0xFF2BB3A8),
+    coralInk: Color(0xFF062320),
+    coralStrong: Color(0xFF5FE0D5),
+    coralSubtle: Color(0xFF1F3A3C),
+    coralChipBorder: Color(0xFF2E6A68),
+    warning: Color(0xFFE2B358),
+    warningSubtle: Color(0xFF2B2616),
+    warningBorder: Color(0xFF4A3F1F),
+    warningInk: Color(0xFF1A1204),
+    danger: Color(0xFFF07070),
+    video: Color(0xFF080808),
+    scrim: Color(0x8A000000),
+    hatchA: Color(0xFF2A2C2F),
+    hatchB: Color(0xFF242528),
+  );
+
   // Light values are the shipped [data-theme='light'] ones; those marked
   // "derived" in theme.css are still pending design review.
   static const light = MmColors(

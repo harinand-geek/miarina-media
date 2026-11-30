@@ -15,11 +15,13 @@ import '../../l10n/app_localizations.dart';
 import '../capture/capture_data.dart';
 import '../capture/screen_tools.dart';
 import '../cinema/cinema_widgets.dart' show PillSegment;
-import '../convert/convert_data.dart' show convertPendingProvider;
+import '../convert/convert_data.dart'
+    show convertPendingProvider, convertToolProvider;
 import '../now_playing/sound_view.dart' show MmSwitch;
 import '../playback/playback.dart';
 import '../shortcuts/shortcuts_view.dart' show keyLabel;
 import 'recorder_data.dart';
+import '../tools/tools_style.dart';
 
 /// The screens, for the « Plein écran » card (overridden in tests).
 final recorderScreensProvider =
@@ -164,6 +166,8 @@ class _RecorderScreenState extends ConsumerState<RecorderScreen> {
   }
 
   void _convert(RecentRecording r) {
+    // Convertir itself (formats), whatever tool was open before.
+    ref.read(convertToolProvider.notifier).set(null);
     ref.read(convertPendingProvider.notifier).set([r.path]);
     context.go(Routes.convert);
   }
@@ -209,12 +213,12 @@ class _RecorderScreenState extends ConsumerState<RecorderScreen> {
           },
           selected: on,
           semanticLabel: label,
-          borderRadius: BorderRadius.circular(MmRadius.xl),
+          borderRadius: BorderRadius.circular(6),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: on ? c.selected : c.surface,
-              borderRadius: BorderRadius.circular(MmRadius.xl),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: on ? c.chipBorder : c.line),
             ),
             child: Column(
@@ -227,7 +231,7 @@ class _RecorderScreenState extends ConsumerState<RecorderScreen> {
                       height: 40,
                       decoration: BoxDecoration(
                         color: c.bg,
-                        borderRadius: BorderRadius.circular(MmRadius.lg),
+                        borderRadius: BorderRadius.circular(5),
                         border: Border.all(color: c.line),
                       ),
                       child: Icon(
@@ -287,7 +291,7 @@ class _RecorderScreenState extends ConsumerState<RecorderScreen> {
       padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(MmRadius.xl),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: c.line),
       ),
       child: Column(
@@ -335,7 +339,7 @@ class _RecorderScreenState extends ConsumerState<RecorderScreen> {
     final recording =
         rec.phase == RecPhase.recording || rec.phase == RecPhase.paused;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(48, 32, 48, 32),
+      padding: const EdgeInsets.fromLTRB(32, 24, 32, 32),
       children: [
         Align(
           alignment: Alignment.topCenter,
@@ -344,12 +348,10 @@ class _RecorderScreenState extends ConsumerState<RecorderScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(t.recNav, style: MmType.titleLg.copyWith(color: c.fg)),
+                // Outils PC (proposition B): a quiet title.
+                Text(t.recNav, style: Tk.text(18, weight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text(
-                  t.recSubtitle,
-                  style: MmType.bodySm.copyWith(color: c.muted),
-                ),
+                Text(t.recSubtitle, style: Tk.text(12.5, c: Tk.fg3)),
                 const SizedBox(height: 20),
                 IntrinsicHeight(
                   child: Row(
@@ -536,7 +538,7 @@ class _RecorderScreenState extends ConsumerState<RecorderScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: c.surface,
-                    borderRadius: BorderRadius.circular(MmRadius.xl),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: c.line),
                   ),
                   child: Row(
@@ -824,7 +826,7 @@ class _RecentRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(MmRadius.lg),
+        borderRadius: BorderRadius.circular(5),
         border: Border.all(color: c.line),
       ),
       child: Row(

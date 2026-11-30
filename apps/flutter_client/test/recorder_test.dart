@@ -375,16 +375,14 @@ void main() {
       await tester.tap(find.text('Arrêter'));
       await settle(tester);
 
-      // A recent recording (Clip) to Convertir: waits in the next dialog.
-      await tester.tap(find.bySemanticsLabel('Convertir').at(1));
+      // A recent recording (Clip) to Convertir: it joins the queue with
+      // the videos' output (Outils PC, proposition B).
+      await tester.tap(find.bySemanticsLabel('Convertir').last);
       await settle(tester);
-      expect(
-        find.text('Choisissez un format ou un outil : le fichier sera ajouté.'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('→ MP4'));
-      await settle(tester);
-      expect(find.text('Clip.mp4'), findsOneWidget);
+      final (cat, target, inputs, _) = convert.added.single;
+      expect((cat, target), ('video', 'mp4'));
+      expect(inputs, [r'C:\Users\Hery\Videos\Miarina\Clip.mp4']);
+      expect(find.text('Clip.mp4'), findsWidgets);
     });
   });
 }

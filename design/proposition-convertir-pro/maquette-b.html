@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Outils PC · proposition B</title>
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+:root{
+  /* Graphite, one accent. */
+  --bg:#18191B;--panel:#1E1F22;--raised:#242528;--pop:#2A2B2F;--input:#151618;
+  --hair:#2A2B2E;--line:#333438;--strong:#404146;
+  --fg:#ECEDEE;--fg2:#B4B6BB;--fg3:#8A8D93;--fg4:#62656B;
+  --accent:#35C9BD;--accentInk:#062320;--sel:rgba(53,201,189,.09);--selLine:rgba(53,201,189,.55);
+  --vid:#35C9BD;--aud:#FF8A5B;--img:#E2B358;
+  --ok:#5BC98B;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+.app{width:1440px;height:900px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+/* Title bar */
+.tbar{height:44px;display:flex;align-items:center;gap:4px;padding:0 8px 0 4px;background:#131416;border-bottom:1px solid #0C0C0D}
+.ib{width:36px;height:32px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--fg3);font-size:18px}
+.ib:hover{background:var(--raised);color:var(--fg)}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg3);padding-left:4px}
+.crumb b{color:var(--fg);font-weight:600}
+.crumb i{font-size:12px;color:var(--fg4)}
+.mark{width:18px;height:18px;border-radius:5px;background:linear-gradient(140deg,#35C9BD,#1F8F86);display:flex;align-items:center;justify-content:center;color:#062320;font-size:11px}
+.grow{flex:1}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg3);padding:0 10px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+/* Body */
+.body{flex:1;display:grid;grid-template-columns:208px minmax(0,1fr) 320px;min-height:0}
+/* Left rail */
+.rail{background:#1A1B1D;border-right:1px solid var(--hair);padding:12px 8px;display:flex;flex-direction:column;gap:1px}
+.rcap{font-size:11px;font-weight:600;color:var(--fg4);padding:12px 10px 6px;letter-spacing:.02em}
+.ri{position:relative;display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:5px;color:var(--fg2);font-size:13px}
+.ri i{font-size:17px;color:var(--fg3)}
+.ri:hover{background:var(--raised)}
+.ri.on{background:#26282B;color:var(--fg);font-weight:600}
+.ri.on i{color:var(--fg)}
+.ri.on::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--accent)}
+.ri .n{margin-left:auto;font-size:11px;color:var(--fg4)}
+/* Center */
+.center{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.toolbar{display:flex;align-items:center;gap:6px;height:52px;padding:0 16px;border-bottom:1px solid var(--hair)}
+.btn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:5px;border:1px solid var(--line);background:var(--raised);color:var(--fg);font:500 13px inherit;font-family:inherit;white-space:nowrap}
+.btn i{font-size:16px;color:var(--fg2)}
+.btn.q{background:transparent;border-color:transparent;color:var(--fg2)}
+.btn.q:hover{background:var(--raised)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accentInk);font-weight:600}
+.btn.primary i{color:var(--accentInk)}
+.vsep{width:1px;height:18px;background:var(--line);margin:0 6px}
+.search{display:flex;align-items:center;gap:7px;height:30px;width:220px;padding:0 10px;border-radius:5px;background:var(--input);border:1px solid var(--hair);color:var(--fg4)}
+/* Table */
+.thead,.tr{display:grid;grid-template-columns:28px 88px minmax(0,1fr) 72px 80px 210px 150px;align-items:center;gap:12px;padding:0 16px}
+.thead{height:32px;font-size:11.5px;color:var(--fg4);border-bottom:1px solid var(--hair)}
+.thead span:nth-child(4),.thead span:nth-child(5){text-align:right}
+.tr{height:64px;border-bottom:1px solid var(--hair)}
+.tr:hover{background:#1C1D20}
+.tr.sel{background:var(--sel);box-shadow:inset 2px 0 0 var(--accent)}
+.cb{width:15px;height:15px;border-radius:3px;border:1px solid var(--strong)}
+.cb.on{background:var(--accent);border-color:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accentInk);font-size:10px}
+.th{width:88px;height:50px;border-radius:3px;position:relative;overflow:hidden;background:#2A2C2F}
+.th.v1{background:linear-gradient(160deg,#3d5654 0%,#22302f 55%,#1b2221 100%)}
+.th.v2{background:linear-gradient(160deg,#5a4337 0%,#2c211c 60%,#1d1714 100%)}
+.th.v3{background:linear-gradient(160deg,#3f4056 0%,#23243a 60%,#17171f 100%)}
+.th.au{background:#222326;display:flex;align-items:center;justify-content:center;color:var(--fg3);font-size:20px}
+.th .d{position:absolute;right:3px;bottom:3px;font-size:10px;padding:0 4px;border-radius:2px;background:rgba(0,0,0,.7);color:#ddd}
+.nm{min-width:0}
+.nm b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{display:block;margin-top:4px;font-size:12px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r{text-align:right;color:var(--fg2)}
+.outc{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 6px;border-radius:5px;border:1px solid transparent}
+.tr:hover .outc,.outc.open{border-color:var(--line);background:var(--raised)}
+.outc.open{border-color:var(--selLine)}
+.outc b{display:block;font-weight:600;font-size:12.5px}
+.outc small{display:block;font-size:11.5px;color:var(--fg3);margin-top:2px}
+.outc .cv{margin-left:auto;color:var(--fg4);font-size:13px}
+.st{font-size:12px;color:var(--fg3)}
+.st .pb{height:3px;border-radius:2px;background:#2E3033;margin:6px 0 5px;overflow:hidden}
+.st .pb>div{height:100%;background:var(--accent)}
+.st.ok{color:var(--ok)}
+.st .row{display:flex;align-items:center;gap:6px}
+.empty{flex:1}
+.dropline{margin:14px 16px;height:40px;border:1px dashed var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--fg4);font-size:12.5px}
+/* Format icon: a quiet document, its format in small capitals, a thin colour edge. */
+.fi{position:relative;width:26px;height:32px;flex:none}
+.fi::before{content:'';position:absolute;inset:0;border:1px solid #55585E;border-radius:3px;background:#2B2D31;clip-path:polygon(0 0,68% 0,100% 24%,100% 100%,0 100%)}
+.fi::after{content:'';position:absolute;right:0;top:0;width:8px;height:8px;border-left:1px solid #55585E;border-bottom:1px solid #55585E;border-radius:0 0 0 2px;background:#3A3C41}
+.fi span{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:7.5px;font-weight:700;letter-spacing:.03em;color:#D9DADD}
+.fi em{position:absolute;left:4px;right:4px;bottom:3px;height:2px;border-radius:1px}
+.fi.v em{background:var(--vid)}.fi.a em{background:var(--aud)}.fi.i em{background:var(--img)}
+.fi.lg{width:32px;height:40px}.fi.lg span{font-size:8.5px;bottom:9px}.fi.lg em{bottom:4px;height:2px}
+/* Inspector */
+.insp{background:var(--panel);border-left:1px solid var(--hair);display:flex;flex-direction:column;min-height:0}
+.ihead{height:52px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--hair);font-weight:600}
+.isc{padding:16px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.prev{height:162px;border-radius:5px;background:linear-gradient(160deg,#3d5654 0%,#22302f 55%,#1b2221 100%);position:relative}
+.prev .pl{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+.prev .tc{position:absolute;left:8px;bottom:6px;font-size:11px;color:#ddd}
+.sect{display:flex;flex-direction:column;gap:8px}
+.sect h4{margin:0;font-size:11.5px;font-weight:600;color:var(--fg4)}
+.kv{display:grid;grid-template-columns:96px 1fr;row-gap:7px;font-size:12.5px}
+.kv span:nth-child(odd){color:var(--fg3)}
+.kv span:nth-child(even){color:var(--fg2)}
+.sel2{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:5px;background:var(--input);border:1px solid var(--line);font-size:12.5px;color:var(--fg)}
+.sel2 .cv{margin-left:auto;color:var(--fg4);font-size:12px}
+.lab{display:flex;flex-direction:column;gap:5px}
+.lab>span{font-size:12px;color:var(--fg3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.est{display:flex;align-items:baseline;justify-content:space-between;padding-top:12px;border-top:1px solid var(--hair);font-size:12.5px;color:var(--fg3)}
+.est b{font-size:15px;color:var(--fg);font-weight:600}
+/* Bottom bar */
+.foot{height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#131416;border-top:1px solid #0C0C0D}
+.fl{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--fg3)}
+.fsel{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 6px;border-radius:5px;background:var(--raised);border:1px solid var(--line);color:var(--fg);font-size:12.5px;min-width:200px}
+.fsel .cv{margin-left:auto;color:var(--fg4);font-size:12px}
+.path{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:5px;background:var(--input);border:1px solid var(--hair);color:var(--fg2);font-size:12.5px;width:290px}
+.path a{margin-left:auto;color:var(--accent);font-weight:600;text-decoration:none}
+.tot{font-size:12.5px;color:var(--fg3)}
+.tot b{color:var(--fg);font-weight:600}
+.go{height:36px;padding:0 20px;font-size:13.5px}
+/* Format popover */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.pop{position:absolute;left:640px;top:198px;width:620px;height:430px;background:var(--pop);border:1px solid #3A3B40;border-radius:8px;box-shadow:0 18px 48px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}
+.ptabs{display:flex;align-items:center;gap:2px;height:44px;padding:0 10px;border-bottom:1px solid #35363B}
+.pt{position:relative;height:44px;display:flex;align-items:center;padding:0 12px;color:var(--fg3);font-size:13px}
+.pt.on{color:var(--fg);font-weight:600}
+.pt.on::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--fg)}
+.ps{margin-left:auto;display:flex;align-items:center;gap:6px;height:28px;width:180px;padding:0 9px;border-radius:5px;background:#202124;border:1px solid #35363B;color:var(--fg4);font-size:12.5px}
+.pb2{flex:1;display:grid;grid-template-columns:190px 1fr;min-height:0}
+.pl2{border-right:1px solid #35363B;padding:6px}
+.pf{display:flex;align-items:center;gap:11px;height:44px;padding:0 10px;border-radius:5px;font-size:13px;color:var(--fg2)}
+.pf b{font-weight:600;color:var(--fg)}
+.pf.on{background:#34363B}
+.pf:not(.on):hover{background:#303236}
+.pr{padding:6px}
+.prh{display:grid;grid-template-columns:1fr 110px 20px;gap:10px;height:30px;align-items:center;padding:0 12px;font-size:11.5px;color:var(--fg4)}
+.pp{display:grid;grid-template-columns:1fr 110px 20px;gap:10px;align-items:center;height:46px;padding:0 12px;border-radius:5px}
+.pp b{display:block;font-weight:600;font-size:13px}
+.pp small{display:block;font-size:11.5px;color:var(--fg3);margin-top:2px}
+.pp .res{color:var(--fg2);font-size:12.5px}
+.pp .ck{color:var(--accent);font-size:15px;visibility:hidden}
+.pp.on{background:#34363B}
+.pp.on .ck{visibility:visible}
+.pp:not(.on):hover{background:#303236}
+.pfoot{height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border-top:1px solid #35363B;font-size:12.5px;color:var(--fg2)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="tbar">
+    <span class="ib" title="Retour"><i class="ph ph-caret-left"></i></span>
+    <div class="crumb"><span class="mark"><i class="ph-fill ph-play"></i></span>Miarina Media<i class="ph ph-caret-right"></i><b>Outils PC</b></div>
+    <div class="grow"></div>
+    <span class="status num"><span class="dot"></span>1 conversion en cours · 2 en attente</span>
+    <span class="ib"><i class="ph ph-question"></i></span>
+    <span class="ib"><i class="ph ph-gear-six"></i></span>
+  </div>
+
+  <div class="body">
+    <aside class="rail">
+      <div class="rcap">Convertir</div>
+      <div class="ri on"><i class="ph ph-arrows-clockwise"></i>Convertir<span class="n num">4</span></div>
+      <div class="ri"><i class="ph ph-arrows-in-simple"></i>Compresser</div>
+      <div class="ri"><i class="ph ph-scissors"></i>Couper</div>
+      <div class="ri"><i class="ph ph-crop"></i>Rogner</div>
+      <div class="ri"><i class="ph ph-stack"></i>Fusionner</div>
+      <div class="ri"><i class="ph ph-waveform"></i>Extraire l’audio</div>
+      <div class="ri"><i class="ph ph-images"></i>Images de la vidéo</div>
+      <div class="ri"><i class="ph ph-resize"></i>Redimensionner</div>
+      <div class="rcap">Capturer</div>
+      <div class="ri"><i class="ph ph-record"></i>Enregistrer l’écran</div>
+      <div class="ri"><i class="ph ph-selection"></i>Capture d’écran</div>
+    </aside>
+
+    <section class="center">
+      <div class="toolbar">
+        <button class="btn"><i class="ph ph-plus"></i>Ajouter des fichiers</button>
+        <button class="btn q"><i class="ph ph-folder-simple-plus"></i>Ajouter un dossier</button>
+        <span class="vsep"></span>
+        <button class="btn q"><i class="ph ph-trash-simple"></i>Retirer</button>
+        <button class="btn q"><i class="ph ph-broom"></i>Vider</button>
+        <div class="grow"></div>
+        <span class="search"><i class="ph ph-magnifying-glass"></i>Filtrer la file</span>
+      </div>
+      <div class="thead"><span class="cb"></span><span></span><span>Nom</span><span>Durée</span><span>Taille</span><span>Sortie</span><span>État</span></div>
+
+      <div class="tr sel">
+        <span class="cb on"><i class="ph-bold ph-check"></i></span>
+        <div class="th v1"><span class="d num">30:11</span></div>
+        <div class="nm"><b>Voyage à Nosy Be.mkv</b><small>MKV · 1920 × 1080 · H.264 / AAC</small></div>
+        <span class="r num">30:11</span><span class="r num">812 Mo</span>
+        <div class="outc open" id="oc"><span class="fi v"><span>MP4</span><em></em></span><div><b>MP4 · 1080p</b><small>H.264 · AAC</small></div><i class="ph ph-caret-down cv"></i></div>
+        <div class="st">Prêt · ≈ 640 Mo</div>
+      </div>
+      <div class="tr">
+        <span class="cb"></span>
+        <div class="th v2"><span class="d num">04:52</span></div>
+        <div class="nm"><b>Concert Ambalavao.mp4</b><small>MP4 · 1280 × 720 · H.264 / AAC</small></div>
+        <span class="r num">04:52</span><span class="r num">186 Mo</span>
+        <div class="outc"><span class="fi v"><span>MP4</span><em></em></span><div><b>MP4 · Source</b><small>H.264 · AAC</small></div><i class="ph ph-caret-down cv"></i></div>
+        <div class="st"><div class="row num"><span>Conversion</span><span class="grow"></span><span>62 %</span></div><div class="pb"><div style="width:62%"></div></div><span class="num">Reste 1 min 12 s</span></div>
+      </div>
+      <div class="tr">
+        <span class="cb"></span>
+        <div class="th au"><i class="ph ph-music-notes-simple"></i></div>
+        <div class="nm"><b>Interview radio.wav</b><small>WAV · 44,1 kHz · Stéréo</small></div>
+        <span class="r num">03:41</span><span class="r num">37 Mo</span>
+        <div class="outc"><span class="fi a"><span>MP3</span><em></em></span><div><b>MP3 · 320 kbit/s</b><small>Haute qualité</small></div><i class="ph ph-caret-down cv"></i></div>
+        <div class="st ok"><div class="row"><i class="ph-fill ph-check-circle"></i>Terminé · 8,5 Mo</div></div>
+      </div>
+      <div class="tr">
+        <span class="cb"></span>
+        <div class="th v3"><span class="d num">12:07</span></div>
+        <div class="nm"><b>Mariage de Hanta.mov</b><small>MOV · 3840 × 2160 · HEVC / AAC</small></div>
+        <span class="r num">12:07</span><span class="r num">1,1 Go</span>
+        <div class="outc"><span class="fi v"><span>MP4</span><em></em></span><div><b>MP4 · 720p</b><small>Pour téléphone</small></div><i class="ph ph-caret-down cv"></i></div>
+        <div class="st">En attente · ≈ 210 Mo</div>
+      </div>
+      <div class="dropline"><i class="ph ph-upload-simple"></i>Déposez des fichiers ici</div>
+      <div class="empty"></div>
+    </section>
+
+    <aside class="insp">
+      <div class="ihead">Voyage à Nosy Be.mkv</div>
+      <div class="isc">
+        <div class="prev"><span class="pl"><i class="ph-fill ph-play"></i></span><span class="tc num">00:00 / 30:11</span></div>
+        <div class="sect"><h4>Source</h4>
+          <div class="kv num"><span>Format</span><span>Matroska (MKV)</span><span>Image</span><span>1920 × 1080 · 25 i/s</span><span>Vidéo</span><span>H.264 · 3,4 Mbit/s</span><span>Audio</span><span>AAC · 48 kHz · stéréo</span><span>Taille</span><span>812 Mo</span></div>
+        </div>
+        <div class="sect"><h4>Sortie</h4>
+          <div class="lab"><span>Format</span><div class="sel2"><span class="fi v"><span>MP4</span><em></em></span>MP4 (H.264 + AAC)<i class="ph ph-caret-down cv"></i></div></div>
+          <div class="two">
+            <div class="lab"><span>Résolution</span><div class="sel2">1080p<i class="ph ph-caret-down cv"></i></div></div>
+            <div class="lab"><span>Qualité</span><div class="sel2">Haute<i class="ph ph-caret-down cv"></i></div></div>
+          </div>
+          <div class="est num"><span>Taille estimée</span><b>≈ 640 Mo</b></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="foot">
+    <span class="fl">Tout convertir en</span>
+    <div class="fsel"><span class="fi v"><span>MP4</span><em></em></span>MP4 · 1080p<i class="ph ph-caret-down cv"></i></div>
+    <span class="fl" style="margin-left:6px">Dossier</span>
+    <div class="path"><i class="ph ph-folder-simple"></i>Vidéos › Converti<a>Changer</a></div>
+    <div class="grow"></div>
+    <span class="tot num"><b>4 fichiers</b> · 1,9 Go → ≈ 900 Mo</span>
+    <button class="btn primary go"><i class="ph-fill ph-play"></i>Convertir</button>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="pop" id="pop">
+    <div class="ptabs">
+      <span class="pt">Récents</span><span class="pt on">Vidéo</span><span class="pt">Audio</span><span class="pt">Image</span><span class="pt">Appareils</span>
+      <span class="ps"><i class="ph ph-magnifying-glass"></i>Rechercher</span>
+    </div>
+    <div class="pb2">
+      <div class="pl2" id="fl">
+        <div class="pf on"><span class="fi lg v"><span>MP4</span><em></em></span><b>MP4</b></div>
+        <div class="pf"><span class="fi lg v"><span>MKV</span><em></em></span><b>MKV</b></div>
+        <div class="pf"><span class="fi lg v"><span>WEBM</span><em></em></span><b>WebM</b></div>
+        <div class="pf"><span class="fi lg v"><span>MOV</span><em></em></span><b>MOV</b></div>
+        <div class="pf"><span class="fi lg v"><span>AVI</span><em></em></span><b>AVI</b></div>
+        <div class="pf"><span class="fi lg v"><span>3GP</span><em></em></span><b>3GP</b></div>
+        <div class="pf"><span class="fi lg v"><span>GIF</span><em></em></span><b>GIF</b></div>
+      </div>
+      <div class="pr" id="pr">
+        <div class="prh"><span>Préréglage</span><span>Image</span><span></span></div>
+        <div class="pp"><div><b>Identique à la source</b><small>Taille d’image et qualité conservées</small></div><span class="res num">Automatique</span><i class="ph-bold ph-check ck"></i></div>
+        <div class="pp on"><div><b>HD 1080p</b><small>Recommandé</small></div><span class="res num">1920 × 1080</span><i class="ph-bold ph-check ck"></i></div>
+        <div class="pp"><div><b>HD 720p</b><small>Bon compromis</small></div><span class="res num">1280 × 720</span><i class="ph-bold ph-check ck"></i></div>
+        <div class="pp"><div><b>SD 480p</b><small>Fichier léger</small></div><span class="res num">854 × 480</span><i class="ph-bold ph-check ck"></i></div>
+      </div>
+    </div>
+    <div class="pfoot"><span class="cb on"><i class="ph-bold ph-check"></i></span>Appliquer aux 4 fichiers<div class="grow"></div><span class="num" style="color:var(--fg3)">Taille estimée ≈ 640 Mo</span></div>
+  </div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.get('picker') === '0') { pop.classList.add('hide'); scrim.classList.add('hide'); oc.classList.remove('open'); }
+if (q.get('tab') === 'audio') {
+  document.querySelectorAll('.pt').forEach((t, i) => t.classList.toggle('on', i === 2));
+  fl.innerHTML = ['MP3','M4A','FLAC','WAV','OGG','OPUS'].map((f,i)=>`<div class="pf ${i?'':'on'}"><span class="fi lg a"><span>${f}</span><em></em></span><b>${f}</b></div>`).join('');
+  pr.innerHTML = `<div class="prh"><span>Préréglage</span><span>Débit</span><span></span></div>` + [['Identique à la source','Débit le plus proche de l’original','Automatique'],['Haute qualité','Recommandé','320 kbit/s'],['Standard','Bon compromis','192 kbit/s'],['Légère','Fichier léger','128 kbit/s']]
+    .map(([n,s,r],i)=>`<div class="pp ${i===1?'on':''}"><div><b>${n}</b><small>${s}</small></div><span class="res num">${r}</span><i class="ph-bold ph-check ck"></i></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -6198,4 +6198,172 @@ class L10nEn extends L10n {
 
   @override
   String get djMix => 'MIX';
+
+  @override
+  String get tkBack => 'Back to Miarina Media';
+
+  @override
+  String get tkRailConvert => 'Convert';
+
+  @override
+  String get tkRailCapture => 'Capture';
+
+  @override
+  String tkStatus(int running, int waiting) {
+    return '$running running · $waiting waiting';
+  }
+
+  @override
+  String get tkColName => 'Name';
+
+  @override
+  String get tkColDuration => 'Duration';
+
+  @override
+  String get tkColSize => 'Size';
+
+  @override
+  String get tkColOutput => 'Output';
+
+  @override
+  String get tkColState => 'Status';
+
+  @override
+  String get tkClear => 'Clear';
+
+  @override
+  String get tkDrop => 'Drop files here';
+
+  @override
+  String get tkEmptyBody =>
+      'Add files or drop them here. Each gets a suitable format, which you can change.';
+
+  @override
+  String get tkToolEmptyBody =>
+      'Add files: the tool’s settings open before they join the queue.';
+
+  @override
+  String get tkConvertAllTo => 'Convert all to';
+
+  @override
+  String get tkFolder => 'Folder';
+
+  @override
+  String get tkGo => 'Convert';
+
+  @override
+  String tkSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get tkRecent => 'Recent';
+
+  @override
+  String get tkDevices => 'Devices';
+
+  @override
+  String get tkSearch => 'Search';
+
+  @override
+  String get tkPresetCol => 'Preset';
+
+  @override
+  String get tkPictureCol => 'Picture';
+
+  @override
+  String get tkBitrateCol => 'Bitrate';
+
+  @override
+  String tkApplyAll(int count) {
+    return 'Apply to the $count files';
+  }
+
+  @override
+  String get tkNoRecent => 'Your latest choices will appear here.';
+
+  @override
+  String get tkNoMatch => 'No format matches.';
+
+  @override
+  String get tkPSource => 'Same as source';
+
+  @override
+  String get tkPSourceSub => 'Picture size and quality kept';
+
+  @override
+  String get tkPRecommended => 'Recommended';
+
+  @override
+  String get tkPBalanced => 'Good balance';
+
+  @override
+  String get tkPLight => 'Small file';
+
+  @override
+  String get tkPSmallPhones => 'Small phones';
+
+  @override
+  String get tkAHigh => 'High quality';
+
+  @override
+  String get tkAVeryGood => 'Very good quality';
+
+  @override
+  String get tkAStandard => 'Standard';
+
+  @override
+  String get tkALight => 'Light';
+
+  @override
+  String get tkLossless => 'Lossless';
+
+  @override
+  String get tkLosslessSub => 'Full original quality';
+
+  @override
+  String get tkIMedium => 'Medium quality';
+
+  @override
+  String get tkDPhone => 'Phone';
+
+  @override
+  String get tkDTv => 'Large screen, TV';
+
+  @override
+  String get tkDShare => 'Quick sharing';
+
+  @override
+  String get tkDOld => 'Older phone';
+
+  @override
+  String get tkSource => 'Source';
+
+  @override
+  String get tkFormat => 'Format';
+
+  @override
+  String get tkNoSelection => 'Select a file to see its details.';
+
+  @override
+  String get tkResult => 'Result';
+
+  @override
+  String tkSkipped(int count) {
+    return 'Files skipped (unsupported type): $count';
+  }
+
+  @override
+  String tkToolOf(String tool) {
+    return 'Tool: $tool';
+  }
+
+  @override
+  String get tkOptions => 'Options';
 }

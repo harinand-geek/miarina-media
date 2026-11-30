@@ -105,6 +105,11 @@ void main() {
     await _font('JetBrainsMono', 'assets/fonts/JetBrainsMono-Variable.ttf');
     await _font('PhosphorRegular', 'assets/icons/Phosphor.ttf');
     await _font('PhosphorFill', 'assets/icons/Phosphor-Fill.ttf');
+    // Outils PC use Windows' own type (Segoe UI Variable).
+    const segoe = r'C:\Windows\Fonts\SegUIVar.ttf';
+    if (File(segoe).existsSync()) {
+      await _font('Segoe UI Variable Text', segoe);
+    }
   });
 
   Future<void> pump(
@@ -163,18 +168,16 @@ void main() {
   testWidgets('convert, running, compress', (tester) async {
     final api = _Convert();
     await pump(tester, Routes.convert, convert: api);
-    await tester.tap(find.text('→ MP4'));
+    await tester.tap(find.text('Ajouter des fichiers').first);
     await _settle(tester);
-    await tester.tap(find.text('Ajouter des fichiers'));
-    await _settle(tester);
-    await tester.tap(find.text('Moyenne'));
-    await tester.tap(find.text('720p'));
+    // The output of the first file, chosen in the format chooser.
+    await tester.tap(find.text('MP4 · Source').first);
     await _settle(tester);
     await _shot(tester, 'pc-6-convertir');
 
-    await tester.tap(find.textContaining('Ajouter à la liste'));
+    await tester.tap(find.text('HD 720p'));
     await _settle(tester);
-    await tester.tap(find.text('Démarrer'));
+    await tester.tap(find.text('Convertir').last);
     await _settle(tester);
     final jobs = List.of(api.jobs_);
     api.emit(api.job(jobs[0].id, jobs[0].name, 'done'));
@@ -184,7 +187,7 @@ void main() {
 
     await tester.tap(find.text('Compresser').first);
     await _settle(tester);
-    await tester.tap(find.text('Ajouter des fichiers'));
+    await tester.tap(find.text('Ajouter des fichiers').first);
     await _settle(tester);
     await _shot(tester, 'pc-8-compresser');
   }, skip: _out == null);
