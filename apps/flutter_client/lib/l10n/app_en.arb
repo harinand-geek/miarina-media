@@ -1603,6 +1603,7 @@
   "djStateOf": "Deck {deck} state: {state}",
   "djAnalysis": "ANALYSIS",
   "djBpmCorrected": "CORRECTED BPM",
+  "djBpmOrigin": "ORIGIN",
   "djBpmOriginal": "ORIGINAL BPM",
   "djConfidence": "CONFIDENCE",
   "djCuePoint": "CUE",

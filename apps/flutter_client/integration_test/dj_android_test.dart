@@ -1,8 +1,7 @@
 // DJ familial on a real Android device (prototype, lot DJ-L06). Generated
 // sounds only (no personal music):
 //
-//   flutter test integration_test/dj_android_test.dart -d <device> \
-//     --dart-define=MM_DJ_ANDROID=true
+//   flutter test integration_test/dj_android_test.dart -d <device>
 //
 // Prints its measurements (analysis time, positions, drift between the two
 // decks, tempo ratio) for docs/lots/DJ-familial-implementation.md.

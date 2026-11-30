@@ -111,8 +111,12 @@ class _Lane {
 /// each lane (long every four). No beat is aligned between decks: the band
 /// says « SYNC OFF ».
 class DjWaveStrip extends ConsumerWidget {
-  const DjWaveStrip({super.key, required this.playheads});
+  const DjWaveStrip({super.key, required this.playheads, this.titles = true});
   final DjPlayheads playheads;
+
+  /// Each lane names its title (desktop); the phone shows its letter only
+  /// (mobile mockup).
+  final bool titles;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -182,21 +186,35 @@ class DjWaveStrip extends ConsumerWidget {
               Positioned(
                 left: 0,
                 top: l.index * laneHeight,
-                child: Container(
-                  color: const Color(0xD90C0C0C),
-                  padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
-                  child: Text(
-                    '${DjPro.letter(l.index)}  ${l.loaded ? l.title.toUpperCase() : '—'}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DjPro.mono(10, c: DjPro.fg2),
-                  ),
-                ),
+                child: titles
+                    ? Container(
+                        color: const Color(0xD90C0C0C),
+                        padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
+                        child: Text(
+                          '${DjPro.letter(l.index)}  ${l.loaded ? l.title.toUpperCase() : '—'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DjPro.mono(10, c: DjPro.fg2),
+                        ),
+                      )
+                    : Container(
+                        // Mobile mockup: the letter at 4 px, 2 px down.
+                        margin: const EdgeInsets.only(left: 4, top: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        color: const Color(0xD90C0C0C),
+                        child: Text(
+                          DjPro.letter(l.index),
+                          style: DjPro.mono(9.5, c: DjPro.fg2),
+                        ),
+                      ),
               ),
             Positioned(
               right: 6,
               bottom: 2,
-              child: Text('SYNC OFF', style: DjPro.mono(9.5, c: DjPro.off)),
+              child: Text(
+                'SYNC OFF',
+                style: DjPro.mono(titles ? 9.5 : 9, c: DjPro.off),
+              ),
             ),
           ],
         ),
@@ -349,6 +367,9 @@ class DjOverview extends StatelessWidget {
     required this.playheads,
     this.onSeek,
     this.height = 18,
+    this.bars = 150,
+    this.floor = 0,
+    this.gap = .6,
   });
   final int index;
   final List<double> values;
@@ -356,6 +377,11 @@ class DjOverview extends StatelessWidget {
   final DjPlayheads playheads;
   final ValueChanged<Duration>? onSeek;
   final double height;
+
+  /// Bars across, the smallest bar (share of the height) and the space
+  /// between bars: the phone's mockup draws 90 joined bars of 15 % at least.
+  final int bars;
+  final double floor, gap;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -379,6 +405,9 @@ class DjOverview extends StatelessWidget {
               duration: duration.inMilliseconds / 1000,
               cue: cue.inMilliseconds / 1000,
               playheads: playheads,
+              bars: bars,
+              floor: floor,
+              gap: gap,
             ),
           ),
         ),
@@ -394,11 +423,16 @@ class _OverviewPainter extends CustomPainter {
     required this.duration,
     required this.cue,
     required this.playheads,
+    required this.bars,
+    required this.floor,
+    required this.gap,
   }) : super(repaint: playheads);
   final int index;
   final List<double> values;
   final double duration, cue;
   final DjPlayheads playheads;
+  final int bars;
+  final double floor, gap;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -406,7 +440,6 @@ class _OverviewPainter extends CustomPainter {
     final progress = duration <= 0
         ? 0.0
         : (playheads.seconds(index) / duration).clamp(0.0, 1.0);
-    const bars = 150;
     final w = size.width / bars;
     final mid = size.height / 2;
     if (values.isEmpty) {
@@ -424,9 +457,9 @@ class _OverviewPainter extends CustomPainter {
         for (var j = from; j < math.min(to, values.length); j++) {
           v = math.max(v, values[j]);
         }
-        final h = math.max(1.0, v * (size.height - 2));
+        final h = math.max(1.0, (floor + (1 - floor) * v) * (size.height - 2));
         canvas.drawRect(
-          Rect.fromLTWH(k * w, mid - h / 2, math.max(1, w - .6), h),
+          Rect.fromLTWH(k * w, mid - h / 2, math.max(1, w - gap), h),
           (k + .5) / bars <= progress ? played : ahead,
         );
       }
@@ -454,5 +487,8 @@ class _OverviewPainter extends CustomPainter {
       old.values != values ||
       old.duration != duration ||
       old.cue != cue ||
-      old.index != index;
+      old.index != index ||
+      old.bars != bars ||
+      old.floor != floor ||
+      old.gap != gap;
 }

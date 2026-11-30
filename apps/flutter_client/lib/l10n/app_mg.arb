@@ -1535,6 +1535,7 @@
   "djStateOf": "Toetry ny lovia {deck} : {state}",
   "djAnalysis": "FANADIHADIANA",
   "djBpmCorrected": "BPM NAHITSY",
+  "djBpmOrigin": "FIAVIANA",
   "djBpmOriginal": "BPM TANY AM-BOALOHANY",
   "djConfidence": "FAHATOKISANA",
   "djCuePoint": "MARIKA",

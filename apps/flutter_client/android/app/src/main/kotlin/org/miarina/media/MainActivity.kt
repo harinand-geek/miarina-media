@@ -99,7 +99,12 @@ class MainActivity : FlutterActivity() {
     alarm = AlarmChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     auto = AutoChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     newPipe = NewPipeOnline(flutterEngine.dartExecutor.binaryMessenger)
-    dj = DjAudioChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+    dj = DjAudioChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger) { on ->
+      runOnUiThread {
+        if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      }
+    }
   }
 
   override fun onPause() {

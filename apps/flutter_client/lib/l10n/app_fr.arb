@@ -2972,6 +2972,7 @@
   },
   "djAnalysis": "ANALYSE",
   "djBpmCorrected": "BPM CORRIGÉ",
+  "djBpmOrigin": "ORIGINE",
   "djBpmOriginal": "BPM ORIGINAL",
   "djConfidence": "CONFIANCE",
   "djCuePoint": "REPÈRE",

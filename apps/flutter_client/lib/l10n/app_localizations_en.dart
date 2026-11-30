@@ -5562,6 +5562,9 @@ class L10nEn extends L10n {
   String get djBpmCorrected => 'CORRECTED BPM';
 
   @override
+  String get djBpmOrigin => 'ORIGIN';
+
+  @override
   String get djBpmOriginal => 'ORIGINAL BPM';
 
   @override

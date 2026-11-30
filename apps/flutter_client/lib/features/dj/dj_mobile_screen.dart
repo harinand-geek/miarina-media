@@ -1,5 +1,8 @@
+import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show DeviceOrientation, SystemChrome;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +11,7 @@ import '../../app/router.dart';
 import '../../l10n/app_localizations.dart';
 import '../../src/rust/api/library.dart';
 import 'dj_analysis.dart';
+import 'dj_android.dart' show djAndroidKeepScreenOn;
 import 'dj_controller.dart';
 import 'dj_deck_view.dart' show djDeckStatus, DjDeckStatus, djGain, djAutoLine;
 import 'dj_mixer_view.dart' show DjCrossfader;
@@ -39,13 +43,49 @@ class _DjMobileScreenState extends ConsumerState<DjMobileScreen>
   final _library = _LibraryState();
 
   @override
+  void initState() {
+    super.initState();
+    final s = ref.read(djProvider);
+    _keepScreenOn(s.playing || s.auto);
+    // Landscape, as the owner asked (mockup: landscape by default), even
+    // with the phone's auto-rotation off; the app rotates freely again
+    // once the DJ screen is left.
+    if (Platform.isAndroid) {
+      unawaited(
+        SystemChrome.setPreferredOrientations(const [
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ]),
+      );
+    }
+  }
+
+  bool _screenOn = false;
+
+  /// The screen stays on while the party plays here (lot DJ-L06: no
+  /// foreground service yet), and sleeps again when it stops or is left.
+  void _keepScreenOn(bool on) {
+    if (on == _screenOn || !Platform.isAndroid) return;
+    _screenOn = on;
+    unawaited(djAndroidKeepScreenOn(on));
+  }
+
+  @override
   void dispose() {
+    _keepScreenOn(false);
+    if (Platform.isAndroid) {
+      unawaited(SystemChrome.setPreferredOrientations(const []));
+    }
     _playheads.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      djProvider.select((s) => s.playing || s.auto),
+      (_, on) => _keepScreenOn(on),
+    );
     final decks = ref.watch(djProvider.select((s) => s.decks));
     final message = ref.watch(djProvider.select((s) => s.message));
     _playheads.update(decks, animate: !MediaQuery.disableAnimationsOf(context));
@@ -83,7 +123,7 @@ class _DjMobileScreenState extends ConsumerState<DjMobileScreen>
     return show
         ? SizedBox(
             height: height,
-            child: DjWaveStrip(playheads: _playheads),
+            child: DjWaveStrip(playheads: _playheads, titles: false),
           )
         : const SizedBox.shrink();
   }
@@ -517,12 +557,16 @@ class _Deck extends ConsumerWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+            // Mockup: 10 below the header, 8 above the state line.
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
             child: SizedBox(
               height: 32,
               child: DjOverview(
                 index: index,
                 height: 32,
+                bars: 90,
+                floor: .15,
+                gap: 0,
                 values: analysis?.waveform ?? const [],
                 duration: deck.snapshot.duration,
                 cue: deck.cue,
@@ -631,11 +675,12 @@ class _Deck extends ConsumerWidget {
                           height: 48,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: tune ? DjPro.lineStrong : DjPro.button,
+                            // Mockup: #3A3A3A when open, #2A2A2A otherwise.
+                            color: tune
+                                ? const Color(0xFF3A3A3A)
+                                : const Color(0xFF2A2A2A),
                             borderRadius: BorderRadius.circular(3),
-                            border: Border.all(
-                              color: tune ? DjPro.fg2 : DjPro.lineStrong,
-                            ),
+                            border: Border.all(color: const Color(0xFF3A3A3A)),
                           ),
                           child: const Icon(
                             Icons.tune_rounded,
@@ -689,18 +734,26 @@ class _TunePanel extends ConsumerWidget {
           ),
     );
     final corrected = s.bpmOverrides[track?.id];
+    Widget label(String text) => SizedBox(
+      width: 50,
+      child: Text(text, style: DjPro.cap(DjPro.label, 9.5)),
+    );
+    // Mockup: a card inside the deck, 12 from its sides.
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-      decoration: const BoxDecoration(
-        color: DjPro.box,
-        border: Border(top: BorderSide(color: DjPro.line)),
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161616),
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: const Color(0xFF2A2A2A)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              SizedBox(width: 64, child: Text('TEMPO', style: DjPro.cap())),
+              label('TEMPO'),
+              const SizedBox(width: 8),
               Expanded(
                 child: DjTouchFader(
                   value: ((speed - .94) / .12).clamp(0.0, 1.0),
@@ -715,32 +768,40 @@ class _TunePanel extends ConsumerWidget {
                   },
                 ),
               ),
+              const SizedBox(width: 8),
               SizedBox(
-                width: 56,
+                width: 46,
                 child: Text(
                   tempo,
                   textAlign: TextAlign.right,
-                  style: DjPro.mono(11, bold: true),
+                  style: DjPro.mono(11),
                 ),
               ),
-              const SizedBox(width: 6),
-              DjFlatButton(
-                label: '0 %',
-                height: 44,
-                fontSize: 10.5,
-                semanticLabel: t.djTempoReset(DjPro.letter(index)),
-                onTap: track == null || speed == 1
-                    ? null
-                    : () => dj.tempo(index, 1),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 48,
+                child: DjFlatButton(
+                  label: '0 %',
+                  height: 44,
+                  fontSize: 10.5,
+                  semanticLabel: t.djTempoReset(DjPro.letter(index)),
+                  onTap: track == null || speed == 1
+                      ? null
+                      : () => dj.tempo(index, 1),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Row(
             children: [
-              SizedBox(
-                width: 64,
-                child: Text(t.djCuePoint, style: DjPro.cap()),
+              label(t.djCuePoint),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  track == null ? '—' : djTime(deck.cue),
+                  style: DjPro.mono(12, c: DjPro.warn),
+                ),
               ),
               DjFlatButton(
                 label: t.djStoreCue,
@@ -749,35 +810,30 @@ class _TunePanel extends ConsumerWidget {
                 semanticLabel: t.djStoreCueHint(DjPro.letter(index)),
                 onTap: track == null ? null : () => dj.setCue(index),
               ),
-              const SizedBox(width: 10),
-              Text(
-                track == null ? '—' : djTime(deck.cue),
-                style: DjPro.mono(12, c: DjPro.warn, bold: true),
-              ),
             ],
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              SizedBox(
-                width: 64,
-                child: Text(
-                  corrected != null ? t.djBpmCorrected : t.djBpmOriginal,
-                  style: DjPro.cap(DjPro.label, 8.5),
+          const SizedBox(height: 6),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 24),
+            child: Row(
+              children: [
+                label(t.djBpmOrigin),
+                const SizedBox(width: 8),
+                Text(
+                  '${corrected?.toStringAsFixed(1) ?? analysis?.bpm?.toStringAsFixed(1) ?? '—'} BPM',
+                  style: DjPro.mono(11),
                 ),
-              ),
-              Text(
-                corrected?.toStringAsFixed(1) ??
-                    analysis?.bpm?.toStringAsFixed(1) ??
-                    '—',
-                style: DjPro.mono(13, bold: true),
-              ),
-              const SizedBox(width: 14),
-              Text(
-                track == null ? '' : confidence,
-                style: DjPro.text(11, weight: 700, c: confidenceColor),
-              ),
-            ],
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    track == null ? '' : confidence,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DjPro.text(11, weight: 700, c: confidenceColor),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1227,22 +1283,27 @@ List<Widget> _librarySlivers(
                   state.search = v;
                   onChanged();
                 },
-                style: DjPro.text(13),
+                style: DjPro.text(14),
                 cursorColor: DjPro.fg,
                 decoration: InputDecoration(
                   hintText: t.djSearchHint,
                   hintStyle: DjPro.text(13, c: DjPro.off),
-                  prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                  // Mockup: icon 10 from the edge, 6 before the text.
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.only(left: 10, right: 6),
+                    child: Icon(Icons.search_rounded, size: 18),
+                  ),
+                  prefixIconConstraints: const BoxConstraints(minWidth: 34),
                   prefixIconColor: DjPro.label,
                   filled: true,
-                  fillColor: DjPro.strip,
+                  fillColor: const Color(0xFF111111),
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(3),
-                    borderSide: const BorderSide(color: DjPro.border),
+                    borderRadius: BorderRadius.circular(2),
+                    borderSide: const BorderSide(color: Color(0xFF333333)),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(2),
                     borderSide: const BorderSide(color: DjPro.fg2),
                   ),
                 ),
@@ -1564,11 +1625,52 @@ class _TrackRow extends ConsumerWidget {
     final (word, wordColor) = djAnalysisWord(t, s, track);
     final bpm = s.effectiveBpm(track.id);
     final secs = track.durationSecs ?? 0;
+    // Mockup: a reliable analysis says nothing; the BPM is greyed when
+    // uncertain or unknown.
+    final shown = word == t.djAnaReliable ? '' : word;
+    final a = s.analyses[track.id];
+    final bpmColor = bpm == null
+        ? DjPro.off
+        : !s.bpmOverrides.containsKey(track.id) &&
+              (a == null || a.confidence < djReliableConfidence)
+        ? DjPro.fg2
+        : DjPro.fg;
+    Widget button(String label, Widget face, VoidCallback? onTap) => Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: Tooltip(
+        message: label,
+        child: Semantics(
+          button: true,
+          enabled: onTap != null,
+          label: label,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(3),
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFF262626),
+                borderRadius: BorderRadius.circular(3),
+                border: Border.all(color: const Color(0xFF3A3A3A)),
+              ),
+              child: Opacity(opacity: onTap == null ? .35 : 1, child: face),
+            ),
+          ),
+        ),
+      ),
+    );
     return GestureDetector(
       onLongPress: () => _actions(context, ref),
       child: Container(
-        color: alt ? DjPro.rowAlt : DjPro.row,
-        padding: const EdgeInsets.only(left: 10, right: 4),
+        constraints: const BoxConstraints(minHeight: 62),
+        padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+        decoration: BoxDecoration(
+          color: DjPro.row,
+          border: const Border(bottom: BorderSide(color: Color(0xFF222222))),
+        ),
         child: Row(
           children: [
             Expanded(
@@ -1583,36 +1685,44 @@ class _TrackRow extends ConsumerWidget {
                           track.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: DjPro.text(13.5, weight: 700, c: DjPro.white),
+                          style: DjPro.text(13, weight: 700, c: DjPro.fg),
                         ),
                       ),
                       if (tag.isNotEmpty) ...[
                         const SizedBox(width: 6),
                         Text(
                           tag,
-                          style: DjPro.text(10, weight: 700, c: tagColor),
+                          style: DjPro.text(9.5, weight: 700, c: tagColor),
                         ),
                       ],
                     ],
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     track.artist ?? '—',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: DjPro.text(11.5, c: DjPro.fg2),
                   ),
+                  const SizedBox(height: 2),
                   Text.rich(
                     TextSpan(
                       children: [
                         TextSpan(
                           text:
-                              '${bpm == null ? '—' : '${bpm.toStringAsFixed(1)} BPM'}  ${secs > 0 ? djTime(Duration(milliseconds: (secs * 1000).round())) : '—'}  ',
-                          style: DjPro.mono(10.5, c: DjPro.label),
+                              '${bpm == null ? '—' : bpm.toStringAsFixed(1)} BPM',
+                          style: DjPro.mono(10.5, c: bpmColor),
                         ),
                         TextSpan(
-                          text: word,
-                          style: DjPro.text(10.5, weight: 600, c: wordColor),
+                          text:
+                              '   ${secs > 0 ? djTime(Duration(milliseconds: (secs * 1000).round())) : '—'}',
+                          style: DjPro.mono(10.5, c: DjPro.label),
                         ),
+                        if (shown.isNotEmpty)
+                          TextSpan(
+                            text: '   $shown',
+                            style: DjPro.text(10.5, weight: 600, c: wordColor),
+                          ),
                       ],
                     ),
                     maxLines: 1,
@@ -1621,25 +1731,26 @@ class _TrackRow extends ConsumerWidget {
                 ],
               ),
             ),
-            DjMiniButton(
-              size: 44,
-              text: 'A',
-              tooltip: t.djLoadOn('A'),
-              color: DjPro.deckAStrong,
-              onTap: track.missing ? null : () => onLoad(0, track),
+            button(
+              t.djLoadOn('A'),
+              Text(
+                'A',
+                style: DjPro.text(13, weight: 700, c: DjPro.deckAStrong),
+              ),
+              track.missing ? null : () => onLoad(0, track),
             ),
-            DjMiniButton(
-              size: 44,
-              text: 'B',
-              tooltip: t.djLoadOn('B'),
-              color: DjPro.deckBStrong,
-              onTap: track.missing ? null : () => onLoad(1, track),
+            button(
+              t.djLoadOn('B'),
+              Text(
+                'B',
+                style: DjPro.text(13, weight: 700, c: DjPro.deckBStrong),
+              ),
+              track.missing ? null : () => onLoad(1, track),
             ),
-            DjMiniButton(
-              size: 44,
-              text: '+',
-              tooltip: t.djAddToQueue,
-              onTap: () => dj.enqueue(track),
+            button(
+              t.djAddToQueue,
+              const Icon(Icons.add_rounded, size: 20, color: DjPro.fg),
+              () => dj.enqueue(track),
             ),
           ],
         ),

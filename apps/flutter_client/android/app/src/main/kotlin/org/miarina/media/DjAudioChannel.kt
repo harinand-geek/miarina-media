@@ -51,6 +51,8 @@ import kotlin.math.tan
 class DjAudioChannel(
   private val context: Context,
   messenger: BinaryMessenger,
+  /** Keeps the screen on (true) or lets it sleep: the activity's window. */
+  private val keepScreenOn: (Boolean) -> Unit = {},
 ) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
 
   private val methods = MethodChannel(messenger, "org.miarina.media/dj")
@@ -246,6 +248,12 @@ class DjAudioChannel(
         // Speed with the pitch kept (Sonic time-stretch).
         val v = (call.argument<Number>("value")?.toDouble() ?: 1.0).coerceIn(0.5, 2.0)
         deck(i).playbackParameters = PlaybackParameters(v.toFloat(), 1f)
+        result.success(null)
+      }
+      "keepScreenOn" -> {
+        // A party has no foreground service yet: the screen stays on while
+        // the DJ screen plays, so the system does not stop the music.
+        keepScreenOn(call.argument<Boolean>("on") == true)
         result.success(null)
       }
       "claim" -> result.success(claim())

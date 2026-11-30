@@ -301,6 +301,20 @@ Nouveau passage de `integration_test/dj_android_test.dart` sur le Redmi (30 nove
 
 La version de test et la bêta n’ont pas la même signature : lancer ce test désinstalle la bêta et efface ses données. Le propriétaire l’a accepté ; la bêta a été réinstallée vide ensuite.
 
+## Écran mobile : paysage et fidélité à la maquette (30 novembre 2026, soir)
+
+Demandes du propriétaire après essai de la bêta : l’écran DJ doit être en paysage, et la maquette mobile doit être suivie fidèlement.
+- **Paysage imposé** à l’ouverture de l’écran DJ sur Android, même avec la rotation automatique du téléphone coupée. La rotation libre revient en quittant l’écran. La maquette disait « paysage par défaut, ne pas verrouiller » ; la demande du propriétaire prime. La mise en page portrait reste dans le code.
+- **Écran allumé** tant qu’une soirée joue sur l’écran DJ (`FLAG_KEEP_SCREEN_ON`). Il n’y a pas encore de service de premier plan, et l’écran éteint pourrait laisser le système couper la musique.
+- **DJ activé par défaut sur Android** : l’option de compilation `MM_DJ_ANDROID` est retirée.
+- Rendus comparés à 892 × 412 avec la maquette HTML (Edge sans interface) :
+  - bande des formes d’onde avec la seule lettre A ou B, sans le titre ;
+  - vue d’ensemble en 90 barres jointives d’au moins 15 % de hauteur, espacements 10 et 8 dp ;
+  - panneau `tune` en carte (`#161616`, bord `#2A2A2A`, marge 12 dp) : TEMPO, REPÈRE avec MÉMORISER à droite, ORIGINE « 120.0 BPM » et confiance ; bouton `tune` ouvert en `#3A3A3A` ;
+  - lignes de bibliothèque sans alternance de fond, séparées par `#222` ; boutons A, B et + de 44 dp écartés de 6 dp ; BPM grisé si incertain ; « Fiable » non affiché ;
+  - champ de recherche : fond `#111`, bord `#333`, texte de 14.
+- 1 clé de traduction (`djBpmOrigin`).
+
 ## Correspondance avec le cahier des charges
 
 | Exigence | État au 30 novembre 2026 (Windows) |

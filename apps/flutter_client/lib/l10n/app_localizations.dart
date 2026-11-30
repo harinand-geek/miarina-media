@@ -9309,6 +9309,12 @@ abstract class L10n {
   /// **'BPM CORRIGÉ'**
   String get djBpmCorrected;
 
+  /// No description provided for @djBpmOrigin.
+  ///
+  /// In fr, this message translates to:
+  /// **'ORIGINE'**
+  String get djBpmOrigin;
+
   /// No description provided for @djBpmOriginal.
   ///
   /// In fr, this message translates to:

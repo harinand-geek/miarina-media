@@ -19,12 +19,10 @@ import 'dj_analysis.dart';
 import 'dj_android.dart';
 import 'dj_model.dart';
 
-/// Windows; Android only in builds with `--dart-define=MM_DJ_ANDROID=true`
-/// (prototype, lot DJ-L06: the phone screen awaits its mockup).
+/// Windows and Android (lot DJ-L06: the phone screen of the approved
+/// mockup, tried on the owner's phone).
 final djSupportedProvider = Provider<bool>(
-  (ref) =>
-      Platform.isWindows ||
-      (Platform.isAndroid && const bool.fromEnvironment('MM_DJ_ANDROID')),
+  (ref) => Platform.isWindows || Platform.isAndroid,
 );
 
 /// The two decks: libmpv on Windows, ExoPlayers on Android.

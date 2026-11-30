@@ -35,6 +35,16 @@ Future<bool> djAndroidClaimFocus() async =>
 
 Future<void> djAndroidReleaseFocus() => _methods.invokeMethod<void>('release');
 
+/// Keeps the phone's screen on while a party plays (no foreground service
+/// yet: with the screen off, the system could stop the music).
+Future<void> djAndroidKeepScreenOn(bool on) async {
+  try {
+    await _methods.invokeMethod<void>('keepScreenOn', {'on': on});
+  } on MissingPluginException {
+    // Not on a phone (tests, captures).
+  }
+}
+
 /// One deck, as the DJ controller drives the Windows mpv engines.
 class AndroidDjDeck implements MediaEngine {
   AndroidDjDeck(this.deck) {

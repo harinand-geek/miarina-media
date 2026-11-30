@@ -5624,6 +5624,9 @@ class L10nMg extends L10n {
   String get djBpmCorrected => 'BPM NAHITSY';
 
   @override
+  String get djBpmOrigin => 'FIAVIANA';
+
+  @override
   String get djBpmOriginal => 'BPM TANY AM-BOALOHANY';
 
   @override

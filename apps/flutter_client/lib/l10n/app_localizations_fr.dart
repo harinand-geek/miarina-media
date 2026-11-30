@@ -5607,6 +5607,9 @@ class L10nFr extends L10n {
   String get djBpmCorrected => 'BPM CORRIGÉ';
 
   @override
+  String get djBpmOrigin => 'ORIGINE';
+
+  @override
   String get djBpmOriginal => 'BPM ORIGINAL';
 
   @override
