@@ -5,7 +5,7 @@
 //   $env:MM_DJ_SHOT = "<folder>"; flutter test test/tool/dj_shots_test.dart
 //
 // Skipped when MM_DJ_SHOT is not set. Writes dj-v2-1440.png and
-// dj-v2-1280.png.
+// dj-v2-1280.png (MM_DJ_LANG=en or mg for the other languages).
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:miarina_media/app/malagasy_fallback.dart';
 import 'package:miarina_media/design/theme.dart';
 import 'package:miarina_media/design/tokens.dart';
 import 'package:miarina_media/features/dj/dj_analysis.dart';
@@ -23,11 +24,13 @@ import 'package:miarina_media/features/dj/dj_screen.dart';
 import 'package:miarina_media/features/library/library_data.dart';
 import 'package:miarina_media/features/playback/playback.dart';
 import 'package:miarina_media/features/playback/settings_store.dart';
+import 'package:miarina_media/l10n/app_localizations.dart';
 import 'package:miarina_media/src/rust/api/library.dart' show LibraryItem;
 
 import '../support/fakes.dart';
 
 final _out = Platform.environment['MM_DJ_SHOT'];
+final _lang = Platform.environment['MM_DJ_LANG'] ?? 'fr';
 final _key = GlobalKey();
 
 Future<void> _font(String family, String path) async {
@@ -121,7 +124,7 @@ void main() {
           djWaveDirProvider.overrideWith(
             (ref) async => '${dir.path}${Platform.pathSeparator}waves',
           ),
-          djAnalyserProvider.overrideWithValue((decoder, path) async {
+          djAnalyserProvider.overrideWithValue((decoder, path, {cancel}) async {
             final i = items.indexWhere((t) => t.path == path);
             final bpm = titles[i].$3;
             final wave = _wave(bpm == 0 ? 100 : bpm, i, 240);
@@ -176,6 +179,13 @@ void main() {
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
               theme: buildMmTheme(MmColors.dark),
+              locale: Locale(_lang),
+              localizationsDelegates: [
+                L10n.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+                ...malagasyFallbacks,
+              ],
+              supportedLocales: L10n.supportedLocales,
               home: const Scaffold(body: DjScreen()),
             ),
           ),
@@ -200,7 +210,7 @@ void main() {
             _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await b.toImage();
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
-        await File('$_out/dj-v2-${size.width.round()}.png')
+        await File('$_out/dj-v2-$_lang-${size.width.round()}.png')
             .writeAsBytes(png!.buffer.asUint8List());
       });
       expect(tester.takeException(), isNull);

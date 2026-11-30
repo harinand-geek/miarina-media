@@ -199,9 +199,9 @@ class Sidebar extends ConsumerWidget {
                   count: playlists == null ? null : _group(playlists),
                 ),
                 if (Platform.isWindows)
-                  const _Entry(
+                  _Entry(
                     Routes.dj,
-                    'DJ familial',
+                    t.djTitle,
                     PhosphorRegular.vinylRecord,
                     PhosphorFill.vinylRecord,
                   ),

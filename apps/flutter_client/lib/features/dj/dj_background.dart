@@ -38,9 +38,12 @@ class _DjBackgroundAnalysisState extends ConsumerState<DjBackgroundAnalysis> {
   }
 
   Future<void> _start() async {
-    final raw = await ref
-        .read(settingsStoreProvider)
-        .read(DjController.sessionKey);
+    final store = ref.read(settingsStoreProvider);
+    // The app's DJ choices; the first session held this one before.
+    final prefs = await store.read(DjController.prefsKey);
+    final raw = prefs is Map
+        ? prefs
+        : await store.read(DjController.sessionKey);
     if (!mounted) return;
     if (raw is Map && raw['backgroundAnalysis'] == false) return;
     ref.read(djProvider);

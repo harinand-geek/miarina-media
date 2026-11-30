@@ -5286,4 +5286,852 @@ class L10nEn extends L10n {
 
   @override
   String get mixEvening => 'Evening mix';
+
+  @override
+  String get djTitle => 'Family DJ';
+
+  @override
+  String get djTitleCaps => 'FAMILY DJ';
+
+  @override
+  String get djAndroidSoon =>
+      'Family DJ is coming to Android.\nTwo-deck mixing is available on Windows.';
+
+  @override
+  String get djBackToListen => '‹ LISTEN';
+
+  @override
+  String get djBackToListenHint => 'Back to Listen, the party goes on';
+
+  @override
+  String get djSessionLabel => 'SESSION';
+
+  @override
+  String get djManual => 'MANUAL';
+
+  @override
+  String get djAuto => 'AUTO DJ';
+
+  @override
+  String get djMasterVolume => 'Master volume';
+
+  @override
+  String get djPauseAll => 'PAUSE ALL';
+
+  @override
+  String get djEnd => 'END';
+
+  @override
+  String get djEndHint => 'End the DJ session';
+
+  @override
+  String get djBannerPause => 'PAUSE';
+
+  @override
+  String get djResumeParty => 'RESUME THE PARTY';
+
+  @override
+  String get djResumeAuto => 'RESUME AUTO DJ';
+
+  @override
+  String get djCloseMessage => 'Close the message';
+
+  @override
+  String djStatusAudio(String owner) {
+    return 'AUDIO: $owner';
+  }
+
+  @override
+  String get djStatusDjSession => 'DJ SESSION';
+
+  @override
+  String get djStatusFree => 'FREE';
+
+  @override
+  String djStatusPlayer(String state) {
+    return 'REGULAR PLAYER: $state';
+  }
+
+  @override
+  String get djStatusSuspended => 'SUSPENDED';
+
+  @override
+  String get djStatusAvailable => 'AVAILABLE';
+
+  @override
+  String get djStatusOutput => 'OUTPUT: DEFAULT DEVICE';
+
+  @override
+  String get djStatusOffline => 'OFFLINE: OK';
+
+  @override
+  String djStatusSaved(String time) {
+    return 'SAVED $time';
+  }
+
+  @override
+  String get djStatusNotSaved => 'SAVED —';
+
+  @override
+  String get djDisplay => 'Display';
+
+  @override
+  String get djDisplayMenu => 'DISPLAY ▾';
+
+  @override
+  String get djShowWaves => 'Waveforms';
+
+  @override
+  String get djShowJogs => 'Spinning decks';
+
+  @override
+  String get djSessionDefault => 'Party';
+
+  @override
+  String get djMusicPlaying => 'MUSIC PLAYING';
+
+  @override
+  String get djStopsDecks => 'The decks stop; the current party is saved.';
+
+  @override
+  String djOpenSessionQ(String name) {
+    return 'Open the party “$name”?';
+  }
+
+  @override
+  String get djNewSessionTitle => 'NEW PARTY';
+
+  @override
+  String get djSessionName => 'Party name';
+
+  @override
+  String djStartSessionQ(String name) {
+    return 'Start “$name”?';
+  }
+
+  @override
+  String get djSavedSessions => 'Saved parties';
+
+  @override
+  String get djNewSession => 'New party…';
+
+  @override
+  String get djRenameSession => 'Rename this party…';
+
+  @override
+  String djForgetSession(String name) {
+    return 'Forget “$name”';
+  }
+
+  @override
+  String get djSessionExample =>
+      'For example “Hanta’s wedding” or “Grandma’s birthday”.';
+
+  @override
+  String get djAudibleDeck => 'AUDIBLE DECK';
+
+  @override
+  String djReplaceQ(String deck) {
+    return 'Replace the track on deck $deck?';
+  }
+
+  @override
+  String djReplaceBody(String current, String next) {
+    return '“$current” is playing now. Replacing it with “$next” cuts the music on this deck.';
+  }
+
+  @override
+  String get djCurrentTrack => 'The current track';
+
+  @override
+  String get djQueueIt => 'QUEUE IT';
+
+  @override
+  String get djReplaceCut => 'REPLACE AND CUT';
+
+  @override
+  String get djBpmRange => 'Enter a number between 30 and 300.';
+
+  @override
+  String get djFixTempo => 'CORRECT THE TEMPO';
+
+  @override
+  String get djFixTempoBody =>
+      'This value is used for suggestions. It does not sync the beats.';
+
+  @override
+  String get djBpmField => 'BPM, 30 to 300';
+
+  @override
+  String get djAnalysedValue => 'ANALYSED VALUE';
+
+  @override
+  String djSessionBar(String title) {
+    return 'Family DJ · $title';
+  }
+
+  @override
+  String get djSessionPaused => 'Session paused';
+
+  @override
+  String get djPauseParty => 'Pause the party';
+
+  @override
+  String get djResumePartyHint => 'Resume the party';
+
+  @override
+  String get djConfUnavailable => 'UNAVAILABLE';
+
+  @override
+  String get djConfPending => 'PENDING';
+
+  @override
+  String get djConfUncertain => 'UNCERTAIN';
+
+  @override
+  String get djConfReliable => 'RELIABLE';
+
+  @override
+  String get djDropHere => 'Drop a track here';
+
+  @override
+  String djCueHint(String deck) {
+    return 'Back to the cue, deck $deck';
+  }
+
+  @override
+  String get djSyncUnavailable =>
+      'Beat sync unavailable: engine not qualified (DJ-07)';
+
+  @override
+  String get djSyncUnavailableShort => 'Beat sync unavailable';
+
+  @override
+  String djDeck(String deck) {
+    return 'Deck $deck';
+  }
+
+  @override
+  String djDeckAudible(String deck) {
+    return 'Deck $deck, audible';
+  }
+
+  @override
+  String get djRemaining => 'LEFT';
+
+  @override
+  String get djStEmpty => 'EMPTY';
+
+  @override
+  String get djStLoaded => 'LOADED';
+
+  @override
+  String get djStPreparing => 'PREPARING';
+
+  @override
+  String get djStMuted => 'SILENT PLAY';
+
+  @override
+  String get djStAudible => 'AUDIBLE';
+
+  @override
+  String get djStError => 'ERROR';
+
+  @override
+  String get djState => 'STATE';
+
+  @override
+  String djStateOf(String deck, String state) {
+    return 'Deck $deck state: $state';
+  }
+
+  @override
+  String get djAnalysis => 'ANALYSIS';
+
+  @override
+  String get djBpmCorrected => 'CORRECTED BPM';
+
+  @override
+  String get djBpmOriginal => 'ORIGINAL BPM';
+
+  @override
+  String get djConfidence => 'CONFIDENCE';
+
+  @override
+  String get djCuePoint => 'CUE';
+
+  @override
+  String get djStoreCue => 'STORE';
+
+  @override
+  String djStoreCueHint(String deck) {
+    return 'Store the cue, deck $deck';
+  }
+
+  @override
+  String get djRecallCue => 'RECALL';
+
+  @override
+  String djRecallCueHint(String deck) {
+    return 'Recall the cue, deck $deck';
+  }
+
+  @override
+  String get djAutoManual => 'Manual';
+
+  @override
+  String djAutoIn(String kind, int seconds) {
+    return 'In, $kind $seconds s';
+  }
+
+  @override
+  String djAutoOut(String kind, int seconds) {
+    return 'Out, $kind $seconds s';
+  }
+
+  @override
+  String get djKindFade => 'fade';
+
+  @override
+  String get djKindShort => 'short transition';
+
+  @override
+  String djOutIn(String time) {
+    return 'Out in $time';
+  }
+
+  @override
+  String djPreloadedIn(String time) {
+    return 'Preloaded, in at $time';
+  }
+
+  @override
+  String get djQueueEmptyEnd => 'Empty queue: stops after this track';
+
+  @override
+  String get djPreparingNext => 'Preparing the next track';
+
+  @override
+  String djTempoHint(String deck) {
+    return 'Tempo, deck $deck';
+  }
+
+  @override
+  String djTempoReset(String deck) {
+    return 'Tempo to zero, deck $deck';
+  }
+
+  @override
+  String get djMixer => 'MIXER';
+
+  @override
+  String get djTransition => 'TRANSITION';
+
+  @override
+  String get djMaster => 'Master';
+
+  @override
+  String get djFade => 'Fade';
+
+  @override
+  String djFadeSimple(int seconds) {
+    return 'simple fade $seconds s';
+  }
+
+  @override
+  String djShortTransition(int seconds) {
+    return 'short transition $seconds s';
+  }
+
+  @override
+  String get djMixNow => 'MIX NOW';
+
+  @override
+  String djVolumeHint(String deck) {
+    return 'Volume, deck $deck';
+  }
+
+  @override
+  String djWavesLabel(String lanes) {
+    return 'Waveforms. $lanes. Sync off.';
+  }
+
+  @override
+  String djWaveLane(String deck, String title) {
+    return 'Deck $deck: $title';
+  }
+
+  @override
+  String get djWaveEmpty => 'empty';
+
+  @override
+  String get djWavePending => 'analysis pending';
+
+  @override
+  String get djAllMusic => 'All music';
+
+  @override
+  String djGenreScope(String name) {
+    return 'Genre $name';
+  }
+
+  @override
+  String djGenreScopeCount(String name, int count) {
+    return 'Genre $name ($count)';
+  }
+
+  @override
+  String get djLibraryCaps => 'LIBRARY';
+
+  @override
+  String get djPlaylistsCaps => 'PLAYLISTS';
+
+  @override
+  String get djFoldersCaps => 'FOLDERS';
+
+  @override
+  String get djGenresCaps => 'GENRES';
+
+  @override
+  String get djAddingFolder => 'ADDING…';
+
+  @override
+  String get djAddFolder => '+ ADD A FOLDER';
+
+  @override
+  String get djAddFolderHint => 'Add a music folder, a USB stick for example';
+
+  @override
+  String djFolderNone(String folder) {
+    return 'No tracks found in $folder.';
+  }
+
+  @override
+  String djFolderAdded(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks added from $folder.',
+      one: '1 track added from $folder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get djLocalAnalysis => 'LOCAL ANALYSIS';
+
+  @override
+  String get djLocalAnalysisLabel => 'Local analysis';
+
+  @override
+  String djAnalysedOf(int done, int total) {
+    return '$done of $total tracks analysed';
+  }
+
+  @override
+  String get djAnalysisRunning => 'Running';
+
+  @override
+  String get djAnalysisDone => 'Done';
+
+  @override
+  String get djAnalysisPaused => 'Paused';
+
+  @override
+  String get djSuspend => 'PAUSE';
+
+  @override
+  String get djRestart => 'RUN AGAIN';
+
+  @override
+  String get djResume => 'RESUME';
+
+  @override
+  String get djSuspendAnalysis => 'Pause the analysis';
+
+  @override
+  String get djAnalyseNew => 'Analyse new tracks';
+
+  @override
+  String get djClearCacheHint =>
+      'Clear the analysis cache and analyse everything again';
+
+  @override
+  String get djBackgroundHint =>
+      'The analysis starts by itself shortly after Miarina opens, one file at a time.';
+
+  @override
+  String get djBackground => 'IN THE BACKGROUND';
+
+  @override
+  String get djClearCacheQ => 'Clear the analysis cache?';
+
+  @override
+  String get djClearCacheBody =>
+      'Measured tempos, waveforms and loudness are forgotten, then computed again in the background. The library, your BPM corrections and your parties stay.';
+
+  @override
+  String get djClearCacheGo => 'CLEAR AND ANALYSE';
+
+  @override
+  String get djScopeHint => 'Party scope: analysis and suggestions';
+
+  @override
+  String get djNotConnected => 'not connected';
+
+  @override
+  String get djScope => 'SCOPE';
+
+  @override
+  String djSourceRow(String label, int count) {
+    return '$label, $count tracks';
+  }
+
+  @override
+  String get djTempoClose => 'CLOSE TEMPO';
+
+  @override
+  String get djUnplayed => 'NOT PLAYED';
+
+  @override
+  String get djAnalysed => 'ANALYSED';
+
+  @override
+  String djTrackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get djColTitle => 'TITLE';
+
+  @override
+  String get djColArtist => 'ARTIST';
+
+  @override
+  String get djColAnalysis => 'ANALYSIS';
+
+  @override
+  String get djColEnergy => 'ENERGY';
+
+  @override
+  String get djColDuration => 'LENGTH';
+
+  @override
+  String get djColState => 'STATE';
+
+  @override
+  String get djColLoad => 'LOAD';
+
+  @override
+  String get djNoTracks => 'No tracks. Add your music to the Miarina library.';
+
+  @override
+  String get djNoMatch => 'No track matches.';
+
+  @override
+  String get djRowMissing => 'MISSING';
+
+  @override
+  String djRowOnDeck(String deck) {
+    return 'ON $deck';
+  }
+
+  @override
+  String get djRowQueued => 'QUEUED';
+
+  @override
+  String get djRowExcluded => 'EXCLUDED';
+
+  @override
+  String get djRowPlayed => 'PLAYED';
+
+  @override
+  String get djRowError => 'ERROR';
+
+  @override
+  String get djAnaCorrected => 'Corrected';
+
+  @override
+  String get djAnaUnavailable => 'Unavailable';
+
+  @override
+  String get djAnaPending => 'Pending';
+
+  @override
+  String get djAnaUncertain => 'Uncertain';
+
+  @override
+  String get djAnaReliable => 'Reliable';
+
+  @override
+  String djLoadOn(String deck) {
+    return 'Load on $deck';
+  }
+
+  @override
+  String get djAddToQueue => 'Add to the queue';
+
+  @override
+  String get djFixBpm => 'Correct the BPM';
+
+  @override
+  String get djReanalyse => 'Analyse again';
+
+  @override
+  String get djExcludeTitle => 'Leave out of this party';
+
+  @override
+  String get djExcludeArtist => 'Leave this artist out of the party';
+
+  @override
+  String djRowLabel(
+    String title,
+    String artist,
+    String tempo,
+    String analysis,
+  ) {
+    return '$title, $artist, $tempo, $analysis';
+  }
+
+  @override
+  String get djUnknownTempo => 'unknown tempo';
+
+  @override
+  String get djEnergyUnknown => 'Unknown energy';
+
+  @override
+  String djEnergyOf(int level) {
+    return 'Energy $level of 5';
+  }
+
+  @override
+  String get djSearchHint => 'Search title or artist';
+
+  @override
+  String djTabQueue(int count) {
+    return 'QUEUE · $count';
+  }
+
+  @override
+  String get djTabSuggestions => 'SUGGESTIONS';
+
+  @override
+  String get djTabHistory => 'HISTORY';
+
+  @override
+  String get djKeepQueue => 'KEEP MY QUEUE';
+
+  @override
+  String get djCompleteAuto => 'AUTO COMPLETE';
+
+  @override
+  String get djQueueEmpty =>
+      'Empty queue. Add tracks with “+” or drag them here.';
+
+  @override
+  String get djNextLocked => 'locked';
+
+  @override
+  String get djNextTrack => 'next track';
+
+  @override
+  String get djUnlockNext => 'Next track locked: unlock';
+
+  @override
+  String get djLockNext => 'Lock as the next track';
+
+  @override
+  String get djMoveUp => 'Move up the queue';
+
+  @override
+  String get djRemoveFromQueue => 'Remove from the queue';
+
+  @override
+  String get djReferenceNone => 'REFERENCE: NO DECK LOADED';
+
+  @override
+  String djReference(String deck, String bpm, String energy) {
+    return 'REFERENCE $deck  $bpm  EN. $energy';
+  }
+
+  @override
+  String get djSuggestionsEmpty =>
+      'Suggestions will appear with the available tracks.';
+
+  @override
+  String get djAddSuggestion => 'Add this suggestion to the queue';
+
+  @override
+  String get djHistoryEmpty => 'No track played at this party yet.';
+
+  @override
+  String get djHistNow => 'PLAYING';
+
+  @override
+  String get djHistPlayed => 'PLAYED';
+
+  @override
+  String get djHistPreloaded => 'PRELOADED';
+
+  @override
+  String get djHistSkipped => 'SKIPPED';
+
+  @override
+  String get djHistError => 'ERROR';
+
+  @override
+  String djHistDeck(String deck) {
+    return ', deck $deck';
+  }
+
+  @override
+  String djHistRowLabel(String time, String title, String deck, String status) {
+    return '$time, $title$deck, $status';
+  }
+
+  @override
+  String djTitlesExcluded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks left out',
+      one: '1 track left out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String djArtistsExcluded(String names) {
+    return 'artists left out: $names';
+  }
+
+  @override
+  String get djResetHistory => 'RESET HISTORY AND EXCLUSIONS';
+
+  @override
+  String get djMsgLibraryFailed =>
+      'Could not load the library or the session. Try again.';
+
+  @override
+  String get djMsgBpmNotSaved => 'The BPM correction could not be saved.';
+
+  @override
+  String get djMsgSessionNotSaved => 'The session could not be saved.';
+
+  @override
+  String djMsgActionFailed(String detail) {
+    return 'Action failed: $detail';
+  }
+
+  @override
+  String djMsgAudioError(String deck) {
+    return 'Audio error on deck $deck.';
+  }
+
+  @override
+  String get djMsgAutoSuspended => 'Auto DJ paused: you took over.';
+
+  @override
+  String get djMsgPauseDeckFirst =>
+      'Pause this deck before replacing its track.';
+
+  @override
+  String get djMsgFileMissing => 'This file is missing.';
+
+  @override
+  String get djMsgArtistExcluded => 'This artist is left out of this party.';
+
+  @override
+  String get djMsgTitleExcluded => 'This track is left out of this party.';
+
+  @override
+  String get djMsgQueueEmptyCompleting =>
+      'Empty queue: Auto DJ goes on with suggestions (AUTO COMPLETE).';
+
+  @override
+  String get djMsgAddToQueue => 'Add tracks to the queue.';
+
+  @override
+  String get djMsgEndOfSelection =>
+      'End of the selection: Auto DJ goes back to manual.';
+
+  @override
+  String djMsgUnavailableSkipped(String title) {
+    return 'Unavailable track skipped: $title';
+  }
+
+  @override
+  String get djMsgQueueIsEmpty => 'The queue is empty.';
+
+  @override
+  String get djMsgNextDeckPlaying =>
+      'The next deck is already playing. Use the crossfader.';
+
+  @override
+  String get djMsgPausedAuto =>
+      'Paused: Auto DJ and the transition are waiting.';
+
+  @override
+  String get djMsgPaused => 'Everything paused.';
+
+  @override
+  String get djMsgAnalysisSuspended => 'Analysis paused.';
+
+  @override
+  String get djMsgFfmpegMissing =>
+      'BPM analysis unavailable: FFmpeg is missing from the Miarina tools.';
+
+  @override
+  String djReasonBpm(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String djReasonBpmCorrected(int bpm) {
+    return '$bpm BPM corrected';
+  }
+
+  @override
+  String get djReasonTempoClose => 'close tempo';
+
+  @override
+  String djReasonTempoNear(String percent) {
+    return 'close tempo ($percent %)';
+  }
+
+  @override
+  String get djReasonHalfDouble => 'half or double tempo';
+
+  @override
+  String get djReasonFadeAdvised => 'fade advised';
+
+  @override
+  String get djReasonUncertain => 'uncertain tempo: simple fade';
+
+  @override
+  String get djReasonSameEnergy => 'same intensity';
+
+  @override
+  String get djReasonEnergyUp => 'rising intensity';
+
+  @override
+  String get djReasonCalmer => 'calmer';
+
+  @override
+  String get djReasonArtistHeard => 'artist just heard';
+
+  @override
+  String get djReasonFavorite => 'favourite';
+
+  @override
+  String get djReasonOften => 'often played';
+
+  @override
+  String get djReasonNotPlayed => 'not played yet';
 }

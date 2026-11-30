@@ -621,7 +621,19 @@ class _DjKnobState extends State<DjKnob> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(widget.label.toUpperCase(), style: DjPro.cap()),
+        // Long words (other languages) shrink rather than push the knob
+        // out of the mixer.
+        SizedBox(
+          width: 66,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              widget.label.toUpperCase(),
+              maxLines: 1,
+              style: DjPro.cap(),
+            ),
+          ),
+        ),
         const SizedBox(height: 2),
         Text(widget.format(widget.value), style: DjPro.mono(10.5)),
       ],

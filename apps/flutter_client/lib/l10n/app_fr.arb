@@ -2793,5 +2793,636 @@
   "mixNight": "Mix de la nuit",
   "mixMorning": "Mix du matin",
   "mixAfternoon": "Mix de l'après-midi",
-  "mixEvening": "Mix du soir"
+  "mixEvening": "Mix du soir",
+  "djTitle": "DJ familial",
+  "djTitleCaps": "DJ FAMILIAL",
+  "djAndroidSoon": "DJ familial arrive sur Android.\nLe mixage à deux platines est disponible sur Windows.",
+  "djBackToListen": "‹ ÉCOUTER",
+  "djBackToListenHint": "Revenir à Écouter, la soirée continue",
+  "djSessionLabel": "SESSION",
+  "djManual": "MANUEL",
+  "djAuto": "AUTO DJ",
+  "djMasterVolume": "Volume général",
+  "djPauseAll": "TOUT SUSPENDRE",
+  "djEnd": "TERMINER",
+  "djEndHint": "Terminer la session DJ",
+  "djBannerPause": "PAUSE",
+  "djResumeParty": "REPRENDRE LA SOIRÉE",
+  "djResumeAuto": "REPRENDRE AUTO DJ",
+  "djCloseMessage": "Fermer le message",
+  "djStatusAudio": "AUDIO : {owner}",
+  "@djStatusAudio": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "djStatusDjSession": "SESSION DJ",
+  "djStatusFree": "LIBRE",
+  "djStatusPlayer": "LECTEUR NORMAL : {state}",
+  "@djStatusPlayer": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "djStatusSuspended": "SUSPENDU",
+  "djStatusAvailable": "DISPONIBLE",
+  "djStatusOutput": "SORTIE : PÉRIPHÉRIQUE PAR DÉFAUT",
+  "djStatusOffline": "HORS LIGNE : OK",
+  "djStatusSaved": "SAUVEGARDE {time}",
+  "@djStatusSaved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "djStatusNotSaved": "SAUVEGARDE —",
+  "djDisplay": "Affichage",
+  "djDisplayMenu": "AFFICHAGE ▾",
+  "djShowWaves": "Formes d’onde",
+  "djShowJogs": "Platines tournantes",
+  "djSessionDefault": "Soirée",
+  "djMusicPlaying": "MUSIQUE EN COURS",
+  "djStopsDecks": "Les platines s’arrêtent ; la soirée actuelle est enregistrée.",
+  "djOpenSessionQ": "Ouvrir la soirée « {name} » ?",
+  "@djOpenSessionQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "djNewSessionTitle": "NOUVELLE SOIRÉE",
+  "djSessionName": "Nom de la soirée",
+  "djStartSessionQ": "Commencer « {name} » ?",
+  "@djStartSessionQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "djSavedSessions": "Soirées enregistrées",
+  "djNewSession": "Nouvelle soirée…",
+  "djRenameSession": "Renommer cette soirée…",
+  "djForgetSession": "Oublier « {name} »",
+  "@djForgetSession": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "djSessionExample": "Par exemple « Mariage de Hanta » ou « Anniversaire de Mamie ».",
+  "djAudibleDeck": "PLATINE AUDIBLE",
+  "djReplaceQ": "Remplacer le morceau de la platine {deck} ?",
+  "@djReplaceQ": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djReplaceBody": "« {current} » joue en ce moment. Le remplacer par « {next} » coupe la musique sur cette platine.",
+  "@djReplaceBody": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "djCurrentTrack": "Le morceau en cours",
+  "djQueueIt": "METTRE EN FILE",
+  "djReplaceCut": "REMPLACER ET COUPER",
+  "djBpmRange": "Saisissez un nombre entre 30 et 300.",
+  "djFixTempo": "CORRIGER LE TEMPO",
+  "djFixTempoBody": "Cette valeur sert aux suggestions. Elle ne synchronise pas les battements.",
+  "djBpmField": "BPM, de 30 à 300",
+  "djAnalysedValue": "VALEUR ANALYSÉE",
+  "djSessionBar": "DJ familial · {title}",
+  "@djSessionBar": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "djSessionPaused": "Session en pause",
+  "djPauseParty": "Suspendre la soirée",
+  "djResumePartyHint": "Reprendre la soirée",
+  "djConfUnavailable": "INDISPONIBLE",
+  "djConfPending": "EN ATTENTE",
+  "djConfUncertain": "INCERTAIN",
+  "djConfReliable": "FIABLE",
+  "djDropHere": "Glissez un titre ici",
+  "djCueHint": "Revenir au repère, platine {deck}",
+  "@djCueHint": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djSyncUnavailable": "Synchronisation rythmique indisponible : moteur non qualifié (DJ-07)",
+  "djSyncUnavailableShort": "Synchronisation rythmique indisponible",
+  "djDeck": "Platine {deck}",
+  "@djDeck": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djDeckAudible": "Platine {deck}, audible",
+  "@djDeckAudible": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djRemaining": "RESTANT",
+  "djStEmpty": "VIDE",
+  "djStLoaded": "CHARGÉ",
+  "djStPreparing": "PRÉPARATION",
+  "djStMuted": "LECTURE MUETTE",
+  "djStAudible": "AUDIBLE",
+  "djStError": "EN ERREUR",
+  "djState": "ÉTAT",
+  "djStateOf": "État de la platine {deck} : {state}",
+  "@djStateOf": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "djAnalysis": "ANALYSE",
+  "djBpmCorrected": "BPM CORRIGÉ",
+  "djBpmOriginal": "BPM ORIGINAL",
+  "djConfidence": "CONFIANCE",
+  "djCuePoint": "REPÈRE",
+  "djStoreCue": "MÉMORISER",
+  "djStoreCueHint": "Mémoriser le repère, platine {deck}",
+  "@djStoreCueHint": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djRecallCue": "RAPPELER",
+  "djRecallCueHint": "Rappeler le repère, platine {deck}",
+  "@djRecallCueHint": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djAutoManual": "Manuel",
+  "djAutoIn": "Entrée, {kind} {seconds} s",
+  "@djAutoIn": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "djAutoOut": "Sortie, {kind} {seconds} s",
+  "@djAutoOut": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "djKindFade": "fondu",
+  "djKindShort": "enchaînement court",
+  "djOutIn": "Sortie dans {time}",
+  "@djOutIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "djPreloadedIn": "Préchargé, entrée dans {time}",
+  "@djPreloadedIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "djQueueEmptyEnd": "File vide : fin après ce titre",
+  "djPreparingNext": "Préparation du prochain titre",
+  "djTempoHint": "Tempo, platine {deck}",
+  "@djTempoHint": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djTempoReset": "Tempo à zéro, platine {deck}",
+  "@djTempoReset": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djMixer": "MÉLANGEUR",
+  "djTransition": "TRANSITION",
+  "djMaster": "Général",
+  "djFade": "Fondu",
+  "djFadeSimple": "fondu simple {seconds} s",
+  "@djFadeSimple": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "djShortTransition": "enchaînement court {seconds} s",
+  "@djShortTransition": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "djMixNow": "ENCHAÎNER MAINTENANT",
+  "djVolumeHint": "Volume, platine {deck}",
+  "@djVolumeHint": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djWavesLabel": "Formes d’onde. {lanes}. Synchronisation désactivée.",
+  "@djWavesLabel": {
+    "placeholders": {
+      "lanes": {
+        "type": "String"
+      }
+    }
+  },
+  "djWaveLane": "Platine {deck} : {title}",
+  "@djWaveLane": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "djWaveEmpty": "vide",
+  "djWavePending": "analyse en attente",
+  "djAllMusic": "Toute la musique",
+  "djGenreScope": "Genre {name}",
+  "@djGenreScope": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "djGenreScopeCount": "Genre {name} ({count})",
+  "@djGenreScopeCount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "djLibraryCaps": "BIBLIOTHÈQUE",
+  "djPlaylistsCaps": "PLAYLISTS",
+  "djFoldersCaps": "DOSSIERS",
+  "djGenresCaps": "GENRES",
+  "djAddingFolder": "AJOUT EN COURS…",
+  "djAddFolder": "+ AJOUTER UN DOSSIER",
+  "djAddFolderHint": "Ajouter un dossier de musique, une clé USB par exemple",
+  "djFolderNone": "Aucun morceau trouvé dans {folder}.",
+  "@djFolderNone": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "djFolderAdded": "{count, plural, =1{1 morceau ajouté depuis {folder}.} other{{count} morceaux ajoutés depuis {folder}.}}",
+  "@djFolderAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "djLocalAnalysis": "ANALYSE LOCALE",
+  "djLocalAnalysisLabel": "Analyse locale",
+  "djAnalysedOf": "{done} titres analysés sur {total}",
+  "@djAnalysedOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "djAnalysisRunning": "En cours",
+  "djAnalysisDone": "Terminée",
+  "djAnalysisPaused": "Suspendue",
+  "djSuspend": "SUSPENDRE",
+  "djRestart": "RELANCER",
+  "djResume": "REPRENDRE",
+  "djSuspendAnalysis": "Suspendre l’analyse",
+  "djAnalyseNew": "Analyser les nouveaux titres",
+  "djClearCacheHint": "Vider le cache d’analyse et tout réanalyser",
+  "djBackgroundHint": "L’analyse démarre seule peu après l’ouverture de Miarina, un fichier à la fois.",
+  "djBackground": "EN ARRIÈRE-PLAN",
+  "djClearCacheQ": "Vider le cache d’analyse ?",
+  "djClearCacheBody": "Les tempos, formes d’onde et volumes mesurés sont oubliés puis recalculés en arrière-plan. La bibliothèque, vos corrections de BPM et vos soirées restent.",
+  "djClearCacheGo": "VIDER ET RÉANALYSER",
+  "djScopeHint": "Portée de la soirée : l’analyse et les suggestions",
+  "djNotConnected": "non connecté",
+  "djScope": "PORTÉE",
+  "djSourceRow": "{label}, {count} titres",
+  "@djSourceRow": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "djTempoClose": "TEMPO PROCHE",
+  "djUnplayed": "NON JOUÉS",
+  "djAnalysed": "ANALYSÉS",
+  "djTrackCount": "{count, plural, =1{1 titre} other{{count} titres}}",
+  "@djTrackCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "djColTitle": "TITRE",
+  "djColArtist": "ARTISTE",
+  "djColAnalysis": "ANALYSE",
+  "djColEnergy": "ÉNERGIE",
+  "djColDuration": "DURÉE",
+  "djColState": "ÉTAT",
+  "djColLoad": "CHARGER",
+  "djNoTracks": "Aucun titre. Ajoutez votre musique à la bibliothèque Miarina.",
+  "djNoMatch": "Aucun titre ne correspond.",
+  "djRowMissing": "MANQUANT",
+  "djRowOnDeck": "SUR {deck}",
+  "@djRowOnDeck": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djRowQueued": "EN FILE",
+  "djRowExcluded": "EXCLU",
+  "djRowPlayed": "JOUÉ",
+  "djRowError": "ERREUR",
+  "djAnaCorrected": "Corrigé",
+  "djAnaUnavailable": "Indisponible",
+  "djAnaPending": "En attente",
+  "djAnaUncertain": "Incertain",
+  "djAnaReliable": "Fiable",
+  "djLoadOn": "Charger sur {deck}",
+  "@djLoadOn": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djAddToQueue": "Ajouter à la file",
+  "djFixBpm": "Corriger le BPM",
+  "djReanalyse": "Réanalyser",
+  "djExcludeTitle": "Exclure de cette soirée",
+  "djExcludeArtist": "Écarter l’artiste de cette soirée",
+  "djRowLabel": "{title}, {artist}, {tempo}, {analysis}",
+  "@djRowLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "artist": {
+        "type": "String"
+      },
+      "tempo": {
+        "type": "String"
+      },
+      "analysis": {
+        "type": "String"
+      }
+    }
+  },
+  "djUnknownTempo": "tempo inconnu",
+  "djEnergyUnknown": "Énergie inconnue",
+  "djEnergyOf": "Énergie {level} sur 5",
+  "@djEnergyOf": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "djSearchHint": "Rechercher titre ou artiste",
+  "djTabQueue": "FILE · {count}",
+  "@djTabQueue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "djTabSuggestions": "SUGGESTIONS",
+  "djTabHistory": "HISTORIQUE",
+  "djKeepQueue": "RESPECTER MA FILE",
+  "djCompleteAuto": "COMPLÉTER AUTO",
+  "djQueueEmpty": "File vide. Ajoutez des titres avec « + » ou glissez-les ici.",
+  "djNextLocked": "verrouillé",
+  "djNextTrack": "prochain titre",
+  "djUnlockNext": "Prochain titre verrouillé : déverrouiller",
+  "djLockNext": "Verrouiller comme prochain titre",
+  "djMoveUp": "Monter dans la file",
+  "djRemoveFromQueue": "Retirer de la file",
+  "djReferenceNone": "RÉFÉRENCE : AUCUNE PLATINE CHARGÉE",
+  "djReference": "RÉFÉRENCE {deck}  {bpm}  ÉN. {energy}",
+  "@djReference": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      },
+      "bpm": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "djSuggestionsEmpty": "Les suggestions apparaîtront avec les titres disponibles.",
+  "djAddSuggestion": "Ajouter cette suggestion à la file",
+  "djHistoryEmpty": "Aucun titre joué dans cette soirée.",
+  "djHistNow": "EN COURS",
+  "djHistPlayed": "JOUÉ",
+  "djHistPreloaded": "PRÉCHARGÉ",
+  "djHistSkipped": "IGNORÉ",
+  "djHistError": "ERREUR",
+  "djHistDeck": ", platine {deck}",
+  "@djHistDeck": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djHistRowLabel": "{time}, {title}{deck}, {status}",
+  "@djHistRowLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "deck": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "djTitlesExcluded": "{count, plural, =1{1 titre exclu} other{{count} titres exclus}}",
+  "@djTitlesExcluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "djArtistsExcluded": "artistes écartés : {names}",
+  "@djArtistsExcluded": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "djResetHistory": "RÉINITIALISER HISTORIQUE ET EXCLUSIONS",
+  "djMsgLibraryFailed": "Impossible de charger la bibliothèque ou la session. Réessayez.",
+  "djMsgBpmNotSaved": "La correction BPM n’a pas pu être sauvegardée.",
+  "djMsgSessionNotSaved": "La session n’a pas pu être sauvegardée.",
+  "djMsgActionFailed": "Action impossible : {detail}",
+  "@djMsgActionFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "djMsgAudioError": "Erreur audio sur la platine {deck}.",
+  "@djMsgAudioError": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djMsgAutoSuspended": "Auto DJ suspendu : vous avez repris la main.",
+  "djMsgPauseDeckFirst": "Mettez cette platine en pause avant de remplacer son morceau.",
+  "djMsgFileMissing": "Ce fichier est manquant.",
+  "djMsgArtistExcluded": "Cet artiste est écarté de cette soirée.",
+  "djMsgTitleExcluded": "Ce morceau est exclu de cette soirée.",
+  "djMsgQueueEmptyCompleting": "File vide : Auto DJ continue avec les suggestions (COMPLÉTER AUTO).",
+  "djMsgAddToQueue": "Ajoutez des morceaux à la file.",
+  "djMsgEndOfSelection": "Fin de la sélection : Auto DJ repasse en manuel.",
+  "djMsgUnavailableSkipped": "Morceau indisponible ignoré : {title}",
+  "@djMsgUnavailableSkipped": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "djMsgQueueIsEmpty": "La file est vide.",
+  "djMsgNextDeckPlaying": "La platine suivante joue déjà. Utilisez le crossfader.",
+  "djMsgPausedAuto": "Pause générale : Auto DJ et la transition attendent.",
+  "djMsgPaused": "Pause générale.",
+  "djMsgAnalysisSuspended": "Analyse suspendue.",
+  "djMsgFfmpegMissing": "Analyse BPM indisponible : FFmpeg manque dans les outils Miarina.",
+  "djReasonBpm": "{bpm} BPM",
+  "@djReasonBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "djReasonBpmCorrected": "{bpm} BPM corrigé",
+  "@djReasonBpmCorrected": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "djReasonTempoClose": "tempo proche",
+  "djReasonTempoNear": "tempo proche ({percent} %)",
+  "@djReasonTempoNear": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "djReasonHalfDouble": "demi ou double tempo",
+  "djReasonFadeAdvised": "fondu conseillé",
+  "djReasonUncertain": "tempo incertain : fondu simple",
+  "djReasonSameEnergy": "même intensité",
+  "djReasonEnergyUp": "intensité qui monte",
+  "djReasonCalmer": "plus calme",
+  "djReasonArtistHeard": "artiste entendu à l’instant",
+  "djReasonFavorite": "favori",
+  "djReasonOften": "souvent écouté",
+  "djReasonNotPlayed": "pas encore joué"
 }

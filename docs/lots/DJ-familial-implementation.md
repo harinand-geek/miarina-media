@@ -175,22 +175,54 @@ Vérifié : **33 tests DJ réussis**, dont le calage sur un battement et le clas
 
 Limites : poids et courbe de soirée non encore réglés à l’écoute ; durée de fondu indépendante du tempo ; tonalité (harmonie) en évolution, comme prévu au cahier des charges.
 
+## Finalisation du cahier des charges (30 novembre 2026)
+
+- **DJ-08** : cadenas sur le premier titre de la file (`lockNext`). Rien ne se place au-dessus d’un titre verrouillé ; le déplacer, le retirer ou le jouer le déverrouille.
+- **DJ-13** : historique par occurrence (`DjHistoryEntry` : heure, titre, platine, statut). Statuts : préchargé (jamais compté comme écoute), joué (audible 10 s), ignoré (préparé puis abandonné) ou en erreur. Un même titre joué deux fois a deux entrées ; les 200 dernières sont sauvegardées avec la session.
+- **DJ-14** : un artiste peut être écarté de la soirée (menu du clic droit). Il sort de la file, des suggestions et d’Auto DJ ; les favoris restent intacts.
+- **DJ-15** : soirées nommées. Le sélecteur de la barre de titre permet d’ouvrir une soirée enregistrée, d’en commencer une nouvelle, de la renommer ou d’oublier les autres. Si la musique joue, une confirmation avertit que les platines s’arrêtent. Une liste (`dj.sessions.v1`) et un enregistrement par soirée ; la première soirée garde sa clé d’origine, donc rien n’est à migrer. Les préférences d’application (arrière-plan, affichage) sont à part (`dj.prefs.v1`).
+- **DJ-17** : la pause générale suspend Auto DJ et la transition au lieu de les annuler ; « REPRENDRE LA SOIRÉE » repart du même point du fondu. Un démarrage en cours est abandonné.
+- **DJ-09 / §7.3** :
+  - l’ordre d’analyse est recalculé à chaque fichier : platines, réanalyse demandée, file (titre verrouillé en tête), suggestions affichées, puis la portée ;
+  - l’annulation est immédiate : un isolate dédié tue FFmpeg au bloc suivant ;
+  - « Réanalyser » est proposé pour un titre ;
+  - « Vider le cache » efface les formes d’onde et rend caducs tous les enregistrements, grâce à une époque dans l’empreinte, sans toucher à la bibliothèque ni aux corrections de BPM.
+- **§9.3 / §5.2** : le type de transition est affiché, « enchaînement court » quand le fondu est raccourci, avec sa durée réelle.
+- **Maquette** : menu AFFICHAGE pour masquer la bande des formes d’onde et les platines tournantes.
+- **§5.2, traductions** : tous les textes du module passent par les catalogues de Miarina, en français, anglais et malgache (237 clés `dj…`). Les messages du contrôleur et les raisons des suggestions sont des codes (`DjMessage`, `DjReason`) traduits à l’affichage. Rendu vérifié sans débordement dans les trois langues à 1280 × 800 ; les libellés longs se réduisent. **Les textes malgaches sont à relire par un locuteur natif.**
+
+Vérifié :
+- **40 tests DJ réussis**, dont le cadenas, l’artiste écarté, l’historique par occurrence, les soirées nommées, la pause et la reprise d’une transition, la réanalyse, le cache vidé et l’annulation immédiate ;
+- **suite complète : 421 tests réussis**, analyse statique sans problème.
+
+Hors de cette tranche, comme le prévoit le cahier des charges :
+- synchronisation des battements (DJ-07), tant que le moteur n’est pas qualifié ;
+- dépôt depuis l’Explorateur (décision ouverte) ;
+- Android (lot DJ-L06) ;
+- détection d’une perte de sortie audio (non exposée par le moteur actuel) ;
+- recette audio d’endurance de 4 h sur appareil.
+
 ## Correspondance avec le cahier des charges
 
-| Exigence | État de cette tranche |
+| Exigence | État au 30 novembre 2026 (Windows) |
 |---|---|
-| DJ-01 à DJ-06 | Parcours Windows et commandes de base implémentés ; recette audio réelle à compléter |
-| DJ-07 | Synchronisation des battements non implémentée |
-| DJ-08 | File réordonnable ; verrouillage explicite du prochain titre restant |
-| DJ-09 | Analyse locale et cache, correction BPM ; annulation immédiate du décodage et éviction du cache restantes |
-| DJ-10 | Suggestions, raisons et corrections manuelles ; calibration sur corpus réel restante |
-| DJ-11, DJ-12, DJ-17 | Auto DJ par fondu, reprise manuelle et pause ; reprise exacte d’une transition suspendue restante |
-| DJ-13 | Ensemble de titres joués ; historique détaillé par occurrence restant |
-| DJ-14 | Exclusions par titre ; exclusions par artiste restantes |
-| DJ-15 | Une session et ses platines restaurées en pause ; sessions nommées restantes |
-| DJ-16 | Arbitrage avec le lecteur normal et commandes système ; recette des routes audio restante |
-| DJ-18 | Traitements locaux sans réseau ; recette hors ligne sur installation complète restante |
+| DJ-01 à DJ-06 | Implémentés : entrée Écouter, deux platines, glisser-déposer interne et boutons, repère, volumes, tempo ±6 % |
+| DJ-07 | Synchronisation désactivée et expliquée (« SYNC », badge) : moteur non qualifié |
+| DJ-08 | File réordonnable, verrouillage du prochain titre |
+| DJ-09 | Analyse locale v4 en arrière-plan, priorités, portée (dossier, genre), annulation immédiate, réanalyse, vidage du cache |
+| DJ-10 | Suggestions classées sur 100 et expliquées (tempo, intensité, variété, préférences, anticipation) |
+| DJ-11, DJ-12 | Auto DJ : préchargement, volumes égalisés, sortie sur le dernier son et sur un battement, fondu de secours, reprise manuelle |
+| DJ-13 | Historique par occurrence : préchargé, joué, ignoré, erreur |
+| DJ-14 | Exclusions par titre et par artiste |
+| DJ-15 | Soirées nommées, restaurées en pause |
+| DJ-16 | Arbitrage avec le lecteur normal et commandes système |
+| DJ-17 | Pause générale qui suspend et reprend la transition |
+| DJ-18 | Traitements locaux sans réseau |
 
-Prochains travaux : verrouillage du prochain titre, exclusions par artiste, sessions nommées et historique par occurrence, puis qualification du moteur audio avant synchronisation et adaptation Android. La matrice du cahier des charges demeure la référence de recette finale.
+Prochains travaux :
+- écoute en conditions réelles : réglage des poids des suggestions et de la courbe de soirée, endurance de 4 h ;
+- relecture des textes malgaches ;
+- qualification du moteur audio avant la synchronisation ;
+- adaptation Android.
 
-Compilation Windows Release réussie : `apps/flutter_client/build/windows/x64/runner/Release/miarina_media.exe`. Les huit tests DJ ont été rejoués avec succès après ajout du contrôle de bibliothèque remplie et de défilement. L’analyse statique des fichiers modifiés ne signale pas de problème. L’exécutable produit n’a pas été installé à la place de la version personnelle ; les outils FFmpeg doivent être présents dans le dossier `tools` du paquet distribué pour l’analyse BPM.
+La matrice du cahier des charges demeure la référence de recette finale. L’exécutable compilé (`apps/flutter_client/build/windows/x64/runner/Release/miarina_media.exe`) n’est pas installé à la place de la version personnelle ; les outils FFmpeg doivent être présents dans le dossier `tools` du paquet distribué pour l’analyse.

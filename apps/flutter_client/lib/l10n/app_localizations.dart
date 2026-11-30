@@ -8822,6 +8822,1428 @@ abstract class L10n {
   /// In fr, this message translates to:
   /// **'Mix du soir'**
   String get mixEvening;
+
+  /// No description provided for @djTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'DJ familial'**
+  String get djTitle;
+
+  /// No description provided for @djTitleCaps.
+  ///
+  /// In fr, this message translates to:
+  /// **'DJ FAMILIAL'**
+  String get djTitleCaps;
+
+  /// No description provided for @djAndroidSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'DJ familial arrive sur Android.\nLe mixage à deux platines est disponible sur Windows.'**
+  String get djAndroidSoon;
+
+  /// No description provided for @djBackToListen.
+  ///
+  /// In fr, this message translates to:
+  /// **'‹ ÉCOUTER'**
+  String get djBackToListen;
+
+  /// No description provided for @djBackToListenHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir à Écouter, la soirée continue'**
+  String get djBackToListenHint;
+
+  /// No description provided for @djSessionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'SESSION'**
+  String get djSessionLabel;
+
+  /// No description provided for @djManual.
+  ///
+  /// In fr, this message translates to:
+  /// **'MANUEL'**
+  String get djManual;
+
+  /// No description provided for @djAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'AUTO DJ'**
+  String get djAuto;
+
+  /// No description provided for @djMasterVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Volume général'**
+  String get djMasterVolume;
+
+  /// No description provided for @djPauseAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'TOUT SUSPENDRE'**
+  String get djPauseAll;
+
+  /// No description provided for @djEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'TERMINER'**
+  String get djEnd;
+
+  /// No description provided for @djEndHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer la session DJ'**
+  String get djEndHint;
+
+  /// No description provided for @djBannerPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'PAUSE'**
+  String get djBannerPause;
+
+  /// No description provided for @djResumeParty.
+  ///
+  /// In fr, this message translates to:
+  /// **'REPRENDRE LA SOIRÉE'**
+  String get djResumeParty;
+
+  /// No description provided for @djResumeAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'REPRENDRE AUTO DJ'**
+  String get djResumeAuto;
+
+  /// No description provided for @djCloseMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer le message'**
+  String get djCloseMessage;
+
+  /// No description provided for @djStatusAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'AUDIO : {owner}'**
+  String djStatusAudio(String owner);
+
+  /// No description provided for @djStatusDjSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'SESSION DJ'**
+  String get djStatusDjSession;
+
+  /// No description provided for @djStatusFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'LIBRE'**
+  String get djStatusFree;
+
+  /// No description provided for @djStatusPlayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'LECTEUR NORMAL : {state}'**
+  String djStatusPlayer(String state);
+
+  /// No description provided for @djStatusSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'SUSPENDU'**
+  String get djStatusSuspended;
+
+  /// No description provided for @djStatusAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'DISPONIBLE'**
+  String get djStatusAvailable;
+
+  /// No description provided for @djStatusOutput.
+  ///
+  /// In fr, this message translates to:
+  /// **'SORTIE : PÉRIPHÉRIQUE PAR DÉFAUT'**
+  String get djStatusOutput;
+
+  /// No description provided for @djStatusOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'HORS LIGNE : OK'**
+  String get djStatusOffline;
+
+  /// No description provided for @djStatusSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'SAUVEGARDE {time}'**
+  String djStatusSaved(String time);
+
+  /// No description provided for @djStatusNotSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'SAUVEGARDE —'**
+  String get djStatusNotSaved;
+
+  /// No description provided for @djDisplay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichage'**
+  String get djDisplay;
+
+  /// No description provided for @djDisplayMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'AFFICHAGE ▾'**
+  String get djDisplayMenu;
+
+  /// No description provided for @djShowWaves.
+  ///
+  /// In fr, this message translates to:
+  /// **'Formes d’onde'**
+  String get djShowWaves;
+
+  /// No description provided for @djShowJogs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Platines tournantes'**
+  String get djShowJogs;
+
+  /// No description provided for @djSessionDefault.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soirée'**
+  String get djSessionDefault;
+
+  /// No description provided for @djMusicPlaying.
+  ///
+  /// In fr, this message translates to:
+  /// **'MUSIQUE EN COURS'**
+  String get djMusicPlaying;
+
+  /// No description provided for @djStopsDecks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les platines s’arrêtent ; la soirée actuelle est enregistrée.'**
+  String get djStopsDecks;
+
+  /// No description provided for @djOpenSessionQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la soirée « {name} » ?'**
+  String djOpenSessionQ(String name);
+
+  /// No description provided for @djNewSessionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'NOUVELLE SOIRÉE'**
+  String get djNewSessionTitle;
+
+  /// No description provided for @djSessionName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la soirée'**
+  String get djSessionName;
+
+  /// No description provided for @djStartSessionQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer « {name} » ?'**
+  String djStartSessionQ(String name);
+
+  /// No description provided for @djSavedSessions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soirées enregistrées'**
+  String get djSavedSessions;
+
+  /// No description provided for @djNewSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle soirée…'**
+  String get djNewSession;
+
+  /// No description provided for @djRenameSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renommer cette soirée…'**
+  String get djRenameSession;
+
+  /// No description provided for @djForgetSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oublier « {name} »'**
+  String djForgetSession(String name);
+
+  /// No description provided for @djSessionExample.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par exemple « Mariage de Hanta » ou « Anniversaire de Mamie ».'**
+  String get djSessionExample;
+
+  /// No description provided for @djAudibleDeck.
+  ///
+  /// In fr, this message translates to:
+  /// **'PLATINE AUDIBLE'**
+  String get djAudibleDeck;
+
+  /// No description provided for @djReplaceQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer le morceau de la platine {deck} ?'**
+  String djReplaceQ(String deck);
+
+  /// No description provided for @djReplaceBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {current} » joue en ce moment. Le remplacer par « {next} » coupe la musique sur cette platine.'**
+  String djReplaceBody(String current, String next);
+
+  /// No description provided for @djCurrentTrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le morceau en cours'**
+  String get djCurrentTrack;
+
+  /// No description provided for @djQueueIt.
+  ///
+  /// In fr, this message translates to:
+  /// **'METTRE EN FILE'**
+  String get djQueueIt;
+
+  /// No description provided for @djReplaceCut.
+  ///
+  /// In fr, this message translates to:
+  /// **'REMPLACER ET COUPER'**
+  String get djReplaceCut;
+
+  /// No description provided for @djBpmRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez un nombre entre 30 et 300.'**
+  String get djBpmRange;
+
+  /// No description provided for @djFixTempo.
+  ///
+  /// In fr, this message translates to:
+  /// **'CORRIGER LE TEMPO'**
+  String get djFixTempo;
+
+  /// No description provided for @djFixTempoBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette valeur sert aux suggestions. Elle ne synchronise pas les battements.'**
+  String get djFixTempoBody;
+
+  /// No description provided for @djBpmField.
+  ///
+  /// In fr, this message translates to:
+  /// **'BPM, de 30 à 300'**
+  String get djBpmField;
+
+  /// No description provided for @djAnalysedValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'VALEUR ANALYSÉE'**
+  String get djAnalysedValue;
+
+  /// No description provided for @djSessionBar.
+  ///
+  /// In fr, this message translates to:
+  /// **'DJ familial · {title}'**
+  String djSessionBar(String title);
+
+  /// No description provided for @djSessionPaused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session en pause'**
+  String get djSessionPaused;
+
+  /// No description provided for @djPauseParty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre la soirée'**
+  String get djPauseParty;
+
+  /// No description provided for @djResumePartyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre la soirée'**
+  String get djResumePartyHint;
+
+  /// No description provided for @djConfUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'INDISPONIBLE'**
+  String get djConfUnavailable;
+
+  /// No description provided for @djConfPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN ATTENTE'**
+  String get djConfPending;
+
+  /// No description provided for @djConfUncertain.
+  ///
+  /// In fr, this message translates to:
+  /// **'INCERTAIN'**
+  String get djConfUncertain;
+
+  /// No description provided for @djConfReliable.
+  ///
+  /// In fr, this message translates to:
+  /// **'FIABLE'**
+  String get djConfReliable;
+
+  /// No description provided for @djDropHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez un titre ici'**
+  String get djDropHere;
+
+  /// No description provided for @djCueHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir au repère, platine {deck}'**
+  String djCueHint(String deck);
+
+  /// No description provided for @djSyncUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchronisation rythmique indisponible : moteur non qualifié (DJ-07)'**
+  String get djSyncUnavailable;
+
+  /// No description provided for @djSyncUnavailableShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchronisation rythmique indisponible'**
+  String get djSyncUnavailableShort;
+
+  /// No description provided for @djDeck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Platine {deck}'**
+  String djDeck(String deck);
+
+  /// No description provided for @djDeckAudible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Platine {deck}, audible'**
+  String djDeckAudible(String deck);
+
+  /// No description provided for @djRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'RESTANT'**
+  String get djRemaining;
+
+  /// No description provided for @djStEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'VIDE'**
+  String get djStEmpty;
+
+  /// No description provided for @djStLoaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'CHARGÉ'**
+  String get djStLoaded;
+
+  /// No description provided for @djStPreparing.
+  ///
+  /// In fr, this message translates to:
+  /// **'PRÉPARATION'**
+  String get djStPreparing;
+
+  /// No description provided for @djStMuted.
+  ///
+  /// In fr, this message translates to:
+  /// **'LECTURE MUETTE'**
+  String get djStMuted;
+
+  /// No description provided for @djStAudible.
+  ///
+  /// In fr, this message translates to:
+  /// **'AUDIBLE'**
+  String get djStAudible;
+
+  /// No description provided for @djStError.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN ERREUR'**
+  String get djStError;
+
+  /// No description provided for @djState.
+  ///
+  /// In fr, this message translates to:
+  /// **'ÉTAT'**
+  String get djState;
+
+  /// No description provided for @djStateOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'État de la platine {deck} : {state}'**
+  String djStateOf(String deck, String state);
+
+  /// No description provided for @djAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'ANALYSE'**
+  String get djAnalysis;
+
+  /// No description provided for @djBpmCorrected.
+  ///
+  /// In fr, this message translates to:
+  /// **'BPM CORRIGÉ'**
+  String get djBpmCorrected;
+
+  /// No description provided for @djBpmOriginal.
+  ///
+  /// In fr, this message translates to:
+  /// **'BPM ORIGINAL'**
+  String get djBpmOriginal;
+
+  /// No description provided for @djConfidence.
+  ///
+  /// In fr, this message translates to:
+  /// **'CONFIANCE'**
+  String get djConfidence;
+
+  /// No description provided for @djCuePoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'REPÈRE'**
+  String get djCuePoint;
+
+  /// No description provided for @djStoreCue.
+  ///
+  /// In fr, this message translates to:
+  /// **'MÉMORISER'**
+  String get djStoreCue;
+
+  /// No description provided for @djStoreCueHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mémoriser le repère, platine {deck}'**
+  String djStoreCueHint(String deck);
+
+  /// No description provided for @djRecallCue.
+  ///
+  /// In fr, this message translates to:
+  /// **'RAPPELER'**
+  String get djRecallCue;
+
+  /// No description provided for @djRecallCueHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappeler le repère, platine {deck}'**
+  String djRecallCueHint(String deck);
+
+  /// No description provided for @djAutoManual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manuel'**
+  String get djAutoManual;
+
+  /// No description provided for @djAutoIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrée, {kind} {seconds} s'**
+  String djAutoIn(String kind, int seconds);
+
+  /// No description provided for @djAutoOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortie, {kind} {seconds} s'**
+  String djAutoOut(String kind, int seconds);
+
+  /// No description provided for @djKindFade.
+  ///
+  /// In fr, this message translates to:
+  /// **'fondu'**
+  String get djKindFade;
+
+  /// No description provided for @djKindShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'enchaînement court'**
+  String get djKindShort;
+
+  /// No description provided for @djOutIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortie dans {time}'**
+  String djOutIn(String time);
+
+  /// No description provided for @djPreloadedIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préchargé, entrée dans {time}'**
+  String djPreloadedIn(String time);
+
+  /// No description provided for @djQueueEmptyEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'File vide : fin après ce titre'**
+  String get djQueueEmptyEnd;
+
+  /// No description provided for @djPreparingNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation du prochain titre'**
+  String get djPreparingNext;
+
+  /// No description provided for @djTempoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tempo, platine {deck}'**
+  String djTempoHint(String deck);
+
+  /// No description provided for @djTempoReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tempo à zéro, platine {deck}'**
+  String djTempoReset(String deck);
+
+  /// No description provided for @djMixer.
+  ///
+  /// In fr, this message translates to:
+  /// **'MÉLANGEUR'**
+  String get djMixer;
+
+  /// No description provided for @djTransition.
+  ///
+  /// In fr, this message translates to:
+  /// **'TRANSITION'**
+  String get djTransition;
+
+  /// No description provided for @djMaster.
+  ///
+  /// In fr, this message translates to:
+  /// **'Général'**
+  String get djMaster;
+
+  /// No description provided for @djFade.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fondu'**
+  String get djFade;
+
+  /// No description provided for @djFadeSimple.
+  ///
+  /// In fr, this message translates to:
+  /// **'fondu simple {seconds} s'**
+  String djFadeSimple(int seconds);
+
+  /// No description provided for @djShortTransition.
+  ///
+  /// In fr, this message translates to:
+  /// **'enchaînement court {seconds} s'**
+  String djShortTransition(int seconds);
+
+  /// No description provided for @djMixNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'ENCHAÎNER MAINTENANT'**
+  String get djMixNow;
+
+  /// No description provided for @djVolumeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Volume, platine {deck}'**
+  String djVolumeHint(String deck);
+
+  /// No description provided for @djWavesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Formes d’onde. {lanes}. Synchronisation désactivée.'**
+  String djWavesLabel(String lanes);
+
+  /// No description provided for @djWaveLane.
+  ///
+  /// In fr, this message translates to:
+  /// **'Platine {deck} : {title}'**
+  String djWaveLane(String deck, String title);
+
+  /// No description provided for @djWaveEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'vide'**
+  String get djWaveEmpty;
+
+  /// No description provided for @djWavePending.
+  ///
+  /// In fr, this message translates to:
+  /// **'analyse en attente'**
+  String get djWavePending;
+
+  /// No description provided for @djAllMusic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la musique'**
+  String get djAllMusic;
+
+  /// No description provided for @djGenreScope.
+  ///
+  /// In fr, this message translates to:
+  /// **'Genre {name}'**
+  String djGenreScope(String name);
+
+  /// No description provided for @djGenreScopeCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Genre {name} ({count})'**
+  String djGenreScopeCount(String name, int count);
+
+  /// No description provided for @djLibraryCaps.
+  ///
+  /// In fr, this message translates to:
+  /// **'BIBLIOTHÈQUE'**
+  String get djLibraryCaps;
+
+  /// No description provided for @djPlaylistsCaps.
+  ///
+  /// In fr, this message translates to:
+  /// **'PLAYLISTS'**
+  String get djPlaylistsCaps;
+
+  /// No description provided for @djFoldersCaps.
+  ///
+  /// In fr, this message translates to:
+  /// **'DOSSIERS'**
+  String get djFoldersCaps;
+
+  /// No description provided for @djGenresCaps.
+  ///
+  /// In fr, this message translates to:
+  /// **'GENRES'**
+  String get djGenresCaps;
+
+  /// No description provided for @djAddingFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'AJOUT EN COURS…'**
+  String get djAddingFolder;
+
+  /// No description provided for @djAddFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'+ AJOUTER UN DOSSIER'**
+  String get djAddFolder;
+
+  /// No description provided for @djAddFolderHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un dossier de musique, une clé USB par exemple'**
+  String get djAddFolderHint;
+
+  /// No description provided for @djFolderNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun morceau trouvé dans {folder}.'**
+  String djFolderNone(String folder);
+
+  /// No description provided for @djFolderAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 morceau ajouté depuis {folder}.} other{{count} morceaux ajoutés depuis {folder}.}}'**
+  String djFolderAdded(int count, String folder);
+
+  /// No description provided for @djLocalAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'ANALYSE LOCALE'**
+  String get djLocalAnalysis;
+
+  /// No description provided for @djLocalAnalysisLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse locale'**
+  String get djLocalAnalysisLabel;
+
+  /// No description provided for @djAnalysedOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done} titres analysés sur {total}'**
+  String djAnalysedOf(int done, int total);
+
+  /// No description provided for @djAnalysisRunning.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get djAnalysisRunning;
+
+  /// No description provided for @djAnalysisDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get djAnalysisDone;
+
+  /// No description provided for @djAnalysisPaused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendue'**
+  String get djAnalysisPaused;
+
+  /// No description provided for @djSuspend.
+  ///
+  /// In fr, this message translates to:
+  /// **'SUSPENDRE'**
+  String get djSuspend;
+
+  /// No description provided for @djRestart.
+  ///
+  /// In fr, this message translates to:
+  /// **'RELANCER'**
+  String get djRestart;
+
+  /// No description provided for @djResume.
+  ///
+  /// In fr, this message translates to:
+  /// **'REPRENDRE'**
+  String get djResume;
+
+  /// No description provided for @djSuspendAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre l’analyse'**
+  String get djSuspendAnalysis;
+
+  /// No description provided for @djAnalyseNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyser les nouveaux titres'**
+  String get djAnalyseNew;
+
+  /// No description provided for @djClearCacheHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider le cache d’analyse et tout réanalyser'**
+  String get djClearCacheHint;
+
+  /// No description provided for @djBackgroundHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’analyse démarre seule peu après l’ouverture de Miarina, un fichier à la fois.'**
+  String get djBackgroundHint;
+
+  /// No description provided for @djBackground.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN ARRIÈRE-PLAN'**
+  String get djBackground;
+
+  /// No description provided for @djClearCacheQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider le cache d’analyse ?'**
+  String get djClearCacheQ;
+
+  /// No description provided for @djClearCacheBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les tempos, formes d’onde et volumes mesurés sont oubliés puis recalculés en arrière-plan. La bibliothèque, vos corrections de BPM et vos soirées restent.'**
+  String get djClearCacheBody;
+
+  /// No description provided for @djClearCacheGo.
+  ///
+  /// In fr, this message translates to:
+  /// **'VIDER ET RÉANALYSER'**
+  String get djClearCacheGo;
+
+  /// No description provided for @djScopeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Portée de la soirée : l’analyse et les suggestions'**
+  String get djScopeHint;
+
+  /// No description provided for @djNotConnected.
+  ///
+  /// In fr, this message translates to:
+  /// **'non connecté'**
+  String get djNotConnected;
+
+  /// No description provided for @djScope.
+  ///
+  /// In fr, this message translates to:
+  /// **'PORTÉE'**
+  String get djScope;
+
+  /// No description provided for @djSourceRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'{label}, {count} titres'**
+  String djSourceRow(String label, int count);
+
+  /// No description provided for @djTempoClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'TEMPO PROCHE'**
+  String get djTempoClose;
+
+  /// No description provided for @djUnplayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'NON JOUÉS'**
+  String get djUnplayed;
+
+  /// No description provided for @djAnalysed.
+  ///
+  /// In fr, this message translates to:
+  /// **'ANALYSÉS'**
+  String get djAnalysed;
+
+  /// No description provided for @djTrackCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 titre} other{{count} titres}}'**
+  String djTrackCount(int count);
+
+  /// No description provided for @djColTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'TITRE'**
+  String get djColTitle;
+
+  /// No description provided for @djColArtist.
+  ///
+  /// In fr, this message translates to:
+  /// **'ARTISTE'**
+  String get djColArtist;
+
+  /// No description provided for @djColAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'ANALYSE'**
+  String get djColAnalysis;
+
+  /// No description provided for @djColEnergy.
+  ///
+  /// In fr, this message translates to:
+  /// **'ÉNERGIE'**
+  String get djColEnergy;
+
+  /// No description provided for @djColDuration.
+  ///
+  /// In fr, this message translates to:
+  /// **'DURÉE'**
+  String get djColDuration;
+
+  /// No description provided for @djColState.
+  ///
+  /// In fr, this message translates to:
+  /// **'ÉTAT'**
+  String get djColState;
+
+  /// No description provided for @djColLoad.
+  ///
+  /// In fr, this message translates to:
+  /// **'CHARGER'**
+  String get djColLoad;
+
+  /// No description provided for @djNoTracks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun titre. Ajoutez votre musique à la bibliothèque Miarina.'**
+  String get djNoTracks;
+
+  /// No description provided for @djNoMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun titre ne correspond.'**
+  String get djNoMatch;
+
+  /// No description provided for @djRowMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'MANQUANT'**
+  String get djRowMissing;
+
+  /// No description provided for @djRowOnDeck.
+  ///
+  /// In fr, this message translates to:
+  /// **'SUR {deck}'**
+  String djRowOnDeck(String deck);
+
+  /// No description provided for @djRowQueued.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN FILE'**
+  String get djRowQueued;
+
+  /// No description provided for @djRowExcluded.
+  ///
+  /// In fr, this message translates to:
+  /// **'EXCLU'**
+  String get djRowExcluded;
+
+  /// No description provided for @djRowPlayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'JOUÉ'**
+  String get djRowPlayed;
+
+  /// No description provided for @djRowError.
+  ///
+  /// In fr, this message translates to:
+  /// **'ERREUR'**
+  String get djRowError;
+
+  /// No description provided for @djAnaCorrected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corrigé'**
+  String get djAnaCorrected;
+
+  /// No description provided for @djAnaUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible'**
+  String get djAnaUnavailable;
+
+  /// No description provided for @djAnaPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get djAnaPending;
+
+  /// No description provided for @djAnaUncertain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Incertain'**
+  String get djAnaUncertain;
+
+  /// No description provided for @djAnaReliable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiable'**
+  String get djAnaReliable;
+
+  /// No description provided for @djLoadOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charger sur {deck}'**
+  String djLoadOn(String deck);
+
+  /// No description provided for @djAddToQueue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à la file'**
+  String get djAddToQueue;
+
+  /// No description provided for @djFixBpm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger le BPM'**
+  String get djFixBpm;
+
+  /// No description provided for @djReanalyse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réanalyser'**
+  String get djReanalyse;
+
+  /// No description provided for @djExcludeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exclure de cette soirée'**
+  String get djExcludeTitle;
+
+  /// No description provided for @djExcludeArtist.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écarter l’artiste de cette soirée'**
+  String get djExcludeArtist;
+
+  /// No description provided for @djRowLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{title}, {artist}, {tempo}, {analysis}'**
+  String djRowLabel(String title, String artist, String tempo, String analysis);
+
+  /// No description provided for @djUnknownTempo.
+  ///
+  /// In fr, this message translates to:
+  /// **'tempo inconnu'**
+  String get djUnknownTempo;
+
+  /// No description provided for @djEnergyUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Énergie inconnue'**
+  String get djEnergyUnknown;
+
+  /// No description provided for @djEnergyOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Énergie {level} sur 5'**
+  String djEnergyOf(int level);
+
+  /// No description provided for @djSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher titre ou artiste'**
+  String get djSearchHint;
+
+  /// No description provided for @djTabQueue.
+  ///
+  /// In fr, this message translates to:
+  /// **'FILE · {count}'**
+  String djTabQueue(int count);
+
+  /// No description provided for @djTabSuggestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'SUGGESTIONS'**
+  String get djTabSuggestions;
+
+  /// No description provided for @djTabHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'HISTORIQUE'**
+  String get djTabHistory;
+
+  /// No description provided for @djKeepQueue.
+  ///
+  /// In fr, this message translates to:
+  /// **'RESPECTER MA FILE'**
+  String get djKeepQueue;
+
+  /// No description provided for @djCompleteAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'COMPLÉTER AUTO'**
+  String get djCompleteAuto;
+
+  /// No description provided for @djQueueEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'File vide. Ajoutez des titres avec « + » ou glissez-les ici.'**
+  String get djQueueEmpty;
+
+  /// No description provided for @djNextLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'verrouillé'**
+  String get djNextLocked;
+
+  /// No description provided for @djNextTrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'prochain titre'**
+  String get djNextTrack;
+
+  /// No description provided for @djUnlockNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain titre verrouillé : déverrouiller'**
+  String get djUnlockNext;
+
+  /// No description provided for @djLockNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verrouiller comme prochain titre'**
+  String get djLockNext;
+
+  /// No description provided for @djMoveUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monter dans la file'**
+  String get djMoveUp;
+
+  /// No description provided for @djRemoveFromQueue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de la file'**
+  String get djRemoveFromQueue;
+
+  /// No description provided for @djReferenceNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉFÉRENCE : AUCUNE PLATINE CHARGÉE'**
+  String get djReferenceNone;
+
+  /// No description provided for @djReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉFÉRENCE {deck}  {bpm}  ÉN. {energy}'**
+  String djReference(String deck, String bpm, String energy);
+
+  /// No description provided for @djSuggestionsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les suggestions apparaîtront avec les titres disponibles.'**
+  String get djSuggestionsEmpty;
+
+  /// No description provided for @djAddSuggestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter cette suggestion à la file'**
+  String get djAddSuggestion;
+
+  /// No description provided for @djHistoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun titre joué dans cette soirée.'**
+  String get djHistoryEmpty;
+
+  /// No description provided for @djHistNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN COURS'**
+  String get djHistNow;
+
+  /// No description provided for @djHistPlayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'JOUÉ'**
+  String get djHistPlayed;
+
+  /// No description provided for @djHistPreloaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'PRÉCHARGÉ'**
+  String get djHistPreloaded;
+
+  /// No description provided for @djHistSkipped.
+  ///
+  /// In fr, this message translates to:
+  /// **'IGNORÉ'**
+  String get djHistSkipped;
+
+  /// No description provided for @djHistError.
+  ///
+  /// In fr, this message translates to:
+  /// **'ERREUR'**
+  String get djHistError;
+
+  /// No description provided for @djHistDeck.
+  ///
+  /// In fr, this message translates to:
+  /// **', platine {deck}'**
+  String djHistDeck(String deck);
+
+  /// No description provided for @djHistRowLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{time}, {title}{deck}, {status}'**
+  String djHistRowLabel(String time, String title, String deck, String status);
+
+  /// No description provided for @djTitlesExcluded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 titre exclu} other{{count} titres exclus}}'**
+  String djTitlesExcluded(int count);
+
+  /// No description provided for @djArtistsExcluded.
+  ///
+  /// In fr, this message translates to:
+  /// **'artistes écartés : {names}'**
+  String djArtistsExcluded(String names);
+
+  /// No description provided for @djResetHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉINITIALISER HISTORIQUE ET EXCLUSIONS'**
+  String get djResetHistory;
+
+  /// No description provided for @djMsgLibraryFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger la bibliothèque ou la session. Réessayez.'**
+  String get djMsgLibraryFailed;
+
+  /// No description provided for @djMsgBpmNotSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'La correction BPM n’a pas pu être sauvegardée.'**
+  String get djMsgBpmNotSaved;
+
+  /// No description provided for @djMsgSessionNotSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'La session n’a pas pu être sauvegardée.'**
+  String get djMsgSessionNotSaved;
+
+  /// No description provided for @djMsgActionFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action impossible : {detail}'**
+  String djMsgActionFailed(String detail);
+
+  /// No description provided for @djMsgAudioError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur audio sur la platine {deck}.'**
+  String djMsgAudioError(String deck);
+
+  /// No description provided for @djMsgAutoSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto DJ suspendu : vous avez repris la main.'**
+  String get djMsgAutoSuspended;
+
+  /// No description provided for @djMsgPauseDeckFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettez cette platine en pause avant de remplacer son morceau.'**
+  String get djMsgPauseDeckFirst;
+
+  /// No description provided for @djMsgFileMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier est manquant.'**
+  String get djMsgFileMissing;
+
+  /// No description provided for @djMsgArtistExcluded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet artiste est écarté de cette soirée.'**
+  String get djMsgArtistExcluded;
+
+  /// No description provided for @djMsgTitleExcluded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce morceau est exclu de cette soirée.'**
+  String get djMsgTitleExcluded;
+
+  /// No description provided for @djMsgQueueEmptyCompleting.
+  ///
+  /// In fr, this message translates to:
+  /// **'File vide : Auto DJ continue avec les suggestions (COMPLÉTER AUTO).'**
+  String get djMsgQueueEmptyCompleting;
+
+  /// No description provided for @djMsgAddToQueue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez des morceaux à la file.'**
+  String get djMsgAddToQueue;
+
+  /// No description provided for @djMsgEndOfSelection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin de la sélection : Auto DJ repasse en manuel.'**
+  String get djMsgEndOfSelection;
+
+  /// No description provided for @djMsgUnavailableSkipped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Morceau indisponible ignoré : {title}'**
+  String djMsgUnavailableSkipped(String title);
+
+  /// No description provided for @djMsgQueueIsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'La file est vide.'**
+  String get djMsgQueueIsEmpty;
+
+  /// No description provided for @djMsgNextDeckPlaying.
+  ///
+  /// In fr, this message translates to:
+  /// **'La platine suivante joue déjà. Utilisez le crossfader.'**
+  String get djMsgNextDeckPlaying;
+
+  /// No description provided for @djMsgPausedAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause générale : Auto DJ et la transition attendent.'**
+  String get djMsgPausedAuto;
+
+  /// No description provided for @djMsgPaused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause générale.'**
+  String get djMsgPaused;
+
+  /// No description provided for @djMsgAnalysisSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse suspendue.'**
+  String get djMsgAnalysisSuspended;
+
+  /// No description provided for @djMsgFfmpegMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse BPM indisponible : FFmpeg manque dans les outils Miarina.'**
+  String get djMsgFfmpegMissing;
+
+  /// No description provided for @djReasonBpm.
+  ///
+  /// In fr, this message translates to:
+  /// **'{bpm} BPM'**
+  String djReasonBpm(int bpm);
+
+  /// No description provided for @djReasonBpmCorrected.
+  ///
+  /// In fr, this message translates to:
+  /// **'{bpm} BPM corrigé'**
+  String djReasonBpmCorrected(int bpm);
+
+  /// No description provided for @djReasonTempoClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'tempo proche'**
+  String get djReasonTempoClose;
+
+  /// No description provided for @djReasonTempoNear.
+  ///
+  /// In fr, this message translates to:
+  /// **'tempo proche ({percent} %)'**
+  String djReasonTempoNear(String percent);
+
+  /// No description provided for @djReasonHalfDouble.
+  ///
+  /// In fr, this message translates to:
+  /// **'demi ou double tempo'**
+  String get djReasonHalfDouble;
+
+  /// No description provided for @djReasonFadeAdvised.
+  ///
+  /// In fr, this message translates to:
+  /// **'fondu conseillé'**
+  String get djReasonFadeAdvised;
+
+  /// No description provided for @djReasonUncertain.
+  ///
+  /// In fr, this message translates to:
+  /// **'tempo incertain : fondu simple'**
+  String get djReasonUncertain;
+
+  /// No description provided for @djReasonSameEnergy.
+  ///
+  /// In fr, this message translates to:
+  /// **'même intensité'**
+  String get djReasonSameEnergy;
+
+  /// No description provided for @djReasonEnergyUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'intensité qui monte'**
+  String get djReasonEnergyUp;
+
+  /// No description provided for @djReasonCalmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'plus calme'**
+  String get djReasonCalmer;
+
+  /// No description provided for @djReasonArtistHeard.
+  ///
+  /// In fr, this message translates to:
+  /// **'artiste entendu à l’instant'**
+  String get djReasonArtistHeard;
+
+  /// No description provided for @djReasonFavorite.
+  ///
+  /// In fr, this message translates to:
+  /// **'favori'**
+  String get djReasonFavorite;
+
+  /// No description provided for @djReasonOften.
+  ///
+  /// In fr, this message translates to:
+  /// **'souvent écouté'**
+  String get djReasonOften;
+
+  /// No description provided for @djReasonNotPlayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'pas encore joué'**
+  String get djReasonNotPlayed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

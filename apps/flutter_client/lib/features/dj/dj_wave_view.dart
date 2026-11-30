@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import 'dj_analysis.dart';
 import 'dj_controller.dart';
 import 'dj_model.dart';
@@ -141,11 +142,16 @@ class DjWaveStrip extends ConsumerWidget {
     ];
     final label = [
       for (final l in lanes)
-        'Platine ${DjPro.letter(l.index)}: ${l.loaded ? l.title : 'vide'}'
-            '${l.loaded && !l.analysed ? ', analyse en attente' : ''}',
+        L10n.of(context).djWaveLane(
+          DjPro.letter(l.index),
+          [
+            l.loaded ? l.title : L10n.of(context).djWaveEmpty,
+            if (l.loaded && !l.analysed) L10n.of(context).djWavePending,
+          ].join(', '),
+        ),
     ].join('. ');
     return Semantics(
-      label: 'Formes d’onde. $label. Synchronisation désactivée.',
+      label: L10n.of(context).djWavesLabel(label),
       excludeSemantics: true,
       child: ColoredBox(
         color: DjPro.strip,

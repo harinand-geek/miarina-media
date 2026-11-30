@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../src/rust/api/library.dart';
+import '../../l10n/app_localizations.dart';
 import 'dj_analysis.dart';
 import 'dj_controller.dart';
 import 'dj_model.dart';
@@ -31,13 +32,14 @@ DjDeckStatus djDeckStatus(DjState s, int i) {
 }
 
 /// Analysis confidence in words: reliable, uncertain, unavailable.
-(String, Color) djConfidence(DjAnalysis? a, String? error) => error != null
-    ? ('INDISPONIBLE', DjPro.danger)
+(String, Color) djConfidence(L10n t, DjAnalysis? a, String? error) =>
+    error != null
+    ? (t.djConfUnavailable, DjPro.danger)
     : a == null
-    ? ('EN ATTENTE', DjPro.off)
+    ? (t.djConfPending, DjPro.off)
     : a.bpm == null || a.confidence < djReliableConfidence
-    ? ('INCERTAIN', DjPro.warn)
-    : ('FIABLE', DjPro.fg);
+    ? (t.djConfUncertain, DjPro.warn)
+    : (t.djConfReliable, DjPro.fg);
 
 /// One deck: header (letter, title, overview, BPM and remaining time) and
 /// body (information, jog with transport, tempo). B mirrors A.
@@ -81,7 +83,7 @@ class DjDeckView extends ConsumerWidget {
                   children: track == null
                       ? [
                           TextSpan(
-                            text: 'Glissez un titre ici',
+                            text: L10n.of(context).djDropHere,
                             style: DjPro.text(15, c: DjPro.off, weight: 600),
                           ),
                         ]
@@ -143,27 +145,31 @@ class DjDeckView extends ConsumerWidget {
             return Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                SizedBox.square(
-                  dimension: jog,
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _JogPainter(
-                        index: index,
-                        playheads: playheads,
-                        duration: deck.snapshot.duration.inMilliseconds / 1000,
-                        loaded: track != null,
+                if (!s.showJogs)
+                  const SizedBox.shrink()
+                else
+                  SizedBox.square(
+                    dimension: jog,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _JogPainter(
+                          index: index,
+                          playheads: playheads,
+                          duration:
+                              deck.snapshot.duration.inMilliseconds / 1000,
+                          loaded: track != null,
+                        ),
                       ),
                     ),
                   ),
-                ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DjTransportButton(
                       width: button,
                       label: 'CUE',
-                      semanticLabel:
-                          'Revenir au repère, platine ${DjPro.letter(index)}',
+                      semanticLabel: L10n.of(context)
+                          .djCueHint(DjPro.letter(index)),
                       onTap: track == null ? null : () => dj.cue(index),
                     ),
                     const SizedBox(width: 8),
@@ -177,11 +183,11 @@ class DjDeckView extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     Tooltip(
-                      message: 'Synchronisation rythmique indisponible : moteur non qualifié (DJ-07)',
+                      message: L10n.of(context).djSyncUnavailable,
                       child: DjTransportButton(
                         width: button,
                         label: 'SYNC',
-                        semanticLabel: 'Synchronisation rythmique indisponible',
+                        semanticLabel: L10n.of(context).djSyncUnavailableShort,
                         warningBadge: true,
                       ),
                     ),
@@ -244,7 +250,9 @@ class _DeckTab extends StatelessWidget {
   final bool audible;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Platine ${DjPro.letter(index)}${audible ? ', audible' : ''}',
+    label: audible
+        ? L10n.of(context).djDeckAudible(DjPro.letter(index))
+        : L10n.of(context).djDeck(DjPro.letter(index)),
     excludeSemantics: true,
     child: Container(
       width: 24,
@@ -327,7 +335,7 @@ class _BpmRemaining extends StatelessWidget {
             ),
           ),
           line(
-            'RESTANT',
+            L10n.of(context).djRemaining,
             ListenableBuilder(
               listenable: playheads,
               builder: (context, _) {
@@ -371,15 +379,19 @@ class _DeckInfo extends ConsumerWidget {
     final analysis = s.analyses[track?.id];
     final status = djDeckStatus(s, index);
     final (stateText, stateColor) = switch (status) {
-      DjDeckStatus.empty => ('VIDE', DjPro.off),
-      DjDeckStatus.loaded => ('CHARGÉ', DjPro.fg2),
-      DjDeckStatus.preparing => ('PRÉPARATION', DjPro.warn),
-      DjDeckStatus.muted => ('LECTURE MUETTE', DjPro.fg2),
-      DjDeckStatus.audible => ('AUDIBLE', DjPro.color(index)),
-      DjDeckStatus.error => ('EN ERREUR', DjPro.danger),
+      DjDeckStatus.empty => (L10n.of(context).djStEmpty, DjPro.off),
+      DjDeckStatus.loaded => (L10n.of(context).djStLoaded, DjPro.fg2),
+      DjDeckStatus.preparing => (L10n.of(context).djStPreparing, DjPro.warn),
+      DjDeckStatus.muted => (L10n.of(context).djStMuted, DjPro.fg2),
+      DjDeckStatus.audible => (
+        L10n.of(context).djStAudible,
+        DjPro.color(index),
+      ),
+      DjDeckStatus.error => (L10n.of(context).djStError, DjPro.danger),
     };
     final corrected = s.bpmOverrides[track?.id];
     final (confidence, confidenceColor) = djConfidence(
+      L10n.of(context),
       analysis,
       s.analysisErrors[track?.id],
     );
@@ -429,9 +441,9 @@ class _DeckInfo extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const DjSectionTitle('ÉTAT'),
+        DjSectionTitle(L10n.of(context).djState),
         Semantics(
-          label: 'État de la platine ${DjPro.letter(index)} : $stateText',
+          label: L10n.of(context).djStateOf(DjPro.letter(index), stateText),
           child: box(
             height: 28,
             child: Row(
@@ -466,44 +478,46 @@ class _DeckInfo extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 9),
-        const DjSectionTitle('ANALYSE'),
+        DjSectionTitle(L10n.of(context).djAnalysis),
         Row(
           children: [
             measure(
               corrected != null
                   ? corrected.toStringAsFixed(1)
                   : analysis?.bpm?.toStringAsFixed(1) ?? '—',
-              corrected != null ? 'BPM CORRIGÉ' : 'BPM ORIGINAL',
+              corrected != null
+                  ? L10n.of(context).djBpmCorrected
+                  : L10n.of(context).djBpmOriginal,
               DjPro.fg,
             ),
             const SizedBox(width: 6),
-            measure(confidence, 'CONFIANCE', confidenceColor),
+            measure(confidence, L10n.of(context).djConfidence, confidenceColor),
           ],
         ),
         const SizedBox(height: 9),
-        const DjSectionTitle('REPÈRE'),
+        DjSectionTitle(L10n.of(context).djCuePoint),
         Row(
           children: [
             Expanded(
               child: DjFlatButton(
-                label: 'MÉMORISER',
+                label: L10n.of(context).djStoreCue,
                 height: 30,
                 fontSize: 9.5,
                 padding: 1,
-                semanticLabel:
-                    'Mémoriser le repère, platine ${DjPro.letter(index)}',
+                semanticLabel: L10n.of(context)
+                    .djStoreCueHint(DjPro.letter(index)),
                 onTap: track == null ? null : () => dj.setCue(index),
               ),
             ),
             const SizedBox(width: 6),
             Expanded(
               child: DjFlatButton(
-                label: 'RAPPELER',
+                label: L10n.of(context).djRecallCue,
                 height: 30,
                 fontSize: 9.5,
                 padding: 1,
-                semanticLabel:
-                    'Rappeler le repère, platine ${DjPro.letter(index)}',
+                semanticLabel: L10n.of(context)
+                    .djRecallCueHint(DjPro.letter(index)),
                 onTap: track == null ? null : () => dj.cue(index),
               ),
             ),
@@ -529,7 +543,7 @@ class _DeckInfo extends ConsumerWidget {
         ListenableBuilder(
           listenable: playheads,
           builder: (context, _) {
-            final text = _autoLine(s, index, playheads);
+            final text = _autoLine(L10n.of(context), s, index, playheads);
             return Row(
               children: [
                 Container(
@@ -554,13 +568,14 @@ class _DeckInfo extends ConsumerWidget {
     );
   }
 
-  static String _autoLine(DjState s, int i, DjPlayheads playheads) {
-    if (!s.auto) return 'Manuel';
+  static String _autoLine(L10n t, DjState s, int i, DjPlayheads playheads) {
+    if (!s.auto) return t.djAutoManual;
     final deck = s.decks[i];
-    final fade = s.fadeSeconds.round();
+    final fade = (s.transitionSeconds ?? s.fadeSeconds).round();
     final incoming = s.prepared != null && deck.track?.id == s.prepared;
     if (s.transitioning) {
-      return incoming ? 'Entrée, fondu $fade s' : 'Sortie, fondu $fade s';
+      final kind = s.shortTransition ? t.djKindShort : t.djKindFade;
+      return incoming ? t.djAutoIn(kind, fade) : t.djAutoOut(kind, fade);
     }
     final lead = s.decks[s.lead];
     final total = lead.snapshot.duration.inMilliseconds / 1000;
@@ -575,12 +590,12 @@ class _DeckInfo extends ConsumerWidget {
     String when() => left == null
         ? '—'
         : djTime(Duration(milliseconds: (left * 1000).round()));
-    if (i == s.lead && deck.track != null) return 'Sortie dans ${when()}';
-    if (incoming) return 'Préchargé, entrée dans ${when()}';
+    if (i == s.lead && deck.track != null) return t.djOutIn(when());
+    if (incoming) return t.djPreloadedIn(when());
     if (s.queue.isEmpty && !s.complement) {
-      return 'File vide : fin après ce titre';
+      return t.djQueueEmptyEnd;
     }
-    return 'Préparation du prochain titre';
+    return t.djPreparingNext;
   }
 }
 
@@ -611,7 +626,7 @@ class _TempoColumn extends StatelessWidget {
             onChanged: onChanged == null
                 ? null
                 : (v) => onChanged!(.94 + v * .12),
-            label: 'Tempo, platine ${DjPro.letter(index)}',
+            label: L10n.of(context).djTempoHint(DjPro.letter(index)),
             format: (v) {
               final p = (v * .12 - .06) * 100;
               return '${p >= 0 ? '+' : '−'}${p.abs().toStringAsFixed(1)} %';
@@ -626,7 +641,7 @@ class _TempoColumn extends StatelessWidget {
           label: '0 %',
           height: 22,
           fontSize: 10,
-          semanticLabel: 'Tempo à zéro, platine ${DjPro.letter(index)}',
+          semanticLabel: L10n.of(context).djTempoReset(DjPro.letter(index)),
           onTap: onChanged == null || speed == 1 ? null : () => onChanged!(1),
         ),
       ],

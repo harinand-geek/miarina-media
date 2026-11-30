@@ -695,15 +695,74 @@ const djAnalysisGraph =
 
 /// FFmpeg is already distributed with Miarina on Windows. The worker reads
 /// PCM incrementally; at most 30 minutes of envelopes (not PCM) are kept.
-/// Process timeout guarantees cancellation cannot leave an unbounded decoder.
+/// The process timeout bounds a stuck decoder; [cancel] kills it at once
+/// (the worker stops at its next block of samples).
 Future<({DjAnalysis analysis, DjWave wave})> analyseFile(
   String executable,
-  String path,
-) => Isolate.run(() => _decode(executable, path));
+  String path, {
+  Future<void>? cancel,
+}) async {
+  final port = ReceivePort();
+  final result = Completer<({DjAnalysis analysis, DjWave wave})>();
+  SendPort? control;
+  var cancelled = false;
+  port.listen((message) {
+    if (message is SendPort) {
+      control = message;
+      if (cancelled) message.send(true);
+    } else if (message is ({DjAnalysis analysis, DjWave wave})) {
+      if (!result.isCompleted) result.complete(message);
+    } else if (!result.isCompleted) {
+      // An error text, an uncaught error or the worker's exit (null).
+      result.completeError(
+        FormatException(
+          message is String
+              ? message
+              : cancelled
+              ? 'Analyse annulée'
+              : 'Analyse interrompue',
+        ),
+      );
+    }
+  });
+  unawaited(
+    cancel?.then((_) {
+      cancelled = true;
+      control?.send(true);
+    }),
+  );
+  try {
+    await Isolate.spawn(
+      _worker,
+      (port.sendPort, executable, path),
+      onError: port.sendPort,
+      onExit: port.sendPort,
+    );
+    return await result.future;
+  } finally {
+    port.close();
+  }
+}
+
+Future<void> _worker((SendPort, String, String) args) async {
+  final (out, executable, path) = args;
+  final control = ReceivePort();
+  var cancelled = false;
+  control.listen((_) => cancelled = true);
+  out.send(control.sendPort);
+  try {
+    out.send(await _decode(executable, path, () => cancelled));
+  } catch (e) {
+    out.send(e is FormatException ? e.message : 'Fichier non décodable');
+  } finally {
+    control.close();
+  }
+}
 
 Future<({DjAnalysis analysis, DjWave wave})> _decode(
   String executable,
   String path,
+  bool Function() cancelled,
 ) async {
   final process = await Process.start(executable, [
     '-nostdin',
@@ -753,6 +812,10 @@ Future<({DjAnalysis analysis, DjWave wave})> _decode(
   var carry = Uint8List(0);
   try {
     await for (final chunk in process.stdout) {
+      if (cancelled()) {
+        process.kill();
+        throw const FormatException('Analyse annulée');
+      }
       final bytes = carry.isEmpty
           ? Uint8List.fromList(chunk)
           : (Uint8List(carry.length + chunk.length)

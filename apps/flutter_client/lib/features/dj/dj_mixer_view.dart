@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import 'dj_analysis.dart';
 import 'dj_controller.dart';
 import 'dj_deck_view.dart' show djGain;
@@ -36,7 +37,9 @@ class DjMixerView extends ConsumerWidget {
             alignment: Alignment.center,
             color: DjPro.mixerTitle,
             child: Text(
-              s.transitioning ? 'TRANSITION' : 'MÉLANGEUR',
+              s.transitioning
+                  ? L10n.of(context).djTransition
+                  : L10n.of(context).djMixer,
               style: DjPro.cap(
                 s.transitioning ? DjPro.deckAStrong : DjPro.label,
                 10,
@@ -72,13 +75,13 @@ class DjMixerView extends ConsumerWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
                               DjKnob(
-                                label: 'Général',
+                                label: L10n.of(context).djMaster,
                                 value: s.master,
                                 format: (v) => '${(v * 100).round()}',
                                 onChanged: dj.master,
                               ),
                               DjKnob(
-                                label: 'Fondu',
+                                label: L10n.of(context).djFade,
                                 value: (s.fadeSeconds - 2) / 18,
                                 format: (v) => '${(2 + v * 18).round()} s',
                                 step: 1 / 18,
@@ -149,7 +152,16 @@ class DjMixerView extends ConsumerWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: Text(
-                          'fondu simple ${s.fadeSeconds.round()} s',
+                          s.transitioning && s.transitionSeconds != null
+                              ? (s.shortTransition
+                                    ? L10n.of(context).djShortTransition(
+                                        s.transitionSeconds!.round(),
+                                      )
+                                    : L10n.of(context).djFadeSimple(
+                                        s.transitionSeconds!.round(),
+                                      ))
+                              : L10n.of(context)
+                                    .djFadeSimple(s.fadeSeconds.round()),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
@@ -165,7 +177,7 @@ class DjMixerView extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 DjFlatButton(
-                  label: 'ENCHAÎNER MAINTENANT',
+                  label: L10n.of(context).djMixNow,
                   height: 28,
                   expand: true,
                   onTap: s.transitioning ? null : dj.next,
@@ -204,7 +216,7 @@ class _Channel extends StatelessWidget {
           child: DjVFader(
             value: value,
             onChanged: onChanged,
-            label: 'Volume, platine ${DjPro.letter(index)}',
+            label: L10n.of(context).djVolumeHint(DjPro.letter(index)),
             format: (v) => '${(v * 100).round()} %',
             fill: DjPro.color(index),
           ),

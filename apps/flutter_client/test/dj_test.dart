@@ -15,7 +15,9 @@ import 'package:miarina_media/features/dj/dj_analysis.dart';
 import 'package:miarina_media/features/dj/dj_controller.dart';
 import 'package:miarina_media/features/dj/dj_model.dart';
 import 'package:miarina_media/features/dj/dj_screen.dart';
+import 'package:miarina_media/features/dj/dj_texts.dart';
 import 'package:miarina_media/features/library/library_data.dart';
+import 'package:miarina_media/l10n/app_localizations.dart';
 import 'package:miarina_media/features/playback/audio_owner.dart';
 import 'package:miarina_media/features/playback/playback.dart';
 import 'package:miarina_media/features/playback/settings_store.dart';
@@ -51,6 +53,9 @@ Future<void> _font(String family, String path) async {
     ..addFont(Future.value(ByteData.view(bytes.buffer)));
   await loader.load();
 }
+
+/// The French texts, as the owner reads them.
+final fr = lookupL10n(const Locale('fr'));
 
 void main() {
   // The screen is measured with the app's own fonts, not the test glyphs.
@@ -97,7 +102,10 @@ void main() {
       );
       final choices = djSuggestions(s);
       expect(choices.map((e) => e.track.id), [2, 5]);
-      expect(choices.first.reason, contains('tempo proche'));
+      expect(
+        djReasonsText(fr, choices.first.reasons),
+        contains('tempo proche'),
+      );
     },
   );
 
@@ -255,6 +263,12 @@ void main() {
             ],
             child: MaterialApp(
               theme: buildMmTheme(MmColors.dark),
+              locale: const Locale('fr'),
+              localizationsDelegates: [
+                L10n.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              supportedLocales: L10n.supportedLocales,
               home: const Scaffold(body: DjScreen()),
             ),
           ),
@@ -312,6 +326,12 @@ void main() {
           container: container,
           child: MaterialApp(
             theme: buildMmTheme(MmColors.dark),
+            locale: const Locale('fr'),
+            localizationsDelegates: [
+              L10n.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: L10n.supportedLocales,
             // A still screen: the playing deck does not animate.
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(context).copyWith(disableAnimations: true),
@@ -393,7 +413,10 @@ void main() {
           ],
         );
     expect(djSuggestions(state).first.track.id, 2);
-    expect(djSuggestions(state).first.reason, contains('corrigé'));
+    expect(
+      djReasonsText(fr, djSuggestions(state).first.reasons),
+      contains('corrigé'),
+    );
     expect(state.analyses, isEmpty);
     expect((store.values['dj.bpmOverrides.v1'] as Map)['2'], 121.5);
     await dj.correctBpm(2, null);
@@ -679,7 +702,7 @@ void main() {
         djEngineFactoryProvider.overrideWithValue(FakeEngine.new),
         djDecoderProvider.overrideWith((ref) async => 'ffmpeg'),
         djWaveDirProvider.overrideWith((ref) async => waves),
-        djAnalyserProvider.overrideWithValue((decoder, path) async {
+        djAnalyserProvider.overrideWithValue((decoder, path, {cancel}) async {
           calls.add(path);
           return (
             analysis: const DjAnalysis(
@@ -942,7 +965,7 @@ void main() {
           djWaveDirProvider.overrideWith(
             (ref) async => '${dir.path}${sep}waves',
           ),
-          djAnalyserProvider.overrideWithValue((decoder, path) async {
+          djAnalyserProvider.overrideWithValue((decoder, path, {cancel}) async {
             calls.add(path.split(sep).last);
             return (
               analysis: bpm(120),
@@ -973,7 +996,11 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       final saved = records.values['dj.session.v1'] as Map;
       expect(saved['analysisScope'], isNull);
-      expect(saved['backgroundAnalysis'], isTrue);
+      // The background choice belongs to the app, not to a session.
+      expect(
+        (records.values['dj.prefs.v1'] as Map)['backgroundAnalysis'],
+        isTrue,
+      );
     },
   );
 
@@ -1040,9 +1067,9 @@ void main() {
     // Same tempo, but the artist just heard falls behind another.
     final ids = all.map((x) => x.track.id).toList();
     expect(ids.indexOf(3), lessThan(ids.indexOf(2)));
-    expect(all.first.reason, contains('tempo proche'));
+    expect(djReasonsText(fr, all.first.reasons), contains('tempo proche'));
     expect(
-      all.firstWhere((x) => x.track.id == 2).reason,
+      djReasonsText(fr, all.firstWhere((x) => x.track.id == 2).reasons),
       contains('artiste entendu'),
     );
     // The genre scope keeps the ballad out.
@@ -1065,13 +1092,249 @@ void main() {
       final s = container.read(djProvider);
       expect(s.auto, isTrue);
       expect(s.complement, isTrue);
-      expect(s.message, contains('COMPLÉTER AUTO'));
+      expect(s.message?.notice, DjNotice.queueEmptyCompleting);
+      expect(djMessageText(fr, s.message!), contains('COMPLÉTER AUTO'));
       // A queued title keeps the user's choice.
       dj.complement(false);
       dj.enqueue(track(2, 'Two'));
       await dj.auto(false);
       await dj.auto(true);
       expect(container.read(djProvider).complement, isFalse);
+    },
+  );
+
+  // ── Exigences restantes du cahier des charges ─────────────────────────
+
+  test('the locked next title keeps its place (DJ-08)', () async {
+    final dj = await setup();
+    dj.enqueue(track(1, 'One'));
+    dj.enqueue(track(2, 'Two'));
+    dj.enqueue(track(3, 'Three'));
+    dj.lockNext(true);
+    expect(container.read(djProvider).lockedNext, isTrue);
+    dj.move(2, 0);
+    expect(container.read(djProvider).queue.map((t) => t.id), [1, 3, 2]);
+    expect(container.read(djProvider).lockedNext, isTrue);
+    dj.remove(0);
+    expect(container.read(djProvider).lockedNext, isFalse);
+    dj.lockNext(true);
+    dj.move(0, 1);
+    expect(container.read(djProvider).lockedNext, isFalse);
+  });
+
+  test('an artist set aside leaves the queue and stays out (DJ-14)', () async {
+    final dj = await setup();
+    final a = track(7, 'Seven', artist: 'Rossy');
+    final b = track(8, 'Eight', artist: 'rossy ');
+    dj.enqueue(a);
+    dj.enqueue(track(1, 'One'));
+    dj.excludeArtist(a);
+    final s = container.read(djProvider);
+    expect(s.queue.map((t) => t.id), [1]);
+    dj.enqueue(b);
+    expect(container.read(djProvider).queue.length, 1);
+    expect(container.read(djProvider).message?.notice, DjNotice.artistExcluded);
+    final suggestions = djSuggestions(
+      s.copy(
+        library: [
+          a,
+          b,
+          track(9, 'Nine', artist: 'Mahaleo'),
+        ],
+      ),
+    );
+    expect(suggestions.map((x) => x.track.id), [9]);
+    dj.clearHistory();
+    expect(container.read(djProvider).excludedArtists, isEmpty);
+  });
+
+  test(
+    'history keeps each occurrence: preloaded, played, skipped (DJ-13)',
+    () async {
+      final dj = await setup();
+      dj.enqueue(track(1, 'One'));
+      dj.enqueue(track(2, 'Two'));
+      await dj.auto(true);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      var h = container.read(djProvider).history;
+      expect(h.single.trackId, 2);
+      expect(h.single.status, DjHistoryStatus.preloaded);
+      expect(h.single.deck, 1);
+      // One audible for 10 s: played, once.
+      decks[0].emit(
+        decks[0].current.copyWith(
+          position: const Duration(seconds: 12),
+          volume: .5,
+        ),
+      );
+      decks[0].emit(
+        decks[0].current.copyWith(
+          position: const Duration(seconds: 13),
+          volume: .5,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      h = container.read(djProvider).history;
+      expect(h.where((e) => e.trackId == 1).map((e) => e.status), [
+        DjHistoryStatus.played,
+      ]);
+      // Two removed before it plays: skipped, never heard.
+      dj.remove(0);
+      h = container.read(djProvider).history;
+      expect(
+        h.firstWhere((e) => e.trackId == 2).status,
+        DjHistoryStatus.skipped,
+      );
+      expect(container.read(djProvider).played, {1});
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      final saved = store.values['dj.session.v1'] as Map;
+      expect((saved['history'] as List).length, 2);
+    },
+  );
+
+  test(
+    'named sessions: a new one starts empty, the old one comes back (DJ-15)',
+    () async {
+      final dj = await setup();
+      dj.enqueue(track(1, 'One'));
+      dj.excludeArtist(track(5, 'Five', artist: 'Rossy'));
+      await dj.newSession('Mariage de Hanta');
+      var s = container.read(djProvider);
+      expect(s.sessionName, 'Mariage de Hanta');
+      expect(s.queue, isEmpty);
+      expect(s.excludedArtists, isEmpty);
+      expect(s.sessions.length, 2);
+      dj.enqueue(track(2, 'Two'));
+      final mariage = s.sessionId;
+      await dj.switchSession(djDefaultSession);
+      s = container.read(djProvider);
+      expect(s.queue.map((t) => t.id), [1]);
+      expect(s.excludedArtists, {'rossy'});
+      expect(decks.every((d) => !d.current.isPlaying), isTrue);
+      await dj.switchSession(mariage);
+      expect(container.read(djProvider).queue.map((t) => t.id), [2]);
+      dj.renameSession('Mariage');
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      final index = store.values['dj.sessions.v1'] as Map;
+      expect(index['current'], mariage);
+      expect(
+        (index['list'] as List).map((e) => (e as Map)['name']),
+        // The first session has no name of its own: « Soirée » on screen.
+        containsAll(['', 'Mariage']),
+      );
+      expect(store.values['dj.session.v1.$mariage'], isA<Map>());
+      await dj.deleteSession(djDefaultSession);
+      expect(container.read(djProvider).sessions.length, 1);
+    },
+  );
+
+  test(
+    'a general pause freezes a transition, resume goes on (DJ-17)',
+    () async {
+      final dj = await setup();
+      dj.fadeLength(2);
+      dj.enqueue(track(1, 'One'));
+      dj.enqueue(track(2, 'Two'));
+      await dj.auto(true);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      decks[0].emit(
+        decks[0].current.copyWith(position: const Duration(seconds: 238)),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(container.read(djProvider).transitioning, isTrue);
+      await dj.pauseAll();
+      final frozen = container.read(djProvider).crossfader;
+      expect(container.read(djProvider).sessionPaused, isTrue);
+      expect(container.read(djProvider).auto, isTrue);
+      expect(decks.every((d) => !d.current.isPlaying), isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      expect(container.read(djProvider).crossfader, frozen);
+      await dj.toggleSession();
+      expect(container.read(djProvider).sessionPaused, isFalse);
+      expect(decks.every((d) => d.current.isPlaying), isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 2300));
+      expect(container.read(djProvider).crossfader, 1);
+      expect(container.read(djProvider).transitioning, isFalse);
+    },
+  );
+
+  test(
+    're-analysis, a cleared cache and an immediate cancel (DJ-09)',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('mm-dj-redo');
+      addTearDown(() => dir.delete(recursive: true));
+      final sep = Platform.pathSeparator;
+      LibraryItem real(int id) {
+        final file = File('${dir.path}${sep}t$id.mp3')..writeAsBytesSync([id]);
+        return LibraryItem(
+          id: id,
+          title: 'T$id',
+          path: file.path,
+          isVideo: false,
+          durationSecs: 200,
+          format: 'MP3',
+          missing: false,
+          favorite: false,
+          plays: 0,
+        );
+      }
+
+      final items = [real(1), real(2), real(3)];
+      final calls = <String>[];
+      var block = false;
+      final local = ProviderContainer(
+        overrides: [
+          djSupportedProvider.overrideWithValue(true),
+          djEngineFactoryProvider.overrideWithValue(FakeEngine.new),
+          djDecoderProvider.overrideWith((ref) async => 'ffmpeg'),
+          djWaveDirProvider.overrideWith((ref) async => '${dir.path}${sep}w'),
+          djAnalyserProvider.overrideWithValue((decoder, path, {cancel}) async {
+            calls.add(path.split(sep).last);
+            if (block) {
+              await Future.any([
+                cancel ?? Completer<void>().future,
+                Future<void>.delayed(const Duration(seconds: 20)),
+              ]);
+              throw const FormatException('Analyse annulée');
+            }
+            return (
+              analysis: bpm(120),
+              wave: DjWave(fps: 50, level: Uint8List(2), core: Uint8List(2)),
+            );
+          }),
+          libraryApiProvider.overrideWithValue(FakeLibraryApi(items)),
+          settingsStoreProvider.overrideWithValue(FakeSettingsStore()),
+          mediaEngineProvider.overrideWithValue(FakeEngine()),
+        ],
+      );
+      addTearDown(local.dispose);
+      final dj = local.read(djProvider.notifier);
+      Future<void> idle() async {
+        for (var i = 0; i < 300; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          if (!local.read(djProvider).analysing && calls.isNotEmpty) return;
+        }
+      }
+
+      await idle();
+      expect(calls.length, 3);
+      await dj.reanalyse(items[1]);
+      await idle();
+      expect(calls.last, 't2.mp3');
+      expect(calls.length, 4);
+      await dj.clearAnalysisCache();
+      await idle();
+      expect(calls.length, 7, reason: 'every title again');
+
+      // A long file: the cancel stops it at once, not after 20 s.
+      block = true;
+      await dj.reanalyse(items[2]);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final watch = Stopwatch()..start();
+      dj.cancelAnalysis();
+      await idle();
+      expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+      expect(local.read(djProvider).analysing, isFalse);
     },
   );
 }

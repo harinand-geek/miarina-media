@@ -5347,4 +5347,857 @@ class L10nMg extends L10n {
 
   @override
   String get mixEvening => 'Mozikan\'ny hariva';
+
+  @override
+  String get djTitle => 'DJ fianakaviana';
+
+  @override
+  String get djTitleCaps => 'DJ FIANAKAVIANA';
+
+  @override
+  String get djAndroidSoon =>
+      'Ho avy amin\'ny Android ny DJ fianakaviana.\nAzo atao amin\'ny Windows ny fampifangaroana amin\'ny lovia roa.';
+
+  @override
+  String get djBackToListen => '‹ HIHAINO';
+
+  @override
+  String get djBackToListenHint => 'Hiverina amin\'ny Hihaino, mitohy ny fety';
+
+  @override
+  String get djSessionLabel => 'FETY';
+
+  @override
+  String get djManual => 'TANANA';
+
+  @override
+  String get djAuto => 'AUTO DJ';
+
+  @override
+  String get djMasterVolume => 'Feo ankapobeny';
+
+  @override
+  String get djPauseAll => 'AJANONY DAHOLO';
+
+  @override
+  String get djEnd => 'AMARANO';
+
+  @override
+  String get djEndHint => 'Amarano ny fety DJ';
+
+  @override
+  String get djBannerPause => 'MIJANONA';
+
+  @override
+  String get djResumeParty => 'TOHIZO NY FETY';
+
+  @override
+  String get djResumeAuto => 'TOHIZO NY AUTO DJ';
+
+  @override
+  String get djCloseMessage => 'Hidio ny hafatra';
+
+  @override
+  String djStatusAudio(String owner) {
+    return 'FEO : $owner';
+  }
+
+  @override
+  String get djStatusDjSession => 'FETY DJ';
+
+  @override
+  String get djStatusFree => 'MALALAKA';
+
+  @override
+  String djStatusPlayer(String state) {
+    return 'MPAMAKY TSOTRA : $state';
+  }
+
+  @override
+  String get djStatusSuspended => 'MIATO';
+
+  @override
+  String get djStatusAvailable => 'VONONA';
+
+  @override
+  String get djStatusOutput => 'FIVOAHANA : FITAOVANA MAHAZATRA';
+
+  @override
+  String get djStatusOffline => 'TSY AN-TSERASERA : OK';
+
+  @override
+  String djStatusSaved(String time) {
+    return 'VOATAHIRY $time';
+  }
+
+  @override
+  String get djStatusNotSaved => 'VOATAHIRY —';
+
+  @override
+  String get djDisplay => 'Fisehoana';
+
+  @override
+  String get djDisplayMenu => 'FISEHOANA ▾';
+
+  @override
+  String get djShowWaves => 'Endriky ny onjam-peo';
+
+  @override
+  String get djShowJogs => 'Lovia mihodina';
+
+  @override
+  String get djSessionDefault => 'Fety';
+
+  @override
+  String get djMusicPlaying => 'MISY HIRA MANDEHA';
+
+  @override
+  String get djStopsDecks =>
+      'Mijanona ny lovia ; voatahiry ny fety ankehitriny.';
+
+  @override
+  String djOpenSessionQ(String name) {
+    return 'Hosokafana ve ny fety « $name » ?';
+  }
+
+  @override
+  String get djNewSessionTitle => 'FETY VAOVAO';
+
+  @override
+  String get djSessionName => 'Anaran\'ny fety';
+
+  @override
+  String djStartSessionQ(String name) {
+    return 'Hanomboka « $name » ?';
+  }
+
+  @override
+  String get djSavedSessions => 'Fety voatahiry';
+
+  @override
+  String get djNewSession => 'Fety vaovao…';
+
+  @override
+  String get djRenameSession => 'Ovay anarana ity fety ity…';
+
+  @override
+  String djForgetSession(String name) {
+    return 'Hadinoy « $name »';
+  }
+
+  @override
+  String get djSessionExample =>
+      'Ohatra « Fanambadian\'i Hanta » na « Tsingerintaona nahaterahan\'i Bebe ».';
+
+  @override
+  String get djAudibleDeck => 'LOVIA RENESINA';
+
+  @override
+  String djReplaceQ(String deck) {
+    return 'Hosoloina ve ny hira ao amin\'ny lovia $deck ?';
+  }
+
+  @override
+  String djReplaceBody(String current, String next) {
+    return 'Mandeha izao « $current ». Raha soloina « $next » izy dia hitsahatra ny hira amin\'ity lovia ity.';
+  }
+
+  @override
+  String get djCurrentTrack => 'Ny hira mandeha';
+
+  @override
+  String get djQueueIt => 'AMPIDIRO AMIN’NY FILAHARANA';
+
+  @override
+  String get djReplaceCut => 'SOLOY ARY TAPAHO';
+
+  @override
+  String get djBpmRange => 'Ampidiro isa eo anelanelan\'ny 30 sy 300.';
+
+  @override
+  String get djFixTempo => 'AHITSIO NY TEMPO';
+
+  @override
+  String get djFixTempoBody =>
+      'Ampiasaina amin\'ny soso-kevitra ity sanda ity. Tsy mampifanaraka ny gadona izy.';
+
+  @override
+  String get djBpmField => 'BPM, 30 ka hatramin\'ny 300';
+
+  @override
+  String get djAnalysedValue => 'SANDA NODINIHINA';
+
+  @override
+  String djSessionBar(String title) {
+    return 'DJ fianakaviana · $title';
+  }
+
+  @override
+  String get djSessionPaused => 'Mijanona ny fety';
+
+  @override
+  String get djPauseParty => 'Ajanony ny fety';
+
+  @override
+  String get djResumePartyHint => 'Tohizo ny fety';
+
+  @override
+  String get djConfUnavailable => 'TSY MISY';
+
+  @override
+  String get djConfPending => 'MIANDRY';
+
+  @override
+  String get djConfUncertain => 'TSY AZO ANTOKA';
+
+  @override
+  String get djConfReliable => 'AZO ANTOKA';
+
+  @override
+  String get djDropHere => 'Asio hira eto';
+
+  @override
+  String djCueHint(String deck) {
+    return 'Miverena amin\'ny marika, lovia $deck';
+  }
+
+  @override
+  String get djSyncUnavailable =>
+      'Tsy azo atao ny fampifanarahana gadona : tsy mbola voamarina ny motera (DJ-07)';
+
+  @override
+  String get djSyncUnavailableShort => 'Tsy azo atao ny fampifanarahana gadona';
+
+  @override
+  String djDeck(String deck) {
+    return 'Lovia $deck';
+  }
+
+  @override
+  String djDeckAudible(String deck) {
+    return 'Lovia $deck, renesina';
+  }
+
+  @override
+  String get djRemaining => 'SISA';
+
+  @override
+  String get djStEmpty => 'FOANA';
+
+  @override
+  String get djStLoaded => 'VONONA';
+
+  @override
+  String get djStPreparing => 'FANOMANANA';
+
+  @override
+  String get djStMuted => 'MANDEHA TSY MISY FEO';
+
+  @override
+  String get djStAudible => 'RENESINA';
+
+  @override
+  String get djStError => 'MISY OLANA';
+
+  @override
+  String get djState => 'TOETRANY';
+
+  @override
+  String djStateOf(String deck, String state) {
+    return 'Toetry ny lovia $deck : $state';
+  }
+
+  @override
+  String get djAnalysis => 'FANADIHADIANA';
+
+  @override
+  String get djBpmCorrected => 'BPM NAHITSY';
+
+  @override
+  String get djBpmOriginal => 'BPM TANY AM-BOALOHANY';
+
+  @override
+  String get djConfidence => 'FAHATOKISANA';
+
+  @override
+  String get djCuePoint => 'MARIKA';
+
+  @override
+  String get djStoreCue => 'TEHIRIZO';
+
+  @override
+  String djStoreCueHint(String deck) {
+    return 'Tehirizo ny marika, lovia $deck';
+  }
+
+  @override
+  String get djRecallCue => 'ANTSOY';
+
+  @override
+  String djRecallCueHint(String deck) {
+    return 'Antsoy ny marika, lovia $deck';
+  }
+
+  @override
+  String get djAutoManual => 'Tanana';
+
+  @override
+  String djAutoIn(String kind, int seconds) {
+    return 'Miditra, $kind $seconds s';
+  }
+
+  @override
+  String djAutoOut(String kind, int seconds) {
+    return 'Mivoaka, $kind $seconds s';
+  }
+
+  @override
+  String get djKindFade => 'fandimbiasana';
+
+  @override
+  String get djKindShort => 'fandimbiasana fohy';
+
+  @override
+  String djOutIn(String time) {
+    return 'Mivoaka afaka $time';
+  }
+
+  @override
+  String djPreloadedIn(String time) {
+    return 'Vonona, miditra afaka $time';
+  }
+
+  @override
+  String get djQueueEmptyEnd =>
+      'Foana ny filaharana : mijanona aorian\'ity hira ity';
+
+  @override
+  String get djPreparingNext => 'Manomana ny hira manaraka';
+
+  @override
+  String djTempoHint(String deck) {
+    return 'Tempo, lovia $deck';
+  }
+
+  @override
+  String djTempoReset(String deck) {
+    return 'Tempo amin\'ny aotra, lovia $deck';
+  }
+
+  @override
+  String get djMixer => 'FAMPIFANGAROANA';
+
+  @override
+  String get djTransition => 'FANDIMBIASANA';
+
+  @override
+  String get djMaster => 'Ankapobeny';
+
+  @override
+  String get djFade => 'Fandimbiasana';
+
+  @override
+  String djFadeSimple(int seconds) {
+    return 'fandimbiasana tsotra $seconds s';
+  }
+
+  @override
+  String djShortTransition(int seconds) {
+    return 'fandimbiasana fohy $seconds s';
+  }
+
+  @override
+  String get djMixNow => 'AMPIDIRO IZAO';
+
+  @override
+  String djVolumeHint(String deck) {
+    return 'Feo, lovia $deck';
+  }
+
+  @override
+  String djWavesLabel(String lanes) {
+    return 'Endriky ny onjam-peo. $lanes. Tsy mampifanaraka.';
+  }
+
+  @override
+  String djWaveLane(String deck, String title) {
+    return 'Lovia $deck : $title';
+  }
+
+  @override
+  String get djWaveEmpty => 'foana';
+
+  @override
+  String get djWavePending => 'miandry fandinihana';
+
+  @override
+  String get djAllMusic => 'Hira rehetra';
+
+  @override
+  String djGenreScope(String name) {
+    return 'Karazany $name';
+  }
+
+  @override
+  String djGenreScopeCount(String name, int count) {
+    return 'Karazany $name ($count)';
+  }
+
+  @override
+  String get djLibraryCaps => 'TAHIRY';
+
+  @override
+  String get djPlaylistsCaps => 'LISITRA';
+
+  @override
+  String get djFoldersCaps => 'LAHATAHIRY';
+
+  @override
+  String get djGenresCaps => 'KARAZANY';
+
+  @override
+  String get djAddingFolder => 'MANAMPY…';
+
+  @override
+  String get djAddFolder => '+ HANAMPY LAHATAHIRY';
+
+  @override
+  String get djAddFolderHint => 'Hanampy lahatahiry hira, kapila USB ohatra';
+
+  @override
+  String djFolderNone(String folder) {
+    return 'Tsy nisy hira hita tao amin’ny $folder.';
+  }
+
+  @override
+  String djFolderAdded(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hira $count nampidirina avy amin’ny $folder.',
+      one: 'Hira 1 nampidirina avy amin’ny $folder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get djLocalAnalysis => 'FANADIHADIANA EO AN-TOERANA';
+
+  @override
+  String get djLocalAnalysisLabel => 'Fanadihadiana eo an-toerana';
+
+  @override
+  String djAnalysedOf(int done, int total) {
+    return 'Hira $done nodinihina amin’ny $total';
+  }
+
+  @override
+  String get djAnalysisRunning => 'Mandeha';
+
+  @override
+  String get djAnalysisDone => 'Vita';
+
+  @override
+  String get djAnalysisPaused => 'Miato';
+
+  @override
+  String get djSuspend => 'AJANONY';
+
+  @override
+  String get djRestart => 'AVEREN-DEFA';
+
+  @override
+  String get djResume => 'TOHIZO';
+
+  @override
+  String get djSuspendAnalysis => 'Ajanony ny fandinihana';
+
+  @override
+  String get djAnalyseNew => 'Diniho ny hira vaovao';
+
+  @override
+  String get djClearCacheHint =>
+      'Fafao ny fitehirizana fandinihana ary diniho indray ny rehetra';
+
+  @override
+  String get djBackgroundHint =>
+      'Manomboka ho azy ny fandinihana rehefa misokatra ny Miarina, rakitra iray isaky ny mandeha.';
+
+  @override
+  String get djBackground => 'AMIN’NY AMBADIKA';
+
+  @override
+  String get djClearCacheQ => 'Hofafana ve ny fitehirizana fandinihana ?';
+
+  @override
+  String get djClearCacheBody =>
+      'Hadino ny tempo, ny endriky ny onjam-peo ary ny haben’ny feo voarefy, ary averina kajiana any ambadika. Mijanona ny tahiry, ny fanitsiana BPM ary ny fetinao.';
+
+  @override
+  String get djClearCacheGo => 'FAFAO ARY DINIHO INDRAY';
+
+  @override
+  String get djScopeHint => 'Faritry ny fety : fandinihana sy soso-kevitra';
+
+  @override
+  String get djNotConnected => 'tsy mifandray';
+
+  @override
+  String get djScope => 'FARITRA';
+
+  @override
+  String djSourceRow(String label, int count) {
+    return '$label, hira $count';
+  }
+
+  @override
+  String get djTempoClose => 'TEMPO AKAIKY';
+
+  @override
+  String get djUnplayed => 'TSY MBOLA NALEFA';
+
+  @override
+  String get djAnalysed => 'VOADINIHINA';
+
+  @override
+  String djTrackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hira $count',
+      one: 'hira 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get djColTitle => 'LOHATENY';
+
+  @override
+  String get djColArtist => 'MPANAKANTO';
+
+  @override
+  String get djColAnalysis => 'FANADIHADIANA';
+
+  @override
+  String get djColEnergy => 'HERY';
+
+  @override
+  String get djColDuration => 'FAHARETANY';
+
+  @override
+  String get djColState => 'TOETRANY';
+
+  @override
+  String get djColLoad => 'APETRAHO';
+
+  @override
+  String get djNoTracks =>
+      'Tsy misy hira. Ampidiro ao amin\'ny tahiry Miarina ny hiranao.';
+
+  @override
+  String get djNoMatch => 'Tsy misy hira mifanaraka.';
+
+  @override
+  String get djRowMissing => 'TSY HITA';
+
+  @override
+  String djRowOnDeck(String deck) {
+    return 'AMIN’NY $deck';
+  }
+
+  @override
+  String get djRowQueued => 'AO AMIN’NY FILAHARANA';
+
+  @override
+  String get djRowExcluded => 'NESORINA';
+
+  @override
+  String get djRowPlayed => 'NALEFA';
+
+  @override
+  String get djRowError => 'OLANA';
+
+  @override
+  String get djAnaCorrected => 'Nahitsy';
+
+  @override
+  String get djAnaUnavailable => 'Tsy misy';
+
+  @override
+  String get djAnaPending => 'Miandry';
+
+  @override
+  String get djAnaUncertain => 'Tsy azo antoka';
+
+  @override
+  String get djAnaReliable => 'Azo antoka';
+
+  @override
+  String djLoadOn(String deck) {
+    return 'Apetraho amin\'ny $deck';
+  }
+
+  @override
+  String get djAddToQueue => 'Ampio ao amin’ny filaharana';
+
+  @override
+  String get djFixBpm => 'Ahitsio ny BPM';
+
+  @override
+  String get djReanalyse => 'Diniho indray';
+
+  @override
+  String get djExcludeTitle => 'Esory amin’ity fety ity';
+
+  @override
+  String get djExcludeArtist => 'Esory amin’ity fety ity ny mpanakanto';
+
+  @override
+  String djRowLabel(
+    String title,
+    String artist,
+    String tempo,
+    String analysis,
+  ) {
+    return '$title, $artist, $tempo, $analysis';
+  }
+
+  @override
+  String get djUnknownTempo => 'tempo tsy fantatra';
+
+  @override
+  String get djEnergyUnknown => 'Hery tsy fantatra';
+
+  @override
+  String djEnergyOf(int level) {
+    return 'Hery $level amin’ny 5';
+  }
+
+  @override
+  String get djSearchHint => 'Hitady lohateny na mpanakanto';
+
+  @override
+  String djTabQueue(int count) {
+    return 'FILAHARANA · $count';
+  }
+
+  @override
+  String get djTabSuggestions => 'SOSO-KEVITRA';
+
+  @override
+  String get djTabHistory => 'TANTARA';
+
+  @override
+  String get djKeepQueue => 'ARAHO NY FILAHARANAKO';
+
+  @override
+  String get djCompleteAuto => 'FENOY HO AZY';
+
+  @override
+  String get djQueueEmpty =>
+      'Foana ny filaharana. Ampio hira amin\'ny « + » na sintony eto.';
+
+  @override
+  String get djNextLocked => 'voahidy';
+
+  @override
+  String get djNextTrack => 'hira manaraka';
+
+  @override
+  String get djUnlockNext => 'Voahidy ny hira manaraka : sokafy';
+
+  @override
+  String get djLockNext => 'Hidio ho hira manaraka';
+
+  @override
+  String get djMoveUp => 'Akaro ao amin\'ny filaharana';
+
+  @override
+  String get djRemoveFromQueue => 'Esory amin\'ny filaharana';
+
+  @override
+  String get djReferenceNone => 'FAMANTARANA : TSY MISY LOVIA VONONA';
+
+  @override
+  String djReference(String deck, String bpm, String energy) {
+    return 'FAMANTARANA $deck  $bpm  HERY $energy';
+  }
+
+  @override
+  String get djSuggestionsEmpty =>
+      'Hiseho miaraka amin’ireo hira misy ny soso-kevitra.';
+
+  @override
+  String get djAddSuggestion =>
+      'Ampio ao amin\'ny filaharana ity soso-kevitra ity';
+
+  @override
+  String get djHistoryEmpty => 'Mbola tsy nisy hira nalefa tamin’ity fety ity.';
+
+  @override
+  String get djHistNow => 'MANDEHA';
+
+  @override
+  String get djHistPlayed => 'NALEFA';
+
+  @override
+  String get djHistPreloaded => 'VONONA';
+
+  @override
+  String get djHistSkipped => 'NAVELA';
+
+  @override
+  String get djHistError => 'OLANA';
+
+  @override
+  String djHistDeck(String deck) {
+    return ', lovia $deck';
+  }
+
+  @override
+  String djHistRowLabel(String time, String title, String deck, String status) {
+    return '$time, $title$deck, $status';
+  }
+
+  @override
+  String djTitlesExcluded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hira $count nesorina',
+      one: 'hira 1 nesorina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String djArtistsExcluded(String names) {
+    return 'mpanakanto nesorina : $names';
+  }
+
+  @override
+  String get djResetHistory => 'AVEREO NY TANTARA SY NY FANESORANA';
+
+  @override
+  String get djMsgLibraryFailed =>
+      'Tsy voavaky ny tahiry na ny fety. Andramo indray.';
+
+  @override
+  String get djMsgBpmNotSaved => 'Tsy voatahiry ny fanitsiana BPM.';
+
+  @override
+  String get djMsgSessionNotSaved => 'Tsy voatahiry ny fety.';
+
+  @override
+  String djMsgActionFailed(String detail) {
+    return 'Tsy azo natao : $detail';
+  }
+
+  @override
+  String djMsgAudioError(String deck) {
+    return 'Olana amin\'ny feo ao amin\'ny lovia $deck.';
+  }
+
+  @override
+  String get djMsgAutoSuspended => 'Miato ny Auto DJ : ianao no mitantana.';
+
+  @override
+  String get djMsgPauseDeckFirst =>
+      'Ajanony ity lovia ity alohan\'ny hanoloana ny hirany.';
+
+  @override
+  String get djMsgFileMissing => 'Tsy hita ity rakitra ity.';
+
+  @override
+  String get djMsgArtistExcluded =>
+      'Nesorina tamin’ity fety ity io mpanakanto io.';
+
+  @override
+  String get djMsgTitleExcluded => 'Nesorina tamin’ity fety ity io hira io.';
+
+  @override
+  String get djMsgQueueEmptyCompleting =>
+      'Foana ny filaharana : mitohy amin’ny soso-kevitra ny Auto DJ (FENOY HO AZY).';
+
+  @override
+  String get djMsgAddToQueue => 'Ampio hira ao amin\'ny filaharana.';
+
+  @override
+  String get djMsgEndOfSelection =>
+      'Tapitra ny safidy : miverina amin’ny tanana ny Auto DJ.';
+
+  @override
+  String djMsgUnavailableSkipped(String title) {
+    return 'Hira tsy misy navela : $title';
+  }
+
+  @override
+  String get djMsgQueueIsEmpty => 'Foana ny filaharana.';
+
+  @override
+  String get djMsgNextDeckPlaying =>
+      'Efa mandeha ny lovia manaraka. Ampiasao ny crossfader.';
+
+  @override
+  String get djMsgPausedAuto =>
+      'Mijanona daholo : miandry ny Auto DJ sy ny fandimbiasana.';
+
+  @override
+  String get djMsgPaused => 'Mijanona daholo.';
+
+  @override
+  String get djMsgAnalysisSuspended => 'Miato ny fandinihana.';
+
+  @override
+  String get djMsgFfmpegMissing =>
+      'Tsy azo atao ny fandinihana BPM : tsy hita ao amin\'ny fitaovana Miarina ny FFmpeg.';
+
+  @override
+  String djReasonBpm(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String djReasonBpmCorrected(int bpm) {
+    return '$bpm BPM nahitsy';
+  }
+
+  @override
+  String get djReasonTempoClose => 'tempo akaiky';
+
+  @override
+  String djReasonTempoNear(String percent) {
+    return 'tempo akaiky ($percent %)';
+  }
+
+  @override
+  String get djReasonHalfDouble => 'antsasany na avo roa heny ny tempo';
+
+  @override
+  String get djReasonFadeAdvised => 'fandimbiasana no tsara';
+
+  @override
+  String get djReasonUncertain => 'tempo tsy azo antoka : fandimbiasana tsotra';
+
+  @override
+  String get djReasonSameEnergy => 'hery mitovy';
+
+  @override
+  String get djReasonEnergyUp => 'hery miakatra';
+
+  @override
+  String get djReasonCalmer => 'tony kokoa';
+
+  @override
+  String get djReasonArtistHeard => 'mpanakanto vao re';
+
+  @override
+  String get djReasonFavorite => 'tiako indrindra';
+
+  @override
+  String get djReasonOften => 'matetika henoina';
+
+  @override
+  String get djReasonNotPlayed => 'mbola tsy nalefa';
 }

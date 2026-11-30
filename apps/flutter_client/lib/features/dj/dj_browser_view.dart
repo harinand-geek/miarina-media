@@ -10,9 +10,11 @@ import '../import/import_data.dart'
     show FolderKind, WatchedFolder, libraryFoldersProvider;
 import '../import/welcome_screen.dart' show pickFolder, scanFolders;
 import '../playlists/playlists_data.dart';
+import '../../l10n/app_localizations.dart';
 import 'dj_controller.dart';
 import 'dj_model.dart';
 import 'dj_style.dart';
+import 'dj_texts.dart';
 
 /// Loads a track on a deck (the screen asks before replacing an audible
 /// one) and opens the tempo correction.
@@ -112,8 +114,8 @@ class _DjBrowserViewState extends ConsumerState<DjBrowserView> {
         showMmToast(
           context,
           count == 0
-              ? 'Aucun morceau trouvé dans ${_folderLabel(path)}.'
-              : '$count morceau${count > 1 ? 'x' : ''} ajouté${count > 1 ? 's' : ''} depuis ${_folderLabel(path)}.',
+              ? L10n.of(context).djFolderNone(_folderLabel(path))
+              : L10n.of(context).djFolderAdded(count, _folderLabel(path)),
           icon: Icons.folder_open_rounded,
         );
       }
@@ -269,9 +271,9 @@ class _Sources extends ConsumerWidget {
         : (done / scope.length).clamp(0.0, 1.0);
     final key = s.analysisScope;
     final scopeLabel = key == null
-        ? 'Toute la musique'
+        ? L10n.of(context).djAllMusic
         : key.startsWith(djGenreScope)
-        ? 'Genre ${key.substring(djGenreScope.length)}'
+        ? L10n.of(context).djGenreScope(key.substring(djGenreScope.length))
         : _folderLabel(key);
 
     return Column(
@@ -281,28 +283,30 @@ class _Sources extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: 8),
             children: [
-              heading('BIBLIOTHÈQUE'),
-              row(const _All(), 'Toute la musique', total),
-              if (playlists.isNotEmpty) heading('PLAYLISTS'),
+              heading(L10n.of(context).djLibraryCaps),
+              row(const _All(), L10n.of(context).djAllMusic, total),
+              if (playlists.isNotEmpty)
+                heading(L10n.of(context).djPlaylistsCaps),
               for (final (id, name, count) in playlists)
                 row(_Playlist(id), name, count),
-              heading('DOSSIERS'),
+              heading(L10n.of(context).djFoldersCaps),
               for (final f in folders)
                 row(_Folder(f.path), f.label, f.count, online: f.online),
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
                 child: DjFlatButton(
-                  label: adding ? 'AJOUT EN COURS…' : '+ AJOUTER UN DOSSIER',
+                  label: adding
+                      ? L10n.of(context).djAddingFolder
+                      : L10n.of(context).djAddFolder,
                   height: 24,
                   fontSize: 10,
                   muted: true,
                   expand: true,
-                  semanticLabel:
-                      'Ajouter un dossier de musique, une clé USB par exemple',
+                  semanticLabel: L10n.of(context).djAddFolderHint,
                   onTap: adding ? null : onAddFolder,
                 ),
               ),
-              if (genres.isNotEmpty) heading('GENRES'),
+              if (genres.isNotEmpty) heading(L10n.of(context).djGenresCaps),
               for (final (name, count) in genres)
                 row(_Genre(name), name, count),
             ],
@@ -318,7 +322,12 @@ class _Sources extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text('ANALYSE LOCALE', style: DjPro.cap())),
+                  Expanded(
+                    child: Text(
+                      L10n.of(context).djLocalAnalysis,
+                      style: DjPro.cap(),
+                    ),
+                  ),
                   Text(
                     '$done/${scope.length}',
                     style: DjPro.mono(10, c: DjPro.fg2),
@@ -327,8 +336,8 @@ class _Sources extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               Semantics(
-                label: 'Analyse locale',
-                value: '$done titres analysés sur ${scope.length}',
+                label: L10n.of(context).djLocalAnalysisLabel,
+                value: L10n.of(context).djAnalysedOf(done, scope.length),
                 child: Container(
                   height: 3,
                   color: DjPro.slot,
@@ -353,33 +362,39 @@ class _Sources extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       s.analysing
-                          ? 'En cours'
+                          ? L10n.of(context).djAnalysisRunning
                           : finished
-                          ? 'Terminée'
-                          : 'Suspendue',
+                          ? L10n.of(context).djAnalysisDone
+                          : L10n.of(context).djAnalysisPaused,
                       style: DjPro.text(11, c: DjPro.fg2),
                     ),
                   ),
                   DjFlatButton(
                     label: s.analysing
-                        ? 'SUSPENDRE'
+                        ? L10n.of(context).djSuspend
                         : finished
-                        ? 'RELANCER'
-                        : 'REPRENDRE',
+                        ? L10n.of(context).djRestart
+                        : L10n.of(context).djResume,
                     height: 22,
                     fontSize: 10,
                     semanticLabel: s.analysing
-                        ? 'Suspendre l’analyse'
-                        : 'Analyser les nouveaux titres',
+                        ? L10n.of(context).djSuspendAnalysis
+                        : L10n.of(context).djAnalyseNew,
                     onTap: s.analysing ? dj.cancelAnalysis : dj.analyseLibrary,
+                  ),
+                  const SizedBox(width: 4),
+                  DjMiniButton(
+                    icon: Icons.restart_alt_rounded,
+                    tooltip: L10n.of(context).djClearCacheHint,
+                    onTap: () => _confirmClear(context, dj),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
               Tooltip(
-                message: 'L’analyse démarre seule peu après l’ouverture de Miarina, un fichier à la fois.',
+                message: L10n.of(context).djBackgroundHint,
                 child: _Toggle(
-                  label: 'EN ARRIÈRE-PLAN',
+                  label: L10n.of(context).djBackground,
                   on: s.backgroundAnalysis,
                   onTap: () => dj.setBackgroundAnalysis(!s.backgroundAnalysis),
                 ),
@@ -390,6 +405,37 @@ class _Sources extends ConsumerWidget {
       ],
     );
   }
+}
+
+Future<void> _confirmClear(BuildContext context, DjController dj) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: DjPro.mixer,
+      title: Text(
+        L10n.of(context).djClearCacheQ,
+        style: DjPro.text(15, weight: 700, c: DjPro.white),
+      ),
+      content: Text(
+        L10n.of(context).djClearCacheBody,
+        style: DjPro.text(12.5, c: DjPro.fg2),
+      ),
+      actions: [
+        DjFlatButton(
+          label: L10n.of(context).cancel.toUpperCase(),
+          height: 28,
+          muted: true,
+          onTap: () => Navigator.pop(context, false),
+        ),
+        DjFlatButton(
+          label: L10n.of(context).djClearCacheGo,
+          height: 28,
+          onTap: () => Navigator.pop(context, true),
+        ),
+      ],
+    ),
+  );
+  if (ok == true) await dj.clearAnalysisCache();
 }
 
 /// « Portée » of the session: all the music, a followed folder or a genre
@@ -410,21 +456,21 @@ class _ScopePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
-    tooltip: 'Portée de la soirée : l’analyse et les suggestions',
+    tooltip: L10n.of(context).djScopeHint,
     color: DjPro.mixer,
     onSelected: (v) => onChanged(v.isEmpty ? null : v),
     itemBuilder: (_) => [
       PopupMenuItem(
         value: '',
         height: 30,
-        child: Text('Toute la musique', style: DjPro.text(12)),
+        child: Text(L10n.of(context).djAllMusic, style: DjPro.text(12)),
       ),
       for (final f in folders)
         PopupMenuItem(
           value: f.path,
           height: 30,
           child: Text(
-            '${f.label}${f.online ? '' : ' (non connecté)'}',
+            '${f.label}${f.online ? '' : ' (${L10n.of(context).djNotConnected})'}',
             style: DjPro.text(12, c: f.online ? DjPro.fg : DjPro.off),
           ),
         ),
@@ -433,7 +479,10 @@ class _ScopePicker extends StatelessWidget {
         PopupMenuItem(
           value: '$djGenreScope$name',
           height: 30,
-          child: Text('Genre $name ($count)', style: DjPro.text(12)),
+          child: Text(
+            L10n.of(context).djGenreScopeCount(name, count),
+            style: DjPro.text(12),
+          ),
         ),
     ],
     child: Container(
@@ -446,7 +495,7 @@ class _ScopePicker extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text('PORTÉE', style: DjPro.cap()),
+          Text(L10n.of(context).djScope, style: DjPro.cap()),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -479,7 +528,8 @@ class _SourceRow extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    label: '$label, $count titres${offline ? ', non connecté' : ''}',
+    label:
+        '${L10n.of(context).djSourceRow(label, count)}${offline ? ', ${L10n.of(context).djNotConnected}' : ''}',
     excludeSemantics: true,
     child: InkWell(
       onTap: onTap,
@@ -500,7 +550,7 @@ class _SourceRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                offline ? '$label · non connecté' : label,
+                offline ? '$label · ${L10n.of(context).djNotConnected}' : label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: DjPro.text(
@@ -584,23 +634,23 @@ class _Table extends ConsumerWidget {
               SizedBox(width: 280, child: _SearchField(onChanged: onSearch)),
               const SizedBox(width: 4),
               filter(
-                'TEMPO PROCHE',
+                L10n.of(context).djTempoClose,
                 close,
                 () => onFilters(!close, unplayed, analysed),
               ),
               filter(
-                'NON JOUÉS',
+                L10n.of(context).djUnplayed,
                 unplayed,
                 () => onFilters(close, !unplayed, analysed),
               ),
               filter(
-                'ANALYSÉS',
+                L10n.of(context).djAnalysed,
                 analysed,
                 () => onFilters(close, unplayed, !analysed),
               ),
               const Spacer(),
               Text(
-                '${rows.length} titre${rows.length > 1 ? 's' : ''}',
+                L10n.of(context).djTrackCount(rows.length),
                 style: DjPro.mono(10, c: DjPro.label),
               ),
             ],
@@ -613,22 +663,22 @@ class _Table extends ConsumerWidget {
           child: _Cells(
             cells: [
               const SizedBox(),
-              for (final h in [
-                'TITRE',
-                'ARTISTE',
-                'BPM',
-                'ANALYSE',
-                'ÉNERGIE',
-                'DURÉE',
-                'ÉTAT',
-                'CHARGER',
+              for (final (h, right) in [
+                (L10n.of(context).djColTitle, false),
+                (L10n.of(context).djColArtist, false),
+                ('BPM', true),
+                (L10n.of(context).djColAnalysis, false),
+                (L10n.of(context).djColEnergy, false),
+                (L10n.of(context).djColDuration, true),
+                (L10n.of(context).djColState, false),
+                (L10n.of(context).djColLoad, true),
               ])
-                Text(
-                  h,
-                  style: DjPro.cap(),
-                  textAlign: h == 'BPM' || h == 'DURÉE' || h == 'CHARGER'
-                      ? TextAlign.right
-                      : TextAlign.left,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: right
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: Text(h, maxLines: 1, style: DjPro.cap()),
                 ),
             ],
           ),
@@ -638,8 +688,8 @@ class _Table extends ConsumerWidget {
               ? Center(
                   child: Text(
                     s.library.isEmpty
-                        ? 'Aucun titre. Ajoutez votre musique à la bibliothèque Miarina.'
-                        : 'Aucun titre ne correspond.',
+                        ? L10n.of(context).djNoTracks
+                        : L10n.of(context).djNoMatch,
                     style: DjPro.text(12, c: DjPro.fg2),
                   ),
                 )
@@ -652,32 +702,32 @@ class _Table extends ConsumerWidget {
                     final error = s.analysisErrors[t.id];
                     final bpm = s.effectiveBpm(t.id);
                     final (state, stateColor) = t.missing
-                        ? ('MANQUANT', DjPro.danger)
+                        ? (L10n.of(context).djRowMissing, DjPro.danger)
                         : t.id == onA
-                        ? ('SUR A', DjPro.deckAStrong)
+                        ? (L10n.of(context).djRowOnDeck('A'), DjPro.deckAStrong)
                         : t.id == onB
-                        ? ('SUR B', DjPro.deckBStrong)
+                        ? (L10n.of(context).djRowOnDeck('B'), DjPro.deckBStrong)
                         : queued.contains(t.id)
-                        ? ('EN FILE', DjPro.fg)
-                        : s.excluded.contains(t.id)
-                        ? ('EXCLU', DjPro.off)
+                        ? (L10n.of(context).djRowQueued, DjPro.fg)
+                        : s.excluded.contains(t.id) || s.artistExcluded(t)
+                        ? (L10n.of(context).djRowExcluded, DjPro.off)
                         : s.played.contains(t.id)
-                        ? ('JOUÉ', DjPro.fg2)
+                        ? (L10n.of(context).djRowPlayed, DjPro.fg2)
                         : error != null
-                        ? ('ERREUR', DjPro.danger)
+                        ? (L10n.of(context).djRowError, DjPro.danger)
                         : ('', DjPro.off);
                     final (
                       analysisText,
                       analysisColor,
                     ) = s.bpmOverrides.containsKey(t.id)
-                        ? ('Corrigé', DjPro.label)
+                        ? (L10n.of(context).djAnaCorrected, DjPro.label)
                         : error != null
-                        ? ('Indisponible', DjPro.danger)
+                        ? (L10n.of(context).djAnaUnavailable, DjPro.danger)
                         : a == null
-                        ? ('En attente', DjPro.off)
+                        ? (L10n.of(context).djAnaPending, DjPro.off)
                         : a.bpm == null || a.confidence < djReliableConfidence
-                        ? ('Incertain', DjPro.warn)
-                        : ('Fiable', DjPro.label);
+                        ? (L10n.of(context).djAnaUncertain, DjPro.warn)
+                        : (L10n.of(context).djAnaReliable, DjPro.label);
                     return _TrackRow(
                       track: t,
                       number: i + 1,
@@ -765,11 +815,14 @@ class _TrackRowState extends ConsumerState<_TrackRow> {
       ),
       items: [
         for (final (value, label) in [
-          ('A', 'Charger sur A'),
-          ('B', 'Charger sur B'),
-          ('queue', 'Ajouter à la file'),
-          ('bpm', 'Corriger le BPM'),
-          ('exclude', 'Exclure de cette soirée'),
+          ('A', L10n.of(context).djLoadOn('A')),
+          ('B', L10n.of(context).djLoadOn('B')),
+          ('queue', L10n.of(context).djAddToQueue),
+          ('bpm', L10n.of(context).djFixBpm),
+          ('reanalyse', L10n.of(context).djReanalyse),
+          ('exclude', L10n.of(context).djExcludeTitle),
+          if (t.artist?.trim().isNotEmpty ?? false)
+            ('artist', L10n.of(context).djExcludeArtist),
         ])
           PopupMenuItem(
             value: value,
@@ -787,8 +840,12 @@ class _TrackRowState extends ConsumerState<_TrackRow> {
         dj.enqueue(t);
       case 'bpm':
         widget.onCorrectBpm(t);
+      case 'reanalyse':
+        await dj.reanalyse(t);
       case 'exclude':
         dj.exclude(t);
+      case 'artist':
+        dj.excludeArtist(t);
     }
   }
 
@@ -852,9 +909,14 @@ class _TrackRowState extends ConsumerState<_TrackRow> {
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 6),
-                child: Text(
-                  state,
-                  style: DjPro.text(10.5, weight: 700, c: stateColor),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    state,
+                    maxLines: 1,
+                    style: DjPro.text(10.5, weight: 700, c: stateColor),
+                  ),
                 ),
               ),
               Row(
@@ -862,21 +924,21 @@ class _TrackRowState extends ConsumerState<_TrackRow> {
                 children: [
                   DjMiniButton(
                     text: 'A',
-                    tooltip: 'Charger sur A',
+                    tooltip: L10n.of(context).djLoadOn('A'),
                     color: DjPro.deckAStrong,
                     onTap: t.missing ? null : () => widget.onLoad(0, t),
                   ),
                   const SizedBox(width: 4),
                   DjMiniButton(
                     text: 'B',
-                    tooltip: 'Charger sur B',
+                    tooltip: L10n.of(context).djLoadOn('B'),
                     color: DjPro.deckBStrong,
                     onTap: t.missing ? null : () => widget.onLoad(1, t),
                   ),
                   const SizedBox(width: 4),
                   DjMiniButton(
                     text: '+',
-                    tooltip: 'Ajouter à la file',
+                    tooltip: L10n.of(context).djAddToQueue,
                     onTap: () => dj.enqueue(t),
                   ),
                 ],
@@ -888,12 +950,17 @@ class _TrackRowState extends ConsumerState<_TrackRow> {
     );
     return Semantics(
       label:
-          '${t.title}, ${t.artist ?? 'artiste inconnu'}, ${widget.bpm == null ? 'tempo inconnu' : '${widget.bpm!.round()} BPM'}, $analysisText${state.isEmpty ? '' : ', $state'}',
+          '${L10n.of(context).djRowLabel(t.title, t.artist ?? L10n.of(context).unknownArtist, widget.bpm == null ? L10n.of(context).djUnknownTempo : '${widget.bpm!.round()} BPM', analysisText)}${state.isEmpty ? '' : ', $state'}',
       customSemanticsActions: {
-        const CustomSemanticsAction(label: 'Corriger le BPM'): () =>
+        CustomSemanticsAction(label: L10n.of(context).djFixBpm): () =>
             widget.onCorrectBpm(t),
-        const CustomSemanticsAction(label: 'Exclure de cette soirée'): () =>
+        CustomSemanticsAction(label: L10n.of(context).djExcludeTitle): () =>
             dj.exclude(t),
+        CustomSemanticsAction(label: L10n.of(context).djReanalyse): () =>
+            dj.reanalyse(t),
+        if (t.artist?.trim().isNotEmpty ?? false)
+          CustomSemanticsAction(label: L10n.of(context).djExcludeArtist): () =>
+              dj.excludeArtist(t),
       },
       child: Draggable<LibraryItem>(
         data: t,
@@ -910,7 +977,9 @@ class _EnergyBars extends StatelessWidget {
   final int? level;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: level == null ? 'Énergie inconnue' : 'Énergie $level sur 5',
+    label: level == null
+        ? L10n.of(context).djEnergyUnknown
+        : L10n.of(context).djEnergyOf(level!),
     excludeSemantics: true,
     child: Row(
       children: [
@@ -999,7 +1068,7 @@ class _SearchField extends StatelessWidget {
       cursorColor: DjPro.fg,
       decoration: InputDecoration(
         isDense: true,
-        hintText: 'Rechercher titre ou artiste',
+        hintText: L10n.of(context).djSearchHint,
         hintStyle: DjPro.text(12, c: DjPro.off),
         prefixIcon: const Icon(Icons.search_rounded, size: 15),
         prefixIconColor: DjPro.label,
@@ -1035,7 +1104,11 @@ class _SidePanelState extends ConsumerState<_SidePanel> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(djProvider);
-    final labels = ['FILE · ${s.queue.length}', 'SUGGESTIONS', 'HISTORIQUE'];
+    final labels = [
+      L10n.of(context).djTabQueue(s.queue.length),
+      L10n.of(context).djTabSuggestions,
+      L10n.of(context).djTabHistory,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1111,7 +1184,10 @@ class _QueueTab extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(8),
               child: DjSegment(
-                labels: const ['RESPECTER MA FILE', 'COMPLÉTER AUTO'],
+                labels: [
+                  L10n.of(context).djKeepQueue,
+                  L10n.of(context).djCompleteAuto,
+                ],
                 selected: s.complement ? 1 : 0,
                 expand: true,
                 fontSize: 10.5,
@@ -1123,7 +1199,7 @@ class _QueueTab extends ConsumerWidget {
                   ? Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        'File vide. Ajoutez des titres avec « + » ou glissez-les ici.',
+                        L10n.of(context).djQueueEmpty,
                         textAlign: TextAlign.center,
                         style: DjPro.text(12, c: DjPro.fg2),
                       ),
@@ -1168,7 +1244,7 @@ class _QueueTab extends ConsumerWidget {
                                     ),
                                     Text(
                                       i == 0
-                                          ? '${t.artist ?? '—'}, prochain titre'
+                                          ? '${t.artist ?? '—'}, ${s.lockedNext ? L10n.of(context).djNextLocked : L10n.of(context).djNextTrack}'
                                           : t.artist ?? '—',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -1182,14 +1258,28 @@ class _QueueTab extends ConsumerWidget {
                                 style: DjPro.mono(10.5, c: DjPro.fg),
                               ),
                               const SizedBox(width: 6),
-                              DjMiniButton(
-                                icon: Icons.arrow_upward_rounded,
-                                tooltip: 'Monter dans la file',
-                                onTap: i == 0 ? null : () => dj.move(i, i - 1),
-                              ),
+                              if (i == 0)
+                                DjMiniButton(
+                                  icon: s.lockedNext
+                                      ? Icons.lock_rounded
+                                      : Icons.lock_open_rounded,
+                                  color: s.lockedNext ? DjPro.fg : null,
+                                  tooltip: s.lockedNext
+                                      ? L10n.of(context).djUnlockNext
+                                      : L10n.of(context).djLockNext,
+                                  onTap: () => dj.lockNext(!s.lockedNext),
+                                )
+                              else
+                                DjMiniButton(
+                                  icon: Icons.arrow_upward_rounded,
+                                  tooltip: L10n.of(context).djMoveUp,
+                                  onTap: s.lockedNext && i == 1
+                                      ? null
+                                      : () => dj.move(i, i - 1),
+                                ),
                               DjMiniButton(
                                 icon: Icons.close_rounded,
-                                tooltip: 'Retirer de la file',
+                                tooltip: L10n.of(context).djRemoveFromQueue,
                                 onTap: () => dj.remove(i),
                               ),
                             ],
@@ -1232,8 +1322,12 @@ class _SuggestionsTab extends ConsumerWidget {
           ),
           child: Text(
             lead == null
-                ? 'RÉFÉRENCE : AUCUNE PLATINE CHARGÉE'
-                : 'RÉFÉRENCE ${DjPro.letter(s.lead)}  ${bpm == null ? '—' : '${bpm.round()} BPM'}  ÉN. ${energy ?? '—'}',
+                ? L10n.of(context).djReferenceNone
+                : L10n.of(context).djReference(
+                    DjPro.letter(s.lead),
+                    bpm == null ? '—' : '${bpm.round()} BPM',
+                    '${energy ?? '—'}',
+                  ),
             style: DjPro.mono(10, c: DjPro.label),
           ),
         ),
@@ -1242,7 +1336,7 @@ class _SuggestionsTab extends ConsumerWidget {
               ? Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'Les suggestions apparaîtront avec les titres disponibles.',
+                    L10n.of(context).djSuggestionsEmpty,
                     textAlign: TextAlign.center,
                     style: DjPro.text(12, c: DjPro.fg2),
                   ),
@@ -1286,7 +1380,10 @@ class _SuggestionsTab extends ConsumerWidget {
                                     ),
                                   ),
                                   Text(
-                                    sug.reason,
+                                    djReasonsText(
+                                      L10n.of(context),
+                                      sug.reasons,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: DjPro.text(10.5, c: DjPro.fg2),
@@ -1296,7 +1393,7 @@ class _SuggestionsTab extends ConsumerWidget {
                             ),
                             DjMiniButton(
                               text: '+',
-                              tooltip: 'Ajouter cette suggestion à la file',
+                              tooltip: L10n.of(context).djAddSuggestion,
                               onTap: () => dj.enqueue(sug.track),
                             ),
                           ],
@@ -1318,16 +1415,22 @@ class _HistoryTab extends ConsumerWidget {
     final s = ref.watch(djProvider);
     final dj = ref.read(djProvider.notifier);
     final byId = {for (final t in s.library) t.id: t};
-    final lead = s.decks[s.lead];
-    final rows = <(LibraryItem, String, Color)>[
-      if (lead.track != null && lead.snapshot.isPlaying)
-        (lead.track!, 'EN COURS', DjPro.fg),
-      for (final id in s.played)
-        if (byId[id] != null && id != lead.track?.id)
-          (byId[id]!, 'JOUÉ', DjPro.fg2),
-      for (final id in s.excluded)
-        if (byId[id] != null) (byId[id]!, 'IGNORÉ', DjPro.off),
+    String two(int v) => v.toString().padLeft(2, '0');
+    // The newest first; the occurrence now on an audible deck is « en
+    // cours ».
+    final rows = [
+      for (final h in s.history.reversed)
+        if (byId[h.trackId] != null) (h, byId[h.trackId]!),
     ];
+    bool current(DjHistoryEntry h) {
+      final d = h.deck;
+      return d != null &&
+          s.decks[d].track?.id == h.trackId &&
+          s.decks[d].snapshot.isPlaying &&
+          h.status == DjHistoryStatus.played &&
+          s.history.lastWhere((x) => x.deck == d).id == h.id;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1336,7 +1439,7 @@ class _HistoryTab extends ConsumerWidget {
               ? Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'Aucun titre joué dans cette soirée.',
+                    L10n.of(context).djHistoryEmpty,
                     textAlign: TextAlign.center,
                     style: DjPro.text(12, c: DjPro.fg2),
                   ),
@@ -1345,56 +1448,115 @@ class _HistoryTab extends ConsumerWidget {
                   itemExtent: 38,
                   itemCount: rows.length,
                   itemBuilder: (context, i) {
-                    final (t, status, color) = rows[i];
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: const BoxDecoration(
-                        border: Border(bottom: BorderSide(color: DjPro.line)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  t.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: DjPro.text(
-                                    12,
-                                    weight: 700,
-                                    c: DjPro.white,
-                                  ),
-                                ),
-                                Text(
-                                  t.artist ?? '—',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: DjPro.text(10.5, c: DjPro.fg2),
-                                ),
-                              ],
+                    final (h, t) = rows[i];
+                    final (status, color) = current(h)
+                        ? (L10n.of(context).djHistNow, DjPro.fg)
+                        : switch (h.status) {
+                            DjHistoryStatus.played => (
+                              L10n.of(context).djRowPlayed,
+                              DjPro.fg2,
                             ),
-                          ),
-                          Text(
-                            status,
-                            style: DjPro.text(10.5, weight: 700, c: color),
-                          ),
-                        ],
+                            DjHistoryStatus.preloaded => (
+                              L10n.of(context).djHistPreloaded,
+                              DjPro.off,
+                            ),
+                            DjHistoryStatus.skipped => (
+                              L10n.of(context).djHistSkipped,
+                              DjPro.off,
+                            ),
+                            DjHistoryStatus.error => (
+                              L10n.of(context).djRowError,
+                              DjPro.danger,
+                            ),
+                          };
+                    final deck = h.deck == null
+                        ? ''
+                        : L10n.of(context).djHistDeck(DjPro.letter(h.deck!));
+                    return Semantics(
+                      label: L10n.of(context).djHistRowLabel(
+                        '${two(h.at.hour)}:${two(h.at.minute)}',
+                        t.title,
+                        deck,
+                        status,
+                      ),
+                      excludeSemantics: true,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: const BoxDecoration(
+                          border: Border(bottom: BorderSide(color: DjPro.line)),
+                        ),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 42,
+                              child: Text(
+                                '${two(h.at.hour)}:${two(h.at.minute)}',
+                                style: DjPro.mono(10.5, c: DjPro.label),
+                              ),
+                            ),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    t.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DjPro.text(
+                                      12,
+                                      weight: 700,
+                                      c: DjPro.white,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${t.artist ?? '—'}$deck',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DjPro.text(10.5, c: DjPro.fg2),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              status,
+                              style: DjPro.text(10.5, weight: 700, c: color),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
                 ),
         ),
+        if (s.excludedArtists.isNotEmpty || s.excluded.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
+            child: Text(
+              [
+                if (s.excluded.isNotEmpty)
+                  L10n.of(context).djTitlesExcluded(s.excluded.length),
+                if (s.excludedArtists.isNotEmpty)
+                  L10n.of(context)
+                      .djArtistsExcluded(s.excludedArtists.join(', ')),
+              ].join(' · '),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: DjPro.text(10.5, c: DjPro.label),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.all(8),
           child: DjFlatButton(
-            label: 'RÉINITIALISER HISTORIQUE ET EXCLUSIONS',
+            label: L10n.of(context).djResetHistory,
             height: 26,
             fontSize: 10,
             expand: true,
-            onTap: s.played.isEmpty && s.excluded.isEmpty
+            onTap:
+                s.history.isEmpty &&
+                    s.played.isEmpty &&
+                    s.excluded.isEmpty &&
+                    s.excludedArtists.isEmpty
                 ? null
                 : dj.clearHistory,
           ),

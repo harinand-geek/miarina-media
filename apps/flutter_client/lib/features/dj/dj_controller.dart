@@ -34,14 +34,15 @@ final djWaveDirProvider = FutureProvider<String?>((ref) async {
   return '$local$sep$appId${sep}dj-waves';
 });
 
-/// Decodes and analyses one file (FFmpeg in an isolate); tests answer it.
-final djAnalyserProvider =
-    Provider<
-      Future<({DjAnalysis analysis, DjWave wave})> Function(
-        String decoder,
-        String path,
-      )
-    >((ref) => analyseFile);
+/// Decodes and analyses one file (FFmpeg in an isolate); [cancel] stops
+/// it at once. Tests answer it.
+typedef DjAnalyser = Future<({DjAnalysis analysis, DjWave wave})> Function(
+  String decoder,
+  String path, {
+  Future<void>? cancel,
+});
+
+final djAnalyserProvider = Provider<DjAnalyser>((ref) => analyseFile);
 
 /// Bound of the wave cache: about 1,300 four-minute tracks.
 const djWaveCacheBytes = 256 * 1024 * 1024;
@@ -86,7 +87,33 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
   /// Tracked beats (ms) of the loaded tracks, from their wave files.
   final _beats = <int, List<int>>{};
   final _resume = <int>{};
+
+  /// History entry of each deck's occurrence, and whether it was counted
+  /// as played.
+  final _deckEntry = <int?>[null, null];
+  final _counted = [false, false];
+  int _historyId = 0;
+
+  /// General pause during Auto DJ (DJ-17): the automation and the
+  /// transition wait; [_fadeElapsed] is how far the fade had gone.
+  bool _paused = false;
+  double? _fadeElapsed;
+
+  /// Titles to analyse before the others (re-analysis asked), and the ones
+  /// the running pass has seen.
+  final _priority = <int>[];
+  final _done = <int>{};
+  Completer<void>? _cancelCurrent;
+
+  /// Changes when the analysis cache is cleared: every record is redone.
+  int _epoch = 0;
+
+  /// Session records: the first session keeps the key it always had.
   static const sessionKey = 'dj.session.v1';
+  static const sessionsKey = 'dj.sessions.v1';
+  static const prefsKey = 'dj.prefs.v1';
+  static String keyFor(String id) =>
+      id == djDefaultSession ? sessionKey : '$sessionKey.$id';
 
   @override
   DjState build() {
@@ -123,10 +150,10 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
         tracks.addAll(page.items.where((t) => !t.isVideo));
         if (page.items.length < 250) break;
       }
-      final raw = await ref.read(settingsStoreProvider).read(sessionKey);
-      final corrections = await ref
-          .read(settingsStoreProvider)
-          .read('dj.bpmOverrides.v1');
+      final store = ref.read(settingsStoreProvider);
+      final index = await store.read(sessionsKey);
+      final prefs = await store.read(prefsKey);
+      final corrections = await store.read('dj.bpmOverrides.v1');
       if (_disposed) return;
       if (_restored) {
         state = state.copy(library: tracks, busy: false);
@@ -134,13 +161,45 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
         return;
       }
       _restored = true;
+      final sessions = index is Map && index['list'] is List
+          ? [for (final e in index['list'] as List) ?DjSessionInfo.fromJson(e)]
+          : <DjSessionInfo>[];
+      final current = index is Map && index['current'] is String
+          ? index['current'] as String
+          : djDefaultSession;
+      final known = sessions.where((x) => x.id == current).firstOrNull;
+      final id = known?.id ?? djDefaultSession;
+      final raw = await store.read(keyFor(id));
+      if (_disposed) return;
       final byId = {for (final t in tracks) t.id: t};
-      List<LibraryItem> items(Object? ids) => ids is List
-          ? [
-              for (final id in ids)
-                if (byId[id] != null) byId[id]!,
-            ]
-          : [];
+      _epoch = prefs is Map && prefs['epoch'] is int
+          ? prefs['epoch'] as int
+          : 0;
+      state = _withSession(
+        state.copy(
+          library: tracks,
+          sessionId: id,
+          sessionName: known?.name ?? '',
+          sessions: sessions.isEmpty
+              ? [
+                  DjSessionInfo(
+                    id: djDefaultSession,
+                    name: '',
+                    updated: DateTime.now(),
+                  ),
+                ]
+              : sessions,
+          // Display and background choices belong to the app, not a
+          // session (the first session held the background choice).
+          backgroundAnalysis: prefs is Map
+              ? prefs['backgroundAnalysis'] != false
+              : !(raw is Map && raw['backgroundAnalysis'] == false),
+          showWaves: !(prefs is Map && prefs['showWaves'] == false),
+          showJogs: !(prefs is Map && prefs['showJogs'] == false),
+        ),
+        raw,
+        byId,
+      );
       state = state.copy(
         library: tracks,
         bpmOverrides: {
@@ -154,37 +213,7 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
                 int.parse(entry.key.toString()): (entry.value as num)
                     .toDouble(),
         },
-        decks: [
-          for (var i = 0; i < 2; i++)
-            _restoreDeck(
-              raw is Map &&
-                      raw['decks'] is List &&
-                      (raw['decks'] as List).length > i
-                  ? (raw['decks'] as List)[i]
-                  : null,
-              byId,
-            ),
-        ],
-        crossfader: raw is Map ? _number(raw['crossfader'], 0, 0, 1) : 0,
         busy: false,
-        queue: raw is Map ? items(raw['queue']) : [],
-        played: raw is Map && raw['played'] is List
-            ? (raw['played'] as List).cast<int>().toSet()
-            : {},
-        excluded: raw is Map && raw['excluded'] is List
-            ? (raw['excluded'] as List).cast<int>().toSet()
-            : {},
-        master: raw is Map
-            ? ((raw['master'] as num?)?.toDouble() ?? .8).clamp(0, 1)
-            : .8,
-        complement: raw is Map && raw['complement'] == true,
-        analysisScope: raw is Map && raw['analysisScope'] is String
-            ? raw['analysisScope'] as String
-            : null,
-        backgroundAnalysis: !(raw is Map && raw['backgroundAnalysis'] == false),
-        fadeSeconds: raw is Map
-            ? ((raw['fade'] as num?)?.toDouble() ?? 8).clamp(2, 20)
-            : 8,
       );
       // Analysis starts automatically on authorised library files; no audio plays.
       unawaited(analyseLibrary());
@@ -192,11 +221,74 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
       if (!_disposed) {
         state = state.copy(
           busy: false,
-          message:
-              'Impossible de charger la bibliothèque ou la session. Réessayez.',
+          message: const DjMessage(DjNotice.libraryFailed),
         );
       }
     }
+  }
+
+  /// [base] with the session record [raw] applied: decks as bookmarks (no
+  /// engine opens a file), queue, history, exclusions and settings, every
+  /// value bounded and references to absent titles dropped.
+  DjState _withSession(DjState base, Object? raw, Map<int, LibraryItem> byId) {
+    final r = raw is Map ? raw : const {};
+    List<LibraryItem> items(Object? ids) => ids is List
+        ? [
+            for (final id in ids)
+              if (byId[id] != null) byId[id]!,
+          ]
+        : [];
+    Set<int> ids(Object? v) => v is List
+        ? {
+            for (final x in v)
+              if (x is int) x,
+          }
+        : {};
+    final history = r['history'] is List
+        ? [
+            for (final e in r['history'] as List)
+              if (DjHistoryEntry.fromJson(e) case final h?)
+                if (byId.containsKey(h.trackId)) h,
+          ]
+        : <DjHistoryEntry>[];
+    _historyId = history.fold(0, (m, h) => math.max(m, h.id));
+    final queue = items(r['queue']);
+    final scope = r['analysisScope'];
+    return base.copy(
+      decks: [
+        for (var i = 0; i < 2; i++)
+          _restoreDeck(
+            r['decks'] is List && (r['decks'] as List).length > i
+                ? (r['decks'] as List)[i]
+                : null,
+            byId,
+          ),
+      ],
+      crossfader: _number(r['crossfader'], 0, 0, 1),
+      queue: queue,
+      lockedNext: queue.isNotEmpty && r['lockedNext'] == true,
+      played: ids(r['played']),
+      excluded: ids(r['excluded']),
+      excludedArtists: r['excludedArtists'] is List
+          ? {
+              for (final a in r['excludedArtists'] as List)
+                if (a is String && a.trim().isNotEmpty) a.trim().toLowerCase(),
+            }
+          : {},
+      history: history,
+      master: _number(r['master'], .8, 0, 1),
+      complement: r['complement'] == true,
+      analysisScope: scope is String && scope.isNotEmpty ? scope : null,
+      clearAnalysisScope: !(scope is String && scope.isNotEmpty),
+      fadeSeconds: _number(r['fade'], 8, 2, 20),
+      auto: false,
+      transitioning: false,
+      clearTransitionSeconds: true,
+      clearPrepared: true,
+      sessionPaused: false,
+      autoSuspended: false,
+      clearMessage: true,
+    );
   }
 
   Future<void> refreshLibrary() => _restore();
@@ -223,9 +315,7 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
         )
         .catchError((Object e) {
           if (!_disposed) {
-            state = state.copy(
-              message: 'La correction BPM n’a pas pu être sauvegardée.',
-            );
+            state = state.copy(message: const DjMessage(DjNotice.bpmNotSaved));
           }
         });
     await _writes;
@@ -263,16 +353,53 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
   void _save() {
     if (_disposed) return;
     _saveTimer?.cancel();
-    _saveTimer = Timer(const Duration(milliseconds: 250), () {
-      final store = ref.read(settingsStoreProvider);
+    _saveTimer = Timer(const Duration(milliseconds: 250), _writeNow);
+  }
+
+  /// Writes the session, the list of sessions and the app's DJ choices.
+  Future<void> _writeNow() {
+    if (_disposed) return _writes;
+    _saveTimer?.cancel();
+    final store = ref.read(settingsStoreProvider);
+    final now = DateTime.now();
+    final sessions = [
+      for (final x in state.sessions)
+        x.id == state.sessionId
+            ? DjSessionInfo(id: x.id, name: state.sessionName, updated: now)
+            : x,
+      if (!state.sessions.any((x) => x.id == state.sessionId))
+        DjSessionInfo(
+          id: state.sessionId,
+          name: state.sessionName,
+          updated: now,
+        ),
+    ];
+    final index = {
+      'current': state.sessionId,
+      'list': [for (final x in sessions) x.toJson()],
+    };
+    final prefs = {
+      'backgroundAnalysis': state.backgroundAnalysis,
+      'showWaves': state.showWaves,
+      'showJogs': state.showJogs,
+      'epoch': _epoch,
+    };
+    final history = state.history.length > 200
+        ? state.history.sublist(state.history.length - 200)
+        : state.history;
+    final key = keyFor(state.sessionId);
+    {
       final data = {
+        'name': state.sessionName,
         'queue': state.queue.map((t) => t.id).toList(),
+        'lockedNext': state.lockedNext,
         'played': state.played.toList(),
         'excluded': state.excluded.toList(),
+        'excludedArtists': state.excludedArtists.toList(),
+        'history': [for (final h in history) h.toJson()],
         'master': state.master,
         'complement': state.complement,
         'analysisScope': state.analysisScope,
-        'backgroundAnalysis': state.backgroundAnalysis,
         'fade': state.fadeSeconds,
         'crossfader': state.crossfader,
         'decks': [
@@ -287,18 +414,103 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
         ],
       };
       _writes = _writes
-          .then((_) => store.write(sessionKey, data))
+          .then((_) => store.write(key, data))
+          .then((_) => store.write(sessionsKey, index))
+          .then((_) => store.write(prefsKey, prefs))
           .then((_) {
-            if (!_disposed) state = state.copy(savedAt: DateTime.now());
+            if (!_disposed) {
+              state = state.copy(savedAt: DateTime.now(), sessions: sessions);
+            }
           })
           .catchError((Object e) {
             if (!_disposed) {
               state = state.copy(
-                message: 'La session n’a pas pu être sauvegardée.',
+                message: const DjMessage(DjNotice.sessionNotSaved),
               );
             }
           });
+    }
+    return _writes;
+  }
+
+  // ── Named sessions (DJ-15) ─────────────────────────────────────────────
+
+  /// Starts a new, empty session named [name]; the current one is saved
+  /// and the decks stop.
+  Future<void> newSession(String name) async {
+    final id = DateTime.now().millisecondsSinceEpoch.toString();
+    await _leaveSession();
+    if (_disposed) return;
+    final title = name.trim();
+    state = _withSession(
+      state.copy(
+        sessionId: id,
+        sessionName: title,
+        sessions: [
+          ...state.sessions,
+          DjSessionInfo(id: id, name: title, updated: DateTime.now()),
+        ],
+      ),
+      {'master': state.master, 'fade': state.fadeSeconds},
+      const {},
+    );
+    await _writeNow();
+    unawaited(_restartAnalysis());
+  }
+
+  /// Resumes the saved session [id], paused (no sound starts).
+  Future<void> switchSession(String id) async {
+    if (id == state.sessionId) return;
+    final info = state.sessions.where((x) => x.id == id).firstOrNull;
+    if (info == null) return;
+    await _leaveSession();
+    final raw = await ref.read(settingsStoreProvider).read(keyFor(id));
+    if (_disposed) return;
+    final byId = {for (final t in state.library) t.id: t};
+    state = _withSession(
+      state.copy(sessionId: id, sessionName: info.name),
+      raw,
+      byId,
+    );
+    await _writeNow();
+    unawaited(_restartAnalysis());
+  }
+
+  void renameSession(String name) {
+    final title = name.trim();
+    if (title.isEmpty) return;
+    state = state.copy(sessionName: title);
+    _save();
+  }
+
+  /// Forgets a saved session other than the current one.
+  Future<void> deleteSession(String id) async {
+    if (id == state.sessionId) return;
+    state = state.copy(
+      sessions: state.sessions.where((x) => x.id != id).toList(),
+    );
+    await ref.read(settingsStoreProvider).write(keyFor(id), null);
+    await _writeNow();
+  }
+
+  /// Stops the decks and the automation, saves, forgets deck state.
+  Future<void> _leaveSession() async {
+    _cancelAuto(manual: false);
+    await _run(() async {
+      for (final e in _engines ?? <MediaEngine>[]) {
+        await e.pause();
+      }
     });
+    _resume.clear();
+    _setPrepared(null);
+    _deckEntry
+      ..[0] = null
+      ..[1] = null;
+    _counted
+      ..[0] = false
+      ..[1] = false;
+    await _writeNow();
+    await _writes;
   }
 
   Future<void> _run(Future<void> Function() command) {
@@ -308,7 +520,7 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     _commands = task.catchError((Object e) {
       if (!_disposed) {
         _cancelAuto();
-        state = state.copy(message: 'Action impossible : $e');
+        state = state.copy(message: DjMessage(DjNotice.actionFailed, '$e'));
       }
     });
     return _commands;
@@ -337,18 +549,22 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
           }
           _deck(index, state.decks[index].copy(snapshot: snapshot));
           final track = state.decks[index].track;
+          // Heard: audible for 10 s (a silent preload never counts).
           if (track != null &&
               snapshot.isPlaying &&
               snapshot.volume > .01 &&
               snapshot.position >= const Duration(seconds: 10) &&
-              !state.played.contains(track.id)) {
+              !_counted[index]) {
+            _counted[index] = true;
             state = state.copy(played: {...state.played, track.id});
+            _mark(index, track.id, DjHistoryStatus.played);
             _save();
           }
           if (snapshot.error != null) {
+            if (track != null) _mark(index, track.id, DjHistoryStatus.error);
             _cancelAuto();
             state = state.copy(
-              message: 'Erreur audio sur la platine ${index == 0 ? 'A' : 'B'}.',
+              message: DjMessage(DjNotice.audioError, index == 0 ? 'A' : 'B'),
             );
           }
         }),
@@ -365,6 +581,33 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     });
   }
 
+  /// Sets the status of deck [index]'s occurrence of [trackId], or starts
+  /// one.
+  void _mark(int index, int trackId, DjHistoryStatus status) {
+    final entryId = _deckEntry[index];
+    final history = [...state.history];
+    final at = entryId == null
+        ? -1
+        : history.lastIndexWhere(
+            (h) => h.id == entryId && h.trackId == trackId,
+          );
+    if (at >= 0) {
+      history[at] = history[at].withStatus(status);
+    } else {
+      final entry = DjHistoryEntry(
+        id: ++_historyId,
+        trackId: trackId,
+        at: DateTime.now(),
+        status: status,
+        deck: index,
+      );
+      history.add(entry);
+      _deckEntry[index] = entry.id;
+    }
+    if (history.length > 300) history.removeRange(0, history.length - 300);
+    state = state.copy(history: history);
+  }
+
   void _deck(int index, DjDeck deck) {
     final decks = [...state.decks];
     decks[index] = deck;
@@ -376,14 +619,16 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
   void _cancelAuto({bool manual = true}) {
     _generation++;
     _fadeStart = null;
+    _paused = false;
+    _fadeElapsed = null;
     final suspended = manual && state.auto;
     state = state.copy(
       auto: false,
       transitioning: false,
+      clearTransitionSeconds: true,
+      sessionPaused: false,
       autoSuspended: suspended ? true : null,
-      message: suspended
-          ? 'Auto DJ suspendu : vous avez repris la main.'
-          : null,
+      message: suspended ? const DjMessage(DjNotice.autoSuspended) : null,
     );
   }
 
@@ -392,6 +637,19 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
       state = state.copy(clearMessage: true, autoSuspended: false);
 
   void _setPrepared(int? id) {
+    final previous = _preparedId;
+    if (id == null && previous != null) {
+      for (var i = 0; i < 2; i++) {
+        final entry = _deckEntry[i];
+        if (entry == null || state.decks[i].snapshot.isPlaying) continue;
+        final h = state.history.where((h) => h.id == entry).firstOrNull;
+        if (h != null &&
+            h.trackId == previous &&
+            h.status == DjHistoryStatus.preloaded) {
+          _mark(i, previous, DjHistoryStatus.skipped);
+        }
+      }
+    }
     _preparedId = id;
     if (state.prepared != id) {
       state = state.copy(prepared: id, clearPrepared: id == null);
@@ -407,6 +665,8 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
 
   Future<void> _load(int index, LibraryItem track) async {
     await _ensureEngines();
+    _deckEntry[index] = null;
+    _counted[index] = false;
     _deck(index, state.decks[index].copy(loading: true));
     try {
       await _engines![index].setVolume(0);
@@ -459,10 +719,7 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
       }
       if (state.decks[index].snapshot.isPlaying &&
           _engines?[index].current.isPlaying != false) {
-        state = state.copy(
-          message:
-              'Mettez cette platine en pause avant de remplacer son morceau.',
-        );
+        state = state.copy(message: const DjMessage(DjNotice.pauseDeckFirst));
         return;
       }
       _setPrepared(null);
@@ -568,11 +825,17 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
   }
 
   void enqueue(LibraryItem track) {
-    if (track.missing || state.excluded.contains(track.id)) {
+    if (track.missing ||
+        state.excluded.contains(track.id) ||
+        state.artistExcluded(track)) {
       state = state.copy(
-        message: track.missing
-            ? 'Ce fichier est manquant.'
-            : 'Ce morceau est exclu de cette soirée.',
+        message: DjMessage(
+          track.missing
+              ? DjNotice.fileMissing
+              : state.artistExcluded(track)
+              ? DjNotice.artistExcluded
+              : DjNotice.titleExcluded,
+        ),
       );
       return;
     }
@@ -582,26 +845,67 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
 
   void remove(int index) {
     final queue = [...state.queue]..removeAt(index);
-    state = state.copy(queue: queue);
+    state = state.copy(
+      queue: queue,
+      lockedNext: index == 0 || queue.isEmpty ? false : null,
+    );
     _setPrepared(null);
     _generation++;
     _save();
   }
 
+  /// Reorders the queue. A locked next title keeps its place: nothing is
+  /// moved above it; moving it unlocks it.
   void move(int from, int to) {
     final queue = [...state.queue];
     final item = queue.removeAt(from);
-    queue.insert(to.clamp(0, queue.length), item);
-    state = state.copy(queue: queue);
+    var target = to;
+    if (state.lockedNext && from != 0 && target == 0) target = 1;
+    queue.insert(target.clamp(0, queue.length), item);
+    state = state.copy(
+      queue: queue,
+      lockedNext: state.lockedNext && from != 0 ? true : false,
+    );
     _setPrepared(null);
     _generation++;
+    _save();
+  }
+
+  /// Locks (or unlocks) the first title of the queue as the next one.
+  void lockNext(bool on) {
+    if (state.queue.isEmpty) return;
+    state = state.copy(lockedNext: on);
     _save();
   }
 
   void exclude(LibraryItem track) {
+    final queue = state.queue.where((t) => t.id != track.id).toList();
     state = state.copy(
       excluded: {...state.excluded, track.id},
-      queue: state.queue.where((t) => t.id != track.id).toList(),
+      queue: queue,
+      lockedNext: state.queue.isNotEmpty && state.queue.first.id == track.id
+          ? false
+          : null,
+    );
+    _setPrepared(null);
+    _generation++;
+    _save();
+  }
+
+  /// Sets an artist aside for this session (DJ-14): out of the queue, the
+  /// suggestions and Auto DJ; favourites are untouched.
+  void excludeArtist(LibraryItem track) {
+    final artist = track.artist?.trim().toLowerCase();
+    if (artist == null || artist.isEmpty) return;
+    final excluded = {...state.excludedArtists, artist};
+    bool by(LibraryItem t) => t.artist?.trim().toLowerCase() == artist;
+    final queue = state.queue.where((t) => !by(t)).toList();
+    state = state.copy(
+      excludedArtists: excluded,
+      queue: queue,
+      lockedNext: state.queue.isNotEmpty && by(state.queue.first)
+          ? false
+          : null,
     );
     _setPrepared(null);
     _generation++;
@@ -609,7 +913,17 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
   }
 
   void clearHistory() {
-    state = state.copy(played: {}, excluded: {});
+    state = state.copy(
+      played: {},
+      excluded: {},
+      excludedArtists: {},
+      history: [],
+    );
+    _save();
+  }
+
+  void setDisplay({bool? waves, bool? jogs}) {
+    state = state.copy(showWaves: waves, showJogs: jogs);
     _save();
   }
 
@@ -625,10 +939,22 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
 
   LibraryItem? _candidate() {
     final available = state.queue
-        .where((track) => !track.missing && !state.excluded.contains(track.id))
+        .where(
+          (track) =>
+              !track.missing &&
+              !state.excluded.contains(track.id) &&
+              !state.artistExcluded(track),
+        )
         .toList();
     if (available.length != state.queue.length) {
-      state = state.copy(queue: available);
+      final firstKept =
+          available.isNotEmpty &&
+          state.queue.isNotEmpty &&
+          available.first.id == state.queue.first.id;
+      state = state.copy(
+        queue: available,
+        lockedNext: firstKept ? null : false,
+      );
       _setPrepared(null);
       _save();
     }
@@ -648,12 +974,13 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     // suggestions take over, and the banner says so (switch back with
     // RESPECTER MA FILE).
     final nothingQueued = state.queue.every(
-      (t) => t.missing || state.excluded.contains(t.id),
+      (t) =>
+          t.missing || state.excluded.contains(t.id) || state.artistExcluded(t),
     );
     if (nothingQueued && !state.complement) {
       state = state.copy(
         complement: true,
-        message: 'File vide : Auto DJ continue avec les suggestions (COMPLÉTER AUTO).',
+        message: const DjMessage(DjNotice.queueEmptyCompleting),
       );
       _save();
     }
@@ -666,7 +993,7 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
       if (state.decks[lead].track == null) {
         final track = _candidate();
         if (track == null) {
-          state = state.copy(message: 'Ajoutez des morceaux à la file.');
+          state = state.copy(message: const DjMessage(DjNotice.addToQueue));
           return;
         }
         await _load(lead, track);
@@ -685,13 +1012,17 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
 
   void _consume(LibraryItem track) {
     final queue = [...state.queue];
-    if (queue.isNotEmpty && queue.first.id == track.id) queue.removeAt(0);
-    state = state.copy(queue: queue);
+    var first = false;
+    if (queue.isNotEmpty && queue.first.id == track.id) {
+      queue.removeAt(0);
+      first = true;
+    }
+    state = state.copy(queue: queue, lockedNext: first ? false : null);
     _save();
   }
 
   Future<void> _tick() async {
-    if (!state.auto || _engines == null) return;
+    if (!state.auto || _engines == null || _paused) return;
     final tickGeneration = _generation;
     final lead = state.lead;
     if (_fadeStart != null) {
@@ -705,8 +1036,13 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
       if (x >= 1) {
         await _engines![_fadeFrom].pause();
         final previous = state.decks[_fadeFrom].track;
+        if (previous != null && !_counted[_fadeFrom]) {
+          _counted[_fadeFrom] = true;
+          _mark(_fadeFrom, previous.id, DjHistoryStatus.played);
+        }
         state = state.copy(
           transitioning: false,
+          clearTransitionSeconds: true,
           played: {...state.played, if (previous != null) previous.id},
         );
         _fadeStart = null;
@@ -721,9 +1057,7 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     if (track == null) {
       if (snapshot.status == PlaybackStatus.ended) {
         _cancelAuto(manual: false);
-        state = state.copy(
-          message: 'Fin de la sélection : Auto DJ repasse en manuel.',
-        );
+        state = state.copy(message: const DjMessage(DjNotice.endOfSelection));
       }
       return;
     }
@@ -733,11 +1067,13 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
         await _load(1 - lead, track);
         if (generation != _generation || !state.auto) return;
         _setPrepared(track.id);
+        _mark(1 - lead, track.id, DjHistoryStatus.preloaded);
       } catch (_) {
+        _mark(1 - lead, track.id, DjHistoryStatus.error);
         _consume(track);
         state = state.copy(
           excluded: {...state.excluded, track.id},
-          message: 'Morceau indisponible ignoré : ${track.title}',
+          message: DjMessage(DjNotice.unavailableSkipped, track.title),
         );
         _save();
         return;
@@ -790,7 +1126,11 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     _fadeFrom = from;
     _fadeLength = length;
     _fadeStart = DateTime.now();
-    state = state.copy(auto: true, transitioning: true);
+    state = state.copy(
+      auto: true,
+      transitioning: true,
+      transitionSeconds: length,
+    );
   }
 
   @override
@@ -800,14 +1140,12 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
       if (state.transitioning) return;
       final track = _candidate();
       if (track == null) {
-        state = state.copy(message: 'La file est vide.');
+        state = state.copy(message: const DjMessage(DjNotice.queueIsEmpty));
         return;
       }
       final from = state.lead;
       if (state.decks[1 - from].snapshot.isPlaying) {
-        state = state.copy(
-          message: 'La platine suivante joue déjà. Utilisez le crossfader.',
-        );
+        state = state.copy(message: const DjMessage(DjNotice.nextDeckPlaying));
         return;
       }
       await _load(1 - from, track);
@@ -816,14 +1154,31 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     });
   }
 
+  /// General pause (DJ-17): both decks stop; Auto DJ and a running
+  /// transition wait and go on from there on resume. Starts still in
+  /// progress are abandoned.
   @override
   Future<void> pauseAll() {
-    _cancelAuto();
+    _generation++;
+    if (state.auto) {
+      _paused = true;
+      final start = _fadeStart;
+      if (start != null) {
+        _fadeElapsed = DateTime.now().difference(start).inMilliseconds / 1000;
+      }
+    }
     return _run(() async {
       _resume.clear();
       for (var i = 0; i < (_engines?.length ?? 0); i++) {
         if (state.decks[i].snapshot.isPlaying) _resume.add(i);
         await _engines![i].pause();
+      }
+      if (_resume.isNotEmpty || _paused) {
+        state = state.copy(
+          sessionPaused: true,
+          autoSuspended: false,
+          message: DjMessage(_paused ? DjNotice.pausedAuto : DjNotice.paused),
+        );
       }
       _save();
     });
@@ -847,28 +1202,98 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
         if (state.decks[i].track != null) await _engines![i].play();
       }
       _resume.clear();
+      if (_paused) {
+        // The fade goes on from where it stopped.
+        _paused = false;
+        final elapsed = _fadeElapsed;
+        if (elapsed != null && _fadeStart != null) {
+          _fadeStart = DateTime.now().subtract(
+            Duration(milliseconds: (elapsed * 1000).round()),
+          );
+        }
+        _fadeElapsed = null;
+      }
+      state = state.copy(sessionPaused: false, clearMessage: true);
     });
   }
 
   @override
   Future<void> release() async {
     await pauseAll();
-    if (!_disposed) ref.read(djAudioOwnerProvider.notifier).set(null);
+    if (_disposed) return;
+    _cancelAuto(manual: false);
+    state = state.copy(sessionPaused: false, clearMessage: true);
+    ref.read(djAudioOwnerProvider.notifier).set(null);
     _save();
   }
 
-  /// Analyses only [folder] (null: all the music), from now on.
+  /// The session covers only [folder] (null: all the music), from now on.
   Future<void> setAnalysisScope(String? folder) async {
     state = state.copy(
       analysisScope: folder,
       clearAnalysisScope: folder == null,
     );
     _save();
+    await _restartAnalysis();
+  }
+
+  /// Stops the running pass at once and starts a new one.
+  Future<void> _restartAnalysis() async {
     _analysisGeneration++;
-    // The running pass stops after its file; the new one starts after it.
+    _cancel();
     while (_analysisRunning && !_disposed) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
+    if (!_disposed) await analyseLibrary();
+  }
+
+  void _cancel() {
+    final c = _cancelCurrent;
+    if (c != null && !c.isCompleted) c.complete();
+  }
+
+  /// Analyses [track] again, before anything else (DJ-09).
+  Future<void> reanalyse(LibraryItem track) async {
+    final store = ref.read(settingsStoreProvider);
+    await store.write('dj.analysis.${track.id}', null);
+    final dir = await ref.read(djWaveDirProvider.future);
+    if (dir != null) {
+      try {
+        await File(djWavePath(dir, track.id)).delete();
+      } on FileSystemException {
+        // Already gone.
+      }
+    }
+    if (_disposed) return;
+    _beats.remove(track.id);
+    state = state.copy(
+      analyses: {...state.analyses}..remove(track.id),
+      analysisErrors: {...state.analysisErrors}..remove(track.id),
+    );
+    ref.invalidate(djWaveProvider(track.id));
+    _priority
+      ..remove(track.id)
+      ..insert(0, track.id);
+    _done.remove(track.id);
+    if (!_analysisRunning) unawaited(analyseLibrary());
+  }
+
+  /// Forgets every analysis (fine waves and records) and starts again; the
+  /// library and the BPM corrections stay (§7.3).
+  Future<void> clearAnalysisCache() async {
+    _analysisGeneration++;
+    _cancel();
+    while (_analysisRunning && !_disposed) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    if (_disposed) return;
+    // A new epoch outdates every record without touching them one by one.
+    _epoch++;
+    _beats.clear();
+    state = state.copy(analyses: {}, analysisErrors: {});
+    final dir = await ref.read(djWaveDirProvider.future);
+    if (dir != null) await trimWaveCache(dir, 0);
+    await _writeNow();
     if (!_disposed) await analyseLibrary();
   }
 
@@ -879,10 +1304,40 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
 
   void cancelAnalysis() {
     _analysisGeneration++;
+    _cancel();
     state = state.copy(
       analysing: false,
-      message: 'Analyse suspendue. Le fichier en cours finit en arrière-plan.',
+      message: const DjMessage(DjNotice.analysisSuspended),
     );
+  }
+
+  /// The next title to analyse (§7.3): the decks, a re-analysis asked, the
+  /// locked next title and the queue, the suggestions on screen, then the
+  /// session's scope.
+  LibraryItem? _nextToAnalyse() {
+    final byId = {for (final t in state.library) t.id: t};
+    bool fresh(LibraryItem? t) =>
+        t != null && !t.isVideo && !_done.contains(t.id);
+    for (final d in state.decks) {
+      final t = byId[d.track?.id];
+      if (fresh(t)) return t;
+    }
+    for (final id in _priority) {
+      if (fresh(byId[id])) return byId[id];
+    }
+    for (final q in state.queue) {
+      final t = byId[q.id];
+      if (fresh(t)) return t;
+    }
+    // Suggestions may predate the library: the library's own entry only.
+    for (final s in djLastSuggestions()) {
+      final t = byId[s.track.id];
+      if (fresh(t)) return t;
+    }
+    for (final t in state.analysisTracks) {
+      if (fresh(t)) return t;
+    }
+    return null;
   }
 
   bool _analysisRunning = false;
@@ -894,38 +1349,36 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
       final decoder = await ref.read(djDecoderProvider.future);
       if (_disposed || generation != _analysisGeneration) return;
       if (decoder == null) {
-        state = state.copy(
-          message: 'Analyse BPM indisponible : FFmpeg manque dans les outils Miarina.',
-        );
+        state = state.copy(message: const DjMessage(DjNotice.ffmpegMissing));
         return;
       }
       final store = ref.read(settingsStoreProvider);
       final waveDir = await ref.read(djWaveDirProvider.future);
       final analyse = ref.read(djAnalyserProvider);
-      // The decks and the queue first, then the chosen scope.
-      final tracks = {
-        for (final t in [
-          for (final d in state.decks)
-            if (d.track != null) d.track!,
-          ...state.queue,
-          ...state.analysisTracks,
-        ])
-          t.id: t,
-      }.values.where((t) => !t.isVideo).toList();
-      state = state.copy(
-        analysing: true,
-        analysed: 0,
-        analysisTotal: tracks.length,
-      );
-      for (final track in tracks) {
+      _done.clear();
+      int total() => {
+        for (final d in state.decks)
+          if (d.track != null) d.track!.id,
+        ..._priority,
+        for (final t in state.queue) t.id,
+        for (final t in state.analysisTracks)
+          if (!t.isVideo) t.id,
+      }.length;
+      state = state.copy(analysing: true, analysed: 0, analysisTotal: total());
+      while (true) {
         if (_disposed || generation != _analysisGeneration) break;
+        // Chosen again for each file: what became urgent goes first.
+        final track = _nextToAnalyse();
+        if (track == null) break;
+        _done.add(track.id);
+        _priority.remove(track.id);
         try {
           final stat = await File(track.path).stat();
           if (stat.type != FileSystemEntityType.file) {
             throw const FileSystemException('Fichier absent');
           }
           final fingerprint =
-              '${track.path}|${stat.size}|${stat.modified.millisecondsSinceEpoch}|$djAnalysisVersion';
+              '${track.path}|${stat.size}|${stat.modified.millisecondsSinceEpoch}|$djAnalysisVersion${_epoch == 0 ? '' : '.$_epoch'}';
           final raw = await store.read('dj.analysis.${track.id}');
           final wavePath = waveDir == null
               ? null
@@ -937,7 +1390,12 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
               (wavePath == null || await File(wavePath).exists())) {
             analysis = DjAnalysis.fromJson(raw['data'] as Map);
           } else {
-            final result = await analyse(decoder, track.path);
+            final cancel = _cancelCurrent = Completer<void>();
+            final result = await analyse(
+              decoder,
+              track.path,
+              cancel: cancel.future,
+            );
             analysis = result.analysis;
             if (_disposed || generation != _analysisGeneration) break;
             // The wave first: a record never points to a missing wave.
@@ -969,7 +1427,10 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
           );
         }
         if (!_disposed && generation == _analysisGeneration) {
-          state = state.copy(analysed: state.analysed + 1);
+          state = state.copy(
+            analysed: state.analysed + 1,
+            analysisTotal: math.max(total(), state.analysed + 1),
+          );
         }
       }
     } finally {

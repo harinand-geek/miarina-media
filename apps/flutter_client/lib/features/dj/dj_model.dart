@@ -58,6 +58,16 @@ class DjState {
     this.savedAt,
     this.analysisScope,
     this.backgroundAnalysis = true,
+    this.lockedNext = false,
+    this.history = const [],
+    this.excludedArtists = const {},
+    this.sessionId = djDefaultSession,
+    this.sessionName = '',
+    this.sessions = const [],
+    this.showWaves = true,
+    this.showJogs = true,
+    this.transitionSeconds,
+    this.sessionPaused = false,
   });
   final List<DjDeck> decks;
   final List<LibraryItem> queue, library;
@@ -69,7 +79,9 @@ class DjState {
   final double crossfader, master, fadeSeconds;
   final bool auto, complement, transitioning, busy, analysing;
   final int analysed, analysisTotal;
-  final String? message;
+
+  /// The banner's message, translated by the screen.
+  final DjMessage? message;
 
   /// The track loaded, silent, on the free deck for the next transition.
   final int? prepared;
@@ -88,6 +100,39 @@ class DjState {
 
   /// Analyse in the background after the app starts, DJ screen or not.
   final bool backgroundAnalysis;
+
+  /// The first title of the queue is locked as the next one (DJ-08): no
+  /// suggestion or reordering takes its place.
+  final bool lockedNext;
+
+  /// What happened to each title of the evening, newest last (DJ-13).
+  final List<DjHistoryEntry> history;
+
+  /// Artists set aside for this session (DJ-14), lower case.
+  final Set<String> excludedArtists;
+
+  /// The current named session and the saved ones (DJ-15).
+  final String sessionId, sessionName;
+  final List<DjSessionInfo> sessions;
+
+  /// Display preferences of the mockup: waveform band and jogs.
+  final bool showWaves, showJogs;
+
+  /// Length of the running transition (seconds), null outside one.
+  final double? transitionSeconds;
+
+  /// General pause (DJ-17): both decks and the transition wait.
+  final bool sessionPaused;
+
+  /// A transition shorter than the chosen fade (short track, late
+  /// preparation): « enchaînement court » (§9.3).
+  bool get shortTransition =>
+      transitionSeconds != null && transitionSeconds! < fadeSeconds - .5;
+
+  bool artistExcluded(LibraryItem t) {
+    final a = t.artist?.trim().toLowerCase();
+    return a != null && a.isNotEmpty && excludedArtists.contains(a);
+  }
 
   /// The library titles the analysis covers.
   Iterable<LibraryItem> get analysisTracks => analysisScope == null
@@ -114,7 +159,7 @@ class DjState {
     bool? analysing,
     int? analysed,
     int? analysisTotal,
-    String? message,
+    DjMessage? message,
     bool clearMessage = false,
     int? prepared,
     bool clearPrepared = false,
@@ -123,6 +168,17 @@ class DjState {
     String? analysisScope,
     bool clearAnalysisScope = false,
     bool? backgroundAnalysis,
+    bool? lockedNext,
+    List<DjHistoryEntry>? history,
+    Set<String>? excludedArtists,
+    String? sessionId,
+    String? sessionName,
+    List<DjSessionInfo>? sessions,
+    bool? showWaves,
+    bool? showJogs,
+    double? transitionSeconds,
+    bool clearTransitionSeconds = false,
+    bool? sessionPaused,
   }) => DjState(
     decks: decks ?? this.decks,
     queue: queue ?? this.queue,
@@ -150,18 +206,171 @@ class DjState {
         ? null
         : analysisScope ?? this.analysisScope,
     backgroundAnalysis: backgroundAnalysis ?? this.backgroundAnalysis,
+    lockedNext: lockedNext ?? this.lockedNext,
+    history: history ?? this.history,
+    excludedArtists: excludedArtists ?? this.excludedArtists,
+    sessionId: sessionId ?? this.sessionId,
+    sessionName: sessionName ?? this.sessionName,
+    sessions: sessions ?? this.sessions,
+    showWaves: showWaves ?? this.showWaves,
+    showJogs: showJogs ?? this.showJogs,
+    transitionSeconds: clearTransitionSeconds
+        ? null
+        : transitionSeconds ?? this.transitionSeconds,
+    sessionPaused: sessionPaused ?? this.sessionPaused,
   );
 }
 
+/// The session saved before named sessions existed keeps its record.
+const djDefaultSession = 'default';
+
+/// What became of a title in the evening (DJ-13): preloaded silently (never
+/// counted as heard), played (audible 10 s), skipped (prepared, then not
+/// played) or in error.
+enum DjHistoryStatus { preloaded, played, skipped, error }
+
+/// One occurrence of a title in the evening: the same title played twice
+/// has two entries.
+class DjHistoryEntry {
+  const DjHistoryEntry({
+    required this.id,
+    required this.trackId,
+    required this.at,
+    required this.status,
+    this.deck,
+  });
+  final int id, trackId;
+  final int? deck;
+  final DateTime at;
+  final DjHistoryStatus status;
+
+  DjHistoryEntry withStatus(DjHistoryStatus s) =>
+      DjHistoryEntry(id: id, trackId: trackId, at: at, status: s, deck: deck);
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'track': trackId,
+    'at': at.millisecondsSinceEpoch,
+    'status': status.name,
+    'deck': deck,
+  };
+
+  static DjHistoryEntry? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final id = raw['id'], track = raw['track'], at = raw['at'];
+    final status = DjHistoryStatus.values
+        .where((s) => s.name == raw['status'])
+        .firstOrNull;
+    if (id is! int || track is! int || at is! int || status == null) {
+      return null;
+    }
+    final deck = raw['deck'];
+    return DjHistoryEntry(
+      id: id,
+      trackId: track,
+      at: DateTime.fromMillisecondsSinceEpoch(at),
+      status: status,
+      deck: deck is int && (deck == 0 || deck == 1) ? deck : null,
+    );
+  }
+}
+
+/// A named session in the list (DJ-15).
+class DjSessionInfo {
+  const DjSessionInfo({
+    required this.id,
+    required this.name,
+    required this.updated,
+  });
+  final String id, name;
+  final DateTime updated;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'updated': updated.millisecondsSinceEpoch,
+  };
+
+  static DjSessionInfo? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final id = raw['id'], name = raw['name'], updated = raw['updated'];
+    if (id is! String || id.isEmpty || name is! String) return null;
+    return DjSessionInfo(
+      id: id,
+      name: name.trim(),
+      updated: DateTime.fromMillisecondsSinceEpoch(
+        updated is int ? updated : 0,
+      ),
+    );
+  }
+}
+
 class DjSuggestion {
-  const DjSuggestion(this.track, this.score, this.reason);
+  const DjSuggestion(this.track, this.score, this.reasons);
   final LibraryItem track;
 
   /// 0–100.
   final double score;
 
-  /// Why, in a few words (the criteria that weighed most).
-  final String reason;
+  /// Why (the criteria that weighed most, at most three), translated by the
+  /// screen.
+  final List<DjReason> reasons;
+}
+
+/// What a banner says; [detail] is a title, a deck letter or an error.
+enum DjNotice {
+  libraryFailed,
+  bpmNotSaved,
+  sessionNotSaved,
+  actionFailed,
+  audioError,
+  autoSuspended,
+  pauseDeckFirst,
+  fileMissing,
+  artistExcluded,
+  titleExcluded,
+  queueEmptyCompleting,
+  addToQueue,
+  endOfSelection,
+  unavailableSkipped,
+  queueIsEmpty,
+  nextDeckPlaying,
+  pausedAuto,
+  paused,
+  analysisSuspended,
+  ffmpegMissing,
+}
+
+class DjMessage {
+  const DjMessage(this.notice, [this.detail]);
+  final DjNotice notice;
+  final String? detail;
+}
+
+enum DjReasonKind {
+  tempoClose,
+  tempoNear,
+  halfDouble,
+  fadeAdvised,
+  bpmOnly,
+  uncertain,
+  unknownTempo,
+  sameEnergy,
+  energyUp,
+  calmer,
+  artistHeard,
+  favorite,
+  oftenPlayed,
+  notPlayed,
+}
+
+/// One reason of a suggestion; [bpm], [percent] and [corrected] for the
+/// tempo ones.
+class DjReason {
+  const DjReason(this.kind, {this.bpm, this.percent, this.corrected = false});
+  final DjReasonKind kind;
+  final int? bpm, percent;
+  final bool corrected;
 }
 
 /// Genre as shown and compared: trimmed; null when empty or a placeholder
@@ -246,13 +455,13 @@ class _Reference {
 }
 
 /// One candidate's criteria (each 0–1) and the words explaining them.
-({double total, List<(double, String)> reasons}) _score(
+({double total, List<(double, DjReason)> reasons}) _score(
   DjState s,
   _Reference ref,
   LibraryItem t, {
   required int played,
 }) {
-  final reasons = <(double, String)>[];
+  final reasons = <(double, DjReason)>[];
   final analysis = s.analyses[t.id];
   final corrected = s.bpmOverrides.containsKey(t.id);
   final bpm = s.effectiveBpm(t.id);
@@ -273,24 +482,31 @@ class _Reference {
     );
     tempo = c * raw + (1 - c) * .5;
     final pct = ((r - 1) * 100).round();
-    final label = corrected ? ' corrigé' : '';
+    DjReason tempoReason(DjReasonKind k) =>
+        DjReason(k, bpm: bpm.round(), percent: pct, corrected: corrected);
     if (octave > direct) {
-      reasons.add((raw * c, '${bpm.round()} BPM$label, demi ou double tempo'));
+      reasons.add((raw * c, tempoReason(DjReasonKind.halfDouble)));
     } else if (pct.abs() <= 1) {
-      reasons.add((raw * c + .1, '${bpm.round()} BPM$label, tempo proche'));
+      reasons.add((raw * c + .1, tempoReason(DjReasonKind.tempoClose)));
     } else if (pct.abs() <= 6) {
-      reasons.add((
-        raw * c,
-        '${bpm.round()} BPM$label, tempo proche (${pct > 0 ? '+' : ''}$pct %)',
-      ));
+      reasons.add((raw * c, tempoReason(DjReasonKind.tempoNear)));
     } else {
-      reasons.add((.05, '${bpm.round()} BPM$label, fondu conseillé'));
+      reasons.add((.05, tempoReason(DjReasonKind.fadeAdvised)));
     }
     if (c < djReliableConfidence) {
-      reasons.add((.15, 'tempo incertain : fondu simple'));
+      reasons.add((.15, const DjReason(DjReasonKind.uncertain)));
     }
   } else {
-    reasons.add((.2, bpm == null ? 'tempo inconnu' : '${bpm.round()} BPM'));
+    reasons.add((
+      .2,
+      bpm == null
+          ? const DjReason(DjReasonKind.unknownTempo)
+          : DjReason(
+              DjReasonKind.bpmOnly,
+              bpm: bpm.round(),
+              corrected: corrected,
+            ),
+    ));
   }
 
   // Intensity (measured, 0–1): the party's curve. A gentle rise for the
@@ -305,11 +521,13 @@ class _Reference {
     final step = e - ref.energy!;
     reasons.add((
       energy * .8,
-      step.abs() <= .05
-          ? 'même intensité'
-          : step > 0
-          ? 'intensité qui monte'
-          : 'plus calme',
+      DjReason(
+        step.abs() <= .05
+            ? DjReasonKind.sameEnergy
+            : step > 0
+            ? DjReasonKind.energyUp
+            : DjReasonKind.calmer,
+      ),
     ));
   }
 
@@ -319,7 +537,7 @@ class _Reference {
   if (artist != null && artist.isNotEmpty) {
     if (ref.recentArtists.contains(artist)) {
       variety = .1;
-      reasons.add((.6, 'artiste entendu à l’instant'));
+      reasons.add((.6, const DjReason(DjReasonKind.artistHeard)));
     }
   }
   final current = ref.track;
@@ -333,8 +551,10 @@ class _Reference {
   // Preferences: favourites and often played.
   final plays = math.min(1.0, math.log(1 + t.plays) / math.log(20));
   final preference = .5 + .3 * (t.favorite ? 1 : 0) + .2 * plays;
-  if (t.favorite) reasons.add((.5, 'favori'));
-  if (t.plays >= 5 && !t.favorite) reasons.add((.3, 'souvent écouté'));
+  if (t.favorite) reasons.add((.5, const DjReason(DjReasonKind.favorite)));
+  if (t.plays >= 5 && !t.favorite) {
+    reasons.add((.3, const DjReason(DjReasonKind.oftenPlayed)));
+  }
 
   final total =
       _wTempo * tempo +
@@ -365,6 +585,10 @@ _Reference _referenceOf(DjState s, LibraryItem? track, List<int> history) {
 }
 
 List<DjSuggestion>? _lastSuggestions;
+
+/// The suggestions last computed (the screen's), without computing them
+/// again: the analysis looks at them first.
+List<DjSuggestion> djLastSuggestions() => _lastSuggestions ?? const [];
 List<Object?> _lastInputs = const [];
 
 /// The next tracks, best first (8 at most). Hard rules first (§8.1): the
@@ -382,6 +606,7 @@ List<DjSuggestion> djSuggestions(DjState state) {
     state.bpmOverrides,
     state.played,
     state.excluded,
+    state.excludedArtists,
     state.queue,
     current?.id,
     state.decks[1 - state.lead].track?.id,
@@ -406,6 +631,7 @@ List<DjSuggestion> djSuggestions(DjState state) {
           !loaded.contains(t.id) &&
           !state.played.contains(t.id) &&
           !state.excluded.contains(t.id) &&
+          !state.artistExcluded(t) &&
           !queued.contains(t.id) &&
           (scope == null || djInScope(t, scope)))
         t,
@@ -434,10 +660,14 @@ List<DjSuggestion> djSuggestions(DjState state) {
     }
     final total = (c.s.total * .85 + ahead * .15) * 100;
     final words = [...c.s.reasons]..sort((a, b) => b.$1.compareTo(a.$1));
-    var reason = words.take(3).map((w) => w.$2).join(', ');
-    if (reason.isEmpty) reason = 'pas encore joué';
-    reason = reason[0].toUpperCase() + reason.substring(1);
-    results.add(DjSuggestion(c.track, total, reason));
+    final reasons = [for (final w in words.take(3)) w.$2];
+    results.add(
+      DjSuggestion(
+        c.track,
+        total,
+        reasons.isEmpty ? const [DjReason(DjReasonKind.notPlayed)] : reasons,
+      ),
+    );
   }
   results.sort((a, b) {
     final order = b.score.compareTo(a.score);

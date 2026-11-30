@@ -12,12 +12,14 @@ import '../../design/widgets/toast.dart';
 import '../../src/rust/api/library.dart';
 import '../playback/audio_owner.dart';
 import '../shell/title_bar.dart' show WindowControls, toggleWindowMaximize;
+import '../../l10n/app_localizations.dart';
 import 'dj_browser_view.dart';
 import 'dj_controller.dart';
 import 'dj_deck_view.dart';
 import 'dj_mixer_view.dart';
 import 'dj_style.dart';
 import 'dj_wave_view.dart';
+import 'dj_texts.dart';
 
 /// DJ familial, interface v2 (handoff `design/design_handoff_dj_familial`):
 /// title bar, waveform band, banner, decks and mixer, browser, status bar.
@@ -47,7 +49,7 @@ class _DjScreenState extends ConsumerState<DjScreen>
   Future<void> _load(int index, LibraryItem track) async {
     final dj = ref.read(djProvider.notifier);
     if (track.missing) {
-      showMmToast(context, 'Ce fichier est manquant.');
+      showMmToast(context, L10n.of(context).djMsgFileMissing);
       return;
     }
     final deck = ref.read(djProvider).decks[index];
@@ -88,13 +90,13 @@ class _DjScreenState extends ConsumerState<DjScreen>
   @override
   Widget build(BuildContext context) {
     if (!ref.watch(djSupportedProvider)) {
-      return const ColoredBox(
+      return ColoredBox(
         color: DjPro.bg,
         child: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'DJ familial arrive sur Android.\nLe mixage à deux platines est disponible sur Windows.',
+              L10n.of(context).djAndroidSoon,
               textAlign: TextAlign.center,
               style: TextStyle(color: DjPro.fg),
             ),
@@ -104,13 +106,16 @@ class _DjScreenState extends ConsumerState<DjScreen>
     }
     final decks = ref.watch(djProvider.select((s) => s.decks));
     final message = ref.watch(djProvider.select((s) => s.message));
+    final showWaves = ref.watch(djProvider.select((s) => s.showWaves));
     _playheads.update(decks, animate: !MediaQuery.disableAnimationsOf(context));
     final screen = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _TopBar(),
-        SizedBox(height: 128, child: DjWaveStrip(playheads: _playheads)),
-        if (message != null) _MessageBar(text: message),
+        if (showWaves)
+          SizedBox(height: 128, child: DjWaveStrip(playheads: _playheads)),
+        if (message != null)
+          _MessageBar(text: djMessageText(L10n.of(context), message)),
         Container(height: 1, color: DjPro.seam),
         SizedBox(
           height: 358,
@@ -211,44 +216,31 @@ class _TopBar extends ConsumerWidget {
                     style: DjPro.text(12.5, weight: 700, c: DjPro.white),
                     children: [
                       TextSpan(
-                        text: 'DJ FAMILIAL',
+                        text: L10n.of(context).djTitleCaps,
                         style: DjPro.text(12.5, weight: 600, c: DjPro.label),
                       ),
                     ],
                   ),
-                  semanticsLabel: 'DJ familial',
+                  semanticsLabel: L10n.of(context).djTitle,
                 ),
               const SizedBox(width: 12),
               DjFlatButton(
-                label: '‹ ÉCOUTER',
-                semanticLabel: 'Revenir à Écouter, la soirée continue',
+                label: L10n.of(context).djBackToListen,
+                semanticLabel: L10n.of(context).djBackToListenHint,
                 onTap: () => context.go(Routes.listenHome),
               ),
               if (session) ...[
                 const SizedBox(width: 16),
-                Text('SESSION', style: DjPro.cap(DjPro.label, 10)),
-                const SizedBox(width: 8),
-                Container(
-                  width: 210,
-                  height: 24,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  alignment: Alignment.centerLeft,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1C1C1C),
-                    border: Border.all(color: DjPro.border),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                  child: Text(
-                    'Soirée en cours',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DjPro.text(12, weight: 600, c: DjPro.white),
-                  ),
+                Text(
+                  L10n.of(context).djSessionLabel,
+                  style: DjPro.cap(DjPro.label, 10),
                 ),
+                const SizedBox(width: 8),
+                const _SessionPicker(),
               ],
               drag(),
               DjSegment(
-                labels: const ['MANUEL', 'AUTO DJ'],
+                labels: [L10n.of(context).djManual, 'AUTO DJ'],
                 selected: s.auto ? 1 : 0,
                 activeBg: const [DjPro.lineStrong, DjPro.deckA],
                 activeFg: const [DjPro.white, DjPro.deckAInk],
@@ -260,7 +252,7 @@ class _TopBar extends ConsumerWidget {
               DjHFader(
                 value: s.master,
                 onChanged: dj.master,
-                label: 'Volume général',
+                label: L10n.of(context).djMasterVolume,
                 format: (v) => '${(v * 100).round()} %',
               ),
               if (words) ...[
@@ -274,12 +266,15 @@ class _TopBar extends ConsumerWidget {
                 ),
               ],
               const SizedBox(width: 10),
-              DjFlatButton(label: 'TOUT SUSPENDRE', onTap: dj.pauseAll),
+              DjFlatButton(
+                label: L10n.of(context).djPauseAll,
+                onTap: dj.pauseAll,
+              ),
               const SizedBox(width: 6),
               DjFlatButton(
-                label: 'TERMINER',
+                label: L10n.of(context).djEnd,
                 muted: true,
-                semanticLabel: 'Terminer la session DJ',
+                semanticLabel: L10n.of(context).djEndHint,
                 onTap: dj.release,
               ),
               const SizedBox(width: 6),
@@ -305,6 +300,7 @@ class _MessageBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final suspended = ref.watch(djProvider.select((s) => s.autoSuspended));
+    final paused = ref.watch(djProvider.select((s) => s.sessionPaused));
     final dj = ref.read(djProvider.notifier);
     return Semantics(
       liveRegion: true,
@@ -320,7 +316,11 @@ class _MessageBar extends ConsumerWidget {
         child: Row(
           children: [
             Text(
-              suspended ? 'AUTO DJ' : 'DJ',
+              paused
+                  ? L10n.of(context).djBannerPause
+                  : suspended
+                  ? 'AUTO DJ'
+                  : 'DJ',
               style: DjPro.cap(DjPro.warn, 10),
             ),
             const SizedBox(width: 12),
@@ -332,9 +332,17 @@ class _MessageBar extends ConsumerWidget {
                 style: DjPro.text(12, c: DjPro.fg),
               ),
             ),
-            if (suspended) ...[
+            if (paused) ...[
               DjFlatButton(
-                label: 'REPRENDRE AUTO DJ',
+                label: L10n.of(context).djResumeParty,
+                height: 22,
+                fontSize: 10,
+                onTap: dj.toggleSession,
+              ),
+              const SizedBox(width: 4),
+            ] else if (suspended) ...[
+              DjFlatButton(
+                label: L10n.of(context).djResumeAuto,
                 height: 22,
                 fontSize: 10,
                 onTap: () => dj.auto(true),
@@ -343,7 +351,7 @@ class _MessageBar extends ConsumerWidget {
             ],
             DjMiniButton(
               icon: Icons.close_rounded,
-              tooltip: 'Fermer le message',
+              tooltip: L10n.of(context).djCloseMessage,
               onTap: dj.dismissMessage,
             ),
           ],
@@ -365,10 +373,18 @@ class _StatusBar extends ConsumerWidget {
     final ours = owner != null && identical(owner, dj);
     String two(int v) => v.toString().padLeft(2, '0');
     final segments = [
-      'AUDIO : ${ours ? 'SESSION DJ' : 'LIBRE'}',
-      'LECTEUR NORMAL : ${ours ? 'SUSPENDU' : 'DISPONIBLE'}',
-      'SORTIE : PÉRIPHÉRIQUE PAR DÉFAUT',
-      'HORS LIGNE : OK',
+      L10n.of(context).djStatusAudio(
+        ours
+            ? L10n.of(context).djStatusDjSession
+            : L10n.of(context).djStatusFree,
+      ),
+      L10n.of(context).djStatusPlayer(
+        ours
+            ? L10n.of(context).djStatusSuspended
+            : L10n.of(context).djStatusAvailable,
+      ),
+      L10n.of(context).djStatusOutput,
+      L10n.of(context).djStatusOffline,
     ];
     return Container(
       height: 22,
@@ -387,16 +403,284 @@ class _StatusBar extends ConsumerWidget {
             Text(segments[i], style: DjPro.mono(10, c: DjPro.off)),
           ],
           const Spacer(),
+          const _DisplayMenu(),
+          Container(
+            width: 1,
+            height: 10,
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            color: DjPro.line,
+          ),
           Text(
             savedAt == null
-                ? 'SAUVEGARDE —'
-                : 'SAUVEGARDE ${two(savedAt.hour)}:${two(savedAt.minute)}',
+                ? L10n.of(context).djStatusNotSaved
+                : L10n.of(context).djStatusSaved(
+                    '${two(savedAt.hour)}:${two(savedAt.minute)}',
+                  ),
             style: DjPro.mono(10, c: DjPro.off),
           ),
         ],
       ),
     );
   }
+}
+
+/// The named sessions (DJ-15): open a saved one, start, rename or forget.
+/// Changing session while music plays asks first: the decks stop.
+class _SessionPicker extends ConsumerWidget {
+  const _SessionPicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(djProvider);
+    final dj = ref.read(djProvider.notifier);
+    final others = [
+      for (final x in s.sessions)
+        if (x.id != s.sessionId) x,
+    ];
+
+    Future<bool> stopFirst(String what) async {
+      if (!s.playing) return true;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => _DjDialog(
+          title: L10n.of(context).djMusicPlaying,
+          heading: what,
+          body: L10n.of(context).djStopsDecks,
+          actions: [
+            DjFlatButton(
+              label: L10n.of(context).cancel.toUpperCase(),
+              height: 28,
+              muted: true,
+              onTap: () => Navigator.pop(context, false),
+            ),
+            DjFlatButton(
+              label: L10n.of(context).continueLabel.toUpperCase(),
+              height: 28,
+              onTap: () => Navigator.pop(context, true),
+            ),
+          ],
+        ),
+      );
+      return ok == true;
+    }
+
+    Future<void> chosen(String value) async {
+      if (value.startsWith('open:')) {
+        final id = value.substring(5);
+        final name = s.sessions.firstWhere((x) => x.id == id).name;
+        if (!context.mounted) return;
+        if (await stopFirst(
+          L10n.of(context)
+              .djOpenSessionQ(djSessionName(L10n.of(context), name)),
+        )) {
+          await dj.switchSession(id);
+        }
+      } else if (value == 'new') {
+        if (!context.mounted) return;
+        final name = await showDialog<String>(
+          context: context,
+          builder: (_) => _NameDialog(
+            title: L10n.of(context).djNewSessionTitle,
+            heading: L10n.of(context).djSessionName,
+            initial: '',
+          ),
+        );
+        if (name == null || !context.mounted) return;
+        final t = L10n.of(context);
+        if (await stopFirst(t.djStartSessionQ(djSessionName(t, name)))) {
+          await dj.newSession(name);
+        }
+      } else if (value == 'rename') {
+        if (!context.mounted) return;
+        final name = await showDialog<String>(
+          context: context,
+          builder: (_) => _NameDialog(
+            title: L10n.of(context).rename.toUpperCase(),
+            heading: L10n.of(context).djSessionName,
+            initial: s.sessionName,
+          ),
+        );
+        if (name != null) dj.renameSession(name);
+      } else if (value.startsWith('delete:')) {
+        await dj.deleteSession(value.substring(7));
+      }
+    }
+
+    return PopupMenuButton<String>(
+      tooltip: L10n.of(context).djSavedSessions,
+      color: DjPro.mixer,
+      onSelected: chosen,
+      itemBuilder: (_) => [
+        for (final x in s.sessions)
+          PopupMenuItem(
+            value: 'open:${x.id}',
+            height: 30,
+            enabled: x.id != s.sessionId,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 18,
+                  child: x.id == s.sessionId
+                      ? const Icon(Icons.check_rounded, size: 14)
+                      : null,
+                ),
+                Text(
+                  djSessionName(
+                    L10n.of(context),
+                    x.id == s.sessionId ? s.sessionName : x.name,
+                  ),
+                  style: DjPro.text(12),
+                ),
+              ],
+            ),
+          ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: 'new',
+          height: 30,
+          child: Text(L10n.of(context).djNewSession, style: DjPro.text(12)),
+        ),
+        PopupMenuItem(
+          value: 'rename',
+          height: 30,
+          child: Text(L10n.of(context).djRenameSession, style: DjPro.text(12)),
+        ),
+        if (others.isNotEmpty) const PopupMenuDivider(),
+        for (final x in others)
+          PopupMenuItem(
+            value: 'delete:${x.id}',
+            height: 30,
+            child: Text(
+              L10n.of(context)
+                  .djForgetSession(djSessionName(L10n.of(context), x.name)),
+              style: DjPro.text(12, c: DjPro.fg2),
+            ),
+          ),
+      ],
+      child: Container(
+        width: 210,
+        height: 24,
+        padding: const EdgeInsets.only(left: 10, right: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1C1C1C),
+          border: Border.all(color: DjPro.border),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                djSessionName(L10n.of(context), s.sessionName),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DjPro.text(12, weight: 600, c: DjPro.white),
+              ),
+            ),
+            const Icon(Icons.expand_more_rounded, size: 16, color: DjPro.label),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// AFFICHAGE: the waveform band and the jogs can leave (mockup).
+class _DisplayMenu extends ConsumerWidget {
+  const _DisplayMenu();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final waves = ref.watch(djProvider.select((s) => s.showWaves));
+    final jogs = ref.watch(djProvider.select((s) => s.showJogs));
+    final dj = ref.read(djProvider.notifier);
+    return PopupMenuButton<String>(
+      tooltip: L10n.of(context).djDisplay,
+      color: DjPro.mixer,
+      onSelected: (v) => v == 'waves'
+          ? dj.setDisplay(waves: !waves)
+          : dj.setDisplay(jogs: !jogs),
+      itemBuilder: (_) => [
+        CheckedPopupMenuItem(
+          value: 'waves',
+          checked: waves,
+          child: Text(L10n.of(context).djShowWaves, style: DjPro.text(12)),
+        ),
+        CheckedPopupMenuItem(
+          value: 'jogs',
+          checked: jogs,
+          child: Text(L10n.of(context).djShowJogs, style: DjPro.text(12)),
+        ),
+      ],
+      child: Text(
+        L10n.of(context).djDisplayMenu,
+        style: DjPro.mono(10, c: DjPro.off),
+      ),
+    );
+  }
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({
+    required this.title,
+    required this.heading,
+    required this.initial,
+  });
+  final String title, heading, initial;
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _field = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _field.text.trim();
+    Navigator.pop(context, name);
+  }
+
+  @override
+  Widget build(BuildContext context) => _DjDialog(
+    title: widget.title,
+    heading: widget.heading,
+    body: L10n.of(context).djSessionExample,
+    content: TextField(
+      controller: _field,
+      autofocus: true,
+      maxLength: 60,
+      onSubmitted: (_) => _save(),
+      style: DjPro.text(13),
+      cursorColor: DjPro.fg,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: DjPro.strip,
+        counterStyle: DjPro.text(10, c: DjPro.off),
+        enabledBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: DjPro.border),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: DjPro.fg2),
+        ),
+      ),
+    ),
+    actions: [
+      DjFlatButton(
+        label: L10n.of(context).cancel.toUpperCase(),
+        height: 28,
+        muted: true,
+        onTap: () => Navigator.pop(context),
+      ),
+      DjFlatButton(
+        label: L10n.of(context).save.toUpperCase(),
+        height: 28,
+        onTap: _save,
+      ),
+    ],
+  );
 }
 
 // ── Dialogs ───────────────────────────────────────────────────────────────
@@ -415,13 +699,14 @@ class _ReplaceDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _DjDialog(
-    title: 'PLATINE AUDIBLE',
-    heading: 'Remplacer le morceau de la platine ${DjPro.letter(index)} ?',
-    body:
-        '« ${deck?.title ?? 'Le morceau en cours'} » joue en ce moment. Le remplacer par « ${next.title} » coupe la musique sur cette platine.',
+    title: L10n.of(context).djAudibleDeck,
+    heading: L10n.of(context).djReplaceQ(DjPro.letter(index)),
+    body: L10n.of(
+      context,
+    ).djReplaceBody(deck?.title ?? L10n.of(context).djCurrentTrack, next.title),
     actions: [
       DjFlatButton(
-        label: 'ANNULER',
+        label: L10n.of(context).cancel.toUpperCase(),
         height: 28,
         muted: true,
         onTap: () => Navigator.pop(context),
@@ -429,13 +714,13 @@ class _ReplaceDialog extends StatelessWidget {
       Focus(
         autofocus: true,
         child: DjFlatButton(
-          label: 'METTRE EN FILE',
+          label: L10n.of(context).djQueueIt,
           height: 28,
           onTap: () => Navigator.pop(context, 'queue'),
         ),
       ),
       DjFlatButton(
-        label: 'REMPLACER ET COUPER',
+        label: L10n.of(context).djReplaceCut,
         height: 28,
         color: DjPro.destructive,
         onTap: () => Navigator.pop(context, 'replace'),
@@ -465,7 +750,7 @@ class _BpmDialogState extends State<_BpmDialog> {
   void _save() {
     final bpm = double.tryParse(_field.text.trim().replaceAll(',', '.'));
     if (bpm == null || !bpm.isFinite || bpm < 30 || bpm > 300) {
-      setState(() => _error = 'Saisissez un nombre entre 30 et 300.');
+      setState(() => _error = L10n.of(context).djBpmRange);
       return;
     }
     Navigator.pop(context, bpm.toString());
@@ -473,9 +758,9 @@ class _BpmDialogState extends State<_BpmDialog> {
 
   @override
   Widget build(BuildContext context) => _DjDialog(
-    title: 'CORRIGER LE TEMPO',
+    title: L10n.of(context).djFixTempo,
     heading: widget.track.title,
-    body: 'Cette valeur sert aux suggestions. Elle ne synchronise pas les battements.',
+    body: L10n.of(context).djFixTempoBody,
     content: TextField(
       controller: _field,
       autofocus: true,
@@ -484,7 +769,7 @@ class _BpmDialogState extends State<_BpmDialog> {
       style: DjPro.mono(14),
       cursorColor: DjPro.fg,
       decoration: InputDecoration(
-        labelText: 'BPM, de 30 à 300',
+        labelText: L10n.of(context).djBpmField,
         labelStyle: DjPro.text(12, c: DjPro.fg2),
         errorText: _error,
         filled: true,
@@ -499,18 +784,22 @@ class _BpmDialogState extends State<_BpmDialog> {
     ),
     actions: [
       DjFlatButton(
-        label: 'VALEUR ANALYSÉE',
+        label: L10n.of(context).djAnalysedValue,
         height: 28,
         muted: true,
         onTap: () => Navigator.pop(context, 'reset'),
       ),
       DjFlatButton(
-        label: 'ANNULER',
+        label: L10n.of(context).cancel.toUpperCase(),
         height: 28,
         muted: true,
         onTap: () => Navigator.pop(context),
       ),
-      DjFlatButton(label: 'ENREGISTRER', height: 28, onTap: _save),
+      DjFlatButton(
+        label: L10n.of(context).save.toUpperCase(),
+        height: 28,
+        onTap: _save,
+      ),
     ],
   );
 }
@@ -592,7 +881,9 @@ class DjSessionBar extends ConsumerWidget {
       child: ListTile(
         leading: const Icon(Icons.album_outlined),
         title: Text(
-          'DJ familial · ${s.decks[s.lead].track?.title ?? 'Session en pause'}',
+          L10n.of(context).djSessionBar(
+            s.decks[s.lead].track?.title ?? L10n.of(context).djSessionPaused,
+          ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -602,13 +893,13 @@ class DjSessionBar extends ConsumerWidget {
           children: [
             IconButton(
               tooltip: s.playing
-                  ? 'Suspendre la soirée'
-                  : 'Reprendre la soirée',
+                  ? L10n.of(context).djPauseParty
+                  : L10n.of(context).djResumePartyHint,
               onPressed: () => ref.read(djAudioOwnerProvider)?.toggleSession(),
               icon: Icon(s.playing ? Icons.pause : Icons.play_arrow),
             ),
             IconButton(
-              tooltip: 'Terminer la session DJ',
+              tooltip: L10n.of(context).djEndHint,
               onPressed: () =>
                   ref.read(djAudioOwnerProvider.notifier).release(),
               icon: const Icon(Icons.stop),
