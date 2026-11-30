@@ -23,6 +23,14 @@ Validation : 425 tests Flutter, `flutter analyze` sans remarque. Les deux tests 
 
 Installateur non signé Authenticode.
 
+Publication du 2026-11-30, avec l'accord explicite du propriétaire, dans cet ordre :
+1. envoi par morceaux vérifiés ;
+2. fichiers ;
+3. site (sauvegarde `/root/miarina-site-before-0.4.0-20261130-204407.tar.gz`) ;
+4. manifestes stable et bêta en dernier.
+
+`verify-app-update.mjs` a réussi sur les manifestes locaux, puis sur `https://media.miarina.org/updates/{stable,beta}.json` (Windows et Android 0.4.0). En ligne : `/`, `/en/`, licences, confidentialité et `SHA256SUMS-0.4.0` répondent en HTTP 200 ; les liens 0.4.0 sont présents.
+
 ## Windows et Android 0.3.2 — 2026-11-28
 
 Décision 0013 : goûts appris sur l'appareil, lecture aléatoire intelligente, radio d'un titre, suite automatique, mix du moment (matin, après-midi, soir, nuit) et listes suggérées qui s'ouvrent d'abord, rétrospective du mois, recherche tolérante aux fautes, égaliseur par sortie, réveil en musique, widget d'écran d'accueil et Android Auto (Android) ; écoute en ligne avec NewPipeExtractor (Android dans l'app, Windows dans un petit processus Java livré avec un environnement réduit), yt-dlp en secours ; flux YouTube demandés par plages (Android) ; partie chargée sur la barre de lecture ; passage au clip sans coupure. Pas de changement de schéma de la base. Android Stable `org.miarina.media`, versionCode 2014, ARM64, même certificat (`11de8715…6479e1`). **Deux permissions ajoutées** pour le réveil : `SCHEDULE_EXACT_ALARM` (Android 12+ la demande une fois) et `RECEIVE_BOOT_COMPLETED`. L'installateur Windows passe de 113,8 à 131,3 Mio (environnement Java réduit de 29 Mo et bibliothèques de l'écoute en ligne). La 0.3.1 n'a pas été publiée : elle a seulement été installée sur le PC et le téléphone du propriétaire.
