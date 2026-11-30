@@ -338,6 +338,112 @@ class _SearchFieldState extends ConsumerState<SearchField> {
   }
 }
 
+/// The three window buttons on their own, for screens with their own title
+/// bar (DJ familial): [width] × [height] each, [hover] behind the others.
+class WindowControls extends StatefulWidget {
+  const WindowControls({
+    super.key,
+    this.width = 46,
+    this.height = 40,
+    this.hover,
+    this.icon,
+  });
+
+  final double width, height;
+  final Color? hover, icon;
+
+  @override
+  State<WindowControls> createState() => _WindowControlsState();
+}
+
+class _WindowControlsState extends State<WindowControls> {
+  final Window? _window = _TitleBarState._currentWindow();
+  ListenerId? _listener;
+  bool _maximized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final w = _window;
+    if (w == null) return;
+    _maximized = w.isMaximized;
+    _listener = w.addListener((e) {
+      if (!mounted) return;
+      if (e is WindowMaximizedEvent) setState(() => _maximized = true);
+      if (e is WindowRestoredEvent) setState(() => _maximized = w.isMaximized);
+    });
+  }
+
+  @override
+  void dispose() {
+    final id = _listener;
+    if (id != null) _window?.removeListener(id);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // French labels where no translations are loaded (widget tests).
+    final t = Localizations.of<L10n>(context, L10n);
+    final w = _window;
+    Widget button(
+      IconData icon,
+      String label,
+      VoidCallback onTap, {
+      bool close = false,
+      double size = 16,
+    }) => _WindowButton(
+      icon: icon,
+      label: label,
+      onTap: onTap,
+      close: close,
+      iconSize: size,
+      width: widget.width,
+      height: widget.height,
+      hover: widget.hover,
+      color: widget.icon,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        button(
+          PhosphorRegular.minus,
+          t?.windowMinimize ?? 'Réduire',
+          () => w?.minimize(),
+        ),
+        MaximizeButtonArea(
+          child: button(
+            _maximized ? PhosphorRegular.cornersIn : PhosphorRegular.square,
+            _maximized
+                ? t?.windowRestore ?? 'Restaurer'
+                : t?.windowMaximize ?? 'Agrandir',
+            () {
+              if (w == null) return;
+              w.isMaximized ? w.restore() : w.maximize();
+            },
+            size: 13,
+          ),
+        ),
+        button(
+          PhosphorRegular.x,
+          t?.windowClose ?? 'Fermer',
+          // Asks to close like Alt+F4, so the exit guard runs first.
+          () =>
+              ServicesBinding.instance.exitApplication(AppExitType.cancelable),
+          close: true,
+        ),
+      ],
+    );
+  }
+}
+
+/// Double-click on an empty title bar: maximize or restore.
+void toggleWindowMaximize() {
+  final w = _TitleBarState._currentWindow();
+  if (w == null) return;
+  w.isMaximized ? w.restore() : w.maximize();
+}
+
 class _WindowButton extends StatefulWidget {
   const _WindowButton({
     required this.icon,
@@ -345,6 +451,10 @@ class _WindowButton extends StatefulWidget {
     required this.onTap,
     this.close = false,
     this.iconSize = 16,
+    this.width = 46,
+    this.height = 40,
+    this.hover,
+    this.color,
   });
 
   final IconData icon;
@@ -352,6 +462,8 @@ class _WindowButton extends StatefulWidget {
   final VoidCallback onTap;
   final bool close;
   final double iconSize;
+  final double width, height;
+  final Color? hover, color;
 
   @override
   State<_WindowButton> createState() => _WindowButtonState();
@@ -363,7 +475,9 @@ class _WindowButtonState extends State<_WindowButton> {
   @override
   Widget build(BuildContext context) {
     final c = MmColors.of(context);
-    final hoverBg = widget.close ? const Color(0xFFC8423B) : c.surface2;
+    final hoverBg = widget.close
+        ? const Color(0xFFC8423B)
+        : widget.hover ?? c.surface2;
     return Semantics(
       button: true,
       label: widget.label,
@@ -374,14 +488,16 @@ class _WindowButtonState extends State<_WindowButton> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: MmMotion.of(context).hover,
-            width: 46,
-            height: 40,
+            width: widget.width,
+            height: widget.height,
             color: _hover ? hoverBg : Colors.transparent,
             alignment: Alignment.center,
             child: Icon(
               widget.icon,
               size: widget.iconSize,
-              color: _hover && widget.close ? Colors.white : c.muted,
+              color: _hover && widget.close
+                  ? Colors.white
+                  : widget.color ?? c.muted,
             ),
           ),
         ),

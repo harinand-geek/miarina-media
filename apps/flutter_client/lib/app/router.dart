@@ -19,6 +19,7 @@ import '../features/get/get_screens.dart';
 import '../features/health/health_screens.dart';
 import '../features/history/history_screen.dart';
 import '../features/alarm/alarm_screen.dart';
+import '../features/dj/dj_screen.dart';
 import '../features/home/mix_screen.dart';
 import '../features/home/month_recap.dart';
 import '../features/import/welcome_screen.dart';
@@ -46,6 +47,7 @@ abstract final class Routes {
   static const recap = '/listen/recap';
   static const mix = '/listen/mix';
   static const alarm = '/listen/alarm';
+  static const dj = '/listen/dj';
   static const alarmRinging = '/alarm';
   static const search = '/listen/search';
 
@@ -162,6 +164,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             : MobileShell(location: state.uri.path, child: child),
         routes: [
           screen(Routes.listenHome, () => const ListenHomeScreen()),
+          screen(Routes.dj, () => const DjScreen()),
           screen(
             Routes.albums,
             () => const GroupsScreen(kind: GroupKind.album),

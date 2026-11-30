@@ -142,3 +142,18 @@ Maquette : `design/design_handoff_lecture_ecouter/` (direction 3a). Décision : 
 - Données de la 0.1.x : 2 tests Flutter (écran d'erreur : base plus récente, mise à niveau annulée avec sa copie) et 1 test Rust (base neuve, mise à niveau annulée et copie gardée, base plus récente refusée). Vérifié dans l'app réelle compilée sans dossier de test, lancée avec `APPDATA` redirigé vers un dossier de test contenant une base 0.1.11 (schéma 9) de démonstration : copie `backups\miarina-schema9-….db` créée, base au schéma 10, accueil avec reprise, favoris et écoutes repris ; une base au schéma 11 affiche l'écran d'erreur sans rien modifier ; le vrai dossier de données n'a pas changé (date vérifiée sans l'ouvrir). `flutter test` : 170 tests.
 - Mises à jour : 8 tests Rust repris de la 0.1.x (manifeste signé, falsifié, trop gros, adresses étrangères, canaux, taille et empreinte, reprise, versions) et 5 tests Flutter (version de développement ; trouvée, téléchargée, vérifiée puis installée sur un clic seulement ; annulation gardant les octets et perte de réseau expliquée ; canal et téléchargement automatique enregistrés ; annonce 15 s après le lancement et Voir). Défaut trouvé : « Voir » du message cherchait la navigation au-dessus du routeur ; il passe par le routeur. Vérifié dans l'app réelle (version de test se disant 0.2.0, cache redirigé vers un dossier de test) : le manifeste public a été lu et sa signature vérifiée avec la vraie clé, « Vous utilisez la dernière version (0.2.0) », rien téléchargé. `flutter test` : 175 tests.
 - Image d'artiste : 1 test Rust (dossier au nom de l'artiste, image à côté des morceaux d'un seul artiste, dossier d'un autre nom ignoré, dossier partagé par deux artistes ignoré). Vérifié dans l'app réelle sur les données de test (une image du dossier `images_assets` du propriétaire copiée en `artist.png` dans le dossier de test « Nafy (2024) ») : cercle d'Artistes et fond de la fiche.
+# DJ familial — interface v2 (30 novembre 2026)
+
+Maquette : `design/design_handoff_dj_familial/`. Route `/listen/dj`, entrée dans la sidebar Écouter sous Windows ; l’écran prend toute la fenêtre (`DesktopShell`). Modules de `lib/features/dj/` :
+
+| Partie de la maquette | Module |
+|---|---|
+| Barre de titre, bandeau Auto DJ, barre d’état, dialogues « platine audible » et « corriger le tempo », `DjSessionBar` | `dj_screen.dart` |
+| Bande des formes d’onde, vue d’ensemble d’en-tête, horloge d’affichage des positions | `dj_wave_view.dart` |
+| Platine (en-tête, ÉTAT / ANALYSE / REPÈRE / AUTO DJ, jog, transport, tempo) | `dj_deck_view.dart` |
+| Mélangeur (volumes, GÉNÉRAL, FONDU, vumètres, crossfader, ENCHAÎNER) | `dj_mixer_view.dart` |
+| Sources, table des titres, FILE / SUGGESTIONS / HISTORIQUE | `dj_browser_view.dart` |
+| Tokens et commandes (boutons, segments, faders, molettes) | `dj_style.dart` |
+| État, orchestration, cache d’analyse | `dj_controller.dart`, `dj_model.dart`, `dj_analysis.dart` |
+
+Arbitrage de lecture : `features/playback/audio_owner.dart`. Boutons de fenêtre partagés : `WindowControls` dans `features/shell/title_bar.dart`. La barre `DjSessionBar` remplace la barre de lecture ordinaire pendant une session. Couverture et limites : `docs/lots/DJ-familial-implementation.md`.

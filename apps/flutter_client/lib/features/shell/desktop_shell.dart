@@ -14,6 +14,9 @@ import '../now_playing/now_playing_screen.dart';
 import 'playback_bar.dart';
 import 'sidebar.dart';
 import 'title_bar.dart';
+import '../dj/dj_background.dart';
+import '../dj/dj_screen.dart';
+import '../playback/audio_owner.dart';
 
 /// Windows shell: title bar, sidebar, content, playback bar. Only the
 /// content changes between screens; the playback session is shared.
@@ -82,48 +85,60 @@ class DesktopShell extends ConsumerWidget {
         ),
       );
     }
+    final dj = ref.watch(djAudioOwnerProvider) != null;
     final playbar = !watching && location != Routes.focusPlayer && !welcome;
+    final hasBar = dj || playbar;
     // Keyboard shortcuts of the whole window (W-S3), Ctrl K included.
     return MissingSkipListener(
-      child: GlobalShortcuts(
-        // W-C4: the full-screen player alone, the window in full screen.
-        child: watching && ref.watch(videoFullscreenProvider)
-            ? Scaffold(backgroundColor: c.video, body: content)
-            : ToastPlacement(
-                // Above the playback bar (88), in the bottom right corner.
-                bottom: playbar ? 88 + 12 : 16,
-                width: 400,
-                child: Scaffold(
-                  backgroundColor: c.bg,
-                  body: Column(
-                    children: [
-                      TitleBar(
-                        sideWidth: collapsed ? 64 : 232,
-                        location: location,
-                        search: !welcome,
-                      ),
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // Settings brings its own navigation (W-S1…S3).
-                            if (!location.startsWith(Routes.settings) &&
-                                !welcome)
-                              Sidebar(location: location, collapsed: collapsed),
-                            Expanded(child: ClipRect(child: content)),
-                          ],
+      child: DjBackgroundAnalysis(
+        child: GlobalShortcuts(
+          // W-C4: the full-screen player alone, the window in full screen.
+          child: watching && ref.watch(videoFullscreenProvider)
+              ? Scaffold(backgroundColor: c.video, body: content)
+              // DJ familial brings its own title bar and controls (v2).
+              : location == Routes.dj
+              ? Scaffold(backgroundColor: c.sidebar, body: content)
+              : ToastPlacement(
+                  // Above the playback bar (88), centred.
+                  bottom: hasBar ? 88 + 12 : 16,
+                  width: 400,
+                  child: Scaffold(
+                    backgroundColor: c.bg,
+                    body: Column(
+                      children: [
+                        TitleBar(
+                          sideWidth: collapsed ? 64 : 232,
+                          location: location,
+                          search: !welcome,
                         ),
-                      ),
-                      // W-C3 and W-F2 have their own controls.
-                      if (playbar)
-                        const TourTarget(
-                          spot: TourSpot.playbar,
-                          child: PlaybackBar(),
+                        Expanded(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Settings brings its own navigation (W-S1…S3).
+                              if (!location.startsWith(Routes.settings) &&
+                                  !welcome)
+                                Sidebar(
+                                  location: location,
+                                  collapsed: collapsed,
+                                ),
+                              Expanded(child: ClipRect(child: content)),
+                            ],
+                          ),
                         ),
-                    ],
+                        // W-C3 and W-F2 have their own controls.
+                        if (dj)
+                          const DjSessionBar()
+                        else if (playbar)
+                          const TourTarget(
+                            spot: TourSpot.playbar,
+                            child: PlaybackBar(),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+        ),
       ),
     );
   }

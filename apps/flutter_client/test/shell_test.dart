@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ import 'package:miarina_media/features/playback/listen_months.dart';
 import 'package:miarina_media/features/playback/playback.dart';
 import 'package:miarina_media/features/playback/playback_memory.dart';
 import 'package:miarina_media/features/playback/settings_store.dart';
+import 'package:miarina_media/features/shell/sidebar.dart' show Sidebar;
 import 'package:miarina_media/src/rust/api/library.dart';
 
 import 'alarm_test.dart' show FakeAlarm;
@@ -99,13 +101,25 @@ void main() {
       'Films & séries',
       'Vidéos perso',
       'Podcasts & cours',
-      'Livres audio',
       'Réglages',
       'Obtenir',
       'Écouter',
+      if (Platform.isWindows) 'DJ familial',
     ]) {
       expect(find.text(label), findsWidgets, reason: label);
     }
+    // The last entries scroll into a 800 px window.
+    await tester.scrollUntilVisible(
+      find.text('Livres audio'),
+      40,
+      scrollable: find
+          .descendant(
+            of: find.byType(Sidebar),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Livres audio'), findsOneWidget);
     expect(find.text('3 titres'), findsOneWidget);
     expect(find.text('Basse marée'), findsOneWidget);
     expect(find.text('Fichier introuvable · Localiser'), findsOneWidget);

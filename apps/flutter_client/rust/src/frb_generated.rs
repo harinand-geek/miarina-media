@@ -6398,6 +6398,7 @@ impl SseDecode for crate::api::library::LibraryItem {
         let mut var_thumbnail = <Option<String>>::sse_decode(deserializer);
         let mut var_trackNo = <Option<u32>>::sse_decode(deserializer);
         let mut var_plays = <u32>::sse_decode(deserializer);
+        let mut var_genre = <Option<String>>::sse_decode(deserializer);
         return crate::api::library::LibraryItem {
             id: var_id,
             title: var_title,
@@ -6412,6 +6413,7 @@ impl SseDecode for crate::api::library::LibraryItem {
             thumbnail: var_thumbnail,
             track_no: var_trackNo,
             plays: var_plays,
+            genre: var_genre,
         };
     }
 }
@@ -9173,6 +9175,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::library::LibraryItem {
             self.thumbnail.into_into_dart().into_dart(),
             self.track_no.into_into_dart().into_dart(),
             self.plays.into_into_dart().into_dart(),
+            self.genre.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -10928,6 +10931,7 @@ impl SseEncode for crate::api::library::LibraryItem {
         <Option<String>>::sse_encode(self.thumbnail, serializer);
         <Option<u32>>::sse_encode(self.track_no, serializer);
         <u32>::sse_encode(self.plays, serializer);
+        <Option<String>>::sse_encode(self.genre, serializer);
     }
 }
 

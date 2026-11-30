@@ -198,6 +198,13 @@ class Sidebar extends ConsumerWidget {
                   PhosphorFill.queue,
                   count: playlists == null ? null : _group(playlists),
                 ),
+                if (Platform.isWindows)
+                  const _Entry(
+                    Routes.dj,
+                    'DJ familial',
+                    PhosphorRegular.vinylRecord,
+                    PhosphorFill.vinylRecord,
+                  ),
                 _Entry(
                   Routes.favorites,
                   t.navFavorites,

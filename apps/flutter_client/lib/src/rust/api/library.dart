@@ -216,6 +216,10 @@ class LibraryItem {
   /// Plays noted by the player.
   final int plays;
 
+  /// Genre from the file's tags (DJ familial: browse and analyse by
+  /// genre).
+  final String? genre;
+
   const LibraryItem({
     required this.id,
     required this.title,
@@ -230,6 +234,7 @@ class LibraryItem {
     this.thumbnail,
     this.trackNo,
     required this.plays,
+    this.genre,
   });
 
   @override
@@ -246,7 +251,8 @@ class LibraryItem {
       favorite.hashCode ^
       thumbnail.hashCode ^
       trackNo.hashCode ^
-      plays.hashCode;
+      plays.hashCode ^
+      genre.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -265,7 +271,8 @@ class LibraryItem {
           favorite == other.favorite &&
           thumbnail == other.thumbnail &&
           trackNo == other.trackNo &&
-          plays == other.plays;
+          plays == other.plays &&
+          genre == other.genre;
 }
 
 class LibraryPage {

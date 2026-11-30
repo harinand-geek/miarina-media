@@ -1,5 +1,18 @@
 # Miarina Media — Design System (extrait du handoff Claude Design)
 
+## DJ familial — interface v2 (30 novembre 2026)
+
+Maquette en vigueur : `design/design_handoff_dj_familial/` (prototype `DJ familial v2.dc.html`, README, squelette Flutter de référence). Elle remplace l’écran v1 à surfaces arrondies du 29 novembre. L’ergonomie suit celle d’un logiciel DJ (deux platines, mélangeur central, bande de formes d’onde, bibliothèque dense), au branding Miarina ; aucune ressource VirtualDJ n’est utilisée. La forme d’onde défilante prend l’aspect des logiciels DJ (enveloppe symétrique, cœur clair sur les attaques), sans en reprendre les fonctions.
+
+Tokens propres à l’écran : `DjPro` dans `apps/flutter_client/lib/features/dj/dj_style.dart`. Panneaux plats (rayon 0, boutons 2–3 px), séparateurs `#0E0E0E`, surfaces `#0C0C0C` à `#2A2A2A`. Teal `#35C9BD` pour la platine A et corail `#FF7A45` pour la B, jamais pour une sélection (gris `#2A2A2A`/`#3A3A3A`, liseré `#A8A8A8`). Ambre `#E8B04B` et rouge `#F07070` réservés aux exceptions. Quatre niveaux de texte (`#E0E0E0`, `#A8A8A8`, `#8C8C8C`, `#6E6E6E`) plus le blanc des titres. Étiquettes en capitales 9,5–10,5 px, graisse 700, tracking 0,1 em ; Manrope, et JetBrains Mono tabulaire pour BPM, temps et compteurs.
+
+Adaptations documentées :
+- L’écran occupe toute la fenêtre avec sa propre barre de titre (boutons de fenêtre partagés avec la barre de l’application).
+- Sous 1200 × 720 (minimum de la fenêtre : 960 × 640), l’écran garde cette taille et défile plutôt que de se tasser. Les boutons de transport rétrécissent jusqu’à 40 px.
+- Quand la barre de titre manque de place (petite fenêtre, grand texte Windows), elle masque d’abord le nom de session, puis le nom de l’application et la valeur du volume.
+- Avec la réduction des animations du système, la forme d’onde et le jog ne s’animent plus entre deux positions du lecteur.
+- Le sélecteur de session est un libellé tant qu’une seule session existe (sessions nommées à venir).
+
 > Note (2026-11-12) : les anciennes maquettes citées ici (`design/*.dc.html` v1, `design/design_handoff_landing_v3/`) ont été retirées du dépôt sur décision du propriétaire ; elles restent consultables dans l'historique git (`git show 63f712a:design/…`). Les maquettes en vigueur sont `design/design_handoff_windows_v2`, `design_handoff_android_v2` et `design_handoff_splash`.
 
 > Source de vérité : `design/Miarina Media - Design System.dc.html` (v1.0), `design/Miarina Media - Windows.dc.html`, `design/Miarina Media - Android.dc.html`.

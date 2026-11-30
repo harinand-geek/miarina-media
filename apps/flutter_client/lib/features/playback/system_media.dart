@@ -8,6 +8,8 @@ import '../../engine/media_engine.dart';
 import '../../src/rust/api/system_media.dart' as rust;
 import '../../src/rust/frb_generated.dart' show RustLib;
 import 'playback.dart';
+import 'audio_owner.dart';
+import '../dj/dj_controller.dart';
 
 export '../../src/rust/api/system_media.dart' show SystemMediaState;
 
@@ -64,9 +66,27 @@ class SystemMediaSync extends Notifier<void> {
     ref.onDispose(buttons.cancel);
     ref.listen(queueProvider, (_, _) => _sync());
     ref.listen(playbackProvider, (_, _) => _sync());
+    ref.listen(djAudioOwnerProvider, (_, _) => _sync());
+    final djUpdates = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (ref.read(djAudioOwnerProvider) != null) _sync();
+    });
+    ref.onDispose(djUpdates.cancel);
   }
 
   Future<void> _pressed(String button) async {
+    final dj = ref.read(djAudioOwnerProvider);
+    if (dj != null) {
+      switch (button) {
+        case 'play':
+          if (!ref.read(djProvider).playing) await dj.toggleSession();
+        case 'pause' || 'stop':
+          await dj.pauseAll();
+        case 'next':
+          await dj.next();
+      }
+      _sync();
+      return;
+    }
     final queue = ref.read(queueProvider.notifier);
     final engine = ref.read(mediaEngineProvider);
     final playing = engine?.current.isPlaying ?? false;
@@ -89,6 +109,27 @@ class SystemMediaSync extends Notifier<void> {
   void _sync() {
     final api = _api;
     if (api == null) return;
+    if (ref.read(djAudioOwnerProvider) != null) {
+      final dj = ref.read(djProvider);
+      final deck = dj.decks[dj.lead];
+      api.update(
+        rust.SystemMediaState(
+          hasMedia: deck.track != null,
+          playing: dj.playing,
+          isVideo: false,
+          title: deck.track?.title ?? 'DJ familial',
+          artist: deck.track?.artist ?? '',
+          album: 'Miarina Media · DJ familial',
+          artwork: deck.track?.thumbnail,
+          canNext: dj.queue.isNotEmpty || dj.complement,
+          canPrevious: false,
+          positionMs: BigInt.from(deck.snapshot.position.inMilliseconds),
+          durationMs: BigInt.from(deck.snapshot.duration.inMilliseconds),
+        ),
+      );
+      _key = null;
+      return;
+    }
     final q = ref.read(queueProvider);
     final entry = q.current;
     final snap =

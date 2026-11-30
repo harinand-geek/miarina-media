@@ -15,6 +15,7 @@ import '../settings/settings_data.dart';
 import 'playback_memory.dart';
 import 'smart_queue.dart';
 import 'taste.dart';
+import 'audio_owner.dart';
 
 /// One playable entry of the queue, with what the bars display.
 @immutable
@@ -265,6 +266,11 @@ class QueueController extends Notifier<QueueState> {
   }
 
   Future<void> togglePlay() async {
+    final dj = ref.read(djAudioOwnerProvider);
+    if (dj != null) {
+      await dj.toggleSession();
+      return;
+    }
     final engine = _engine;
     if (engine == null) return;
     final s = engine.current;
@@ -327,7 +333,14 @@ class QueueController extends Notifier<QueueState> {
 
   /// « Suivant » by the listener: the track left counts as passed when
   /// little of it was heard (taste.dart).
-  Future<void> next() => _advance(skipped: true);
+  Future<void> next() async {
+    final dj = ref.read(djAudioOwnerProvider);
+    if (dj != null) {
+      await dj.next();
+      return;
+    }
+    await _advance(skipped: true);
+  }
 
   Future<void> _advance({required bool skipped}) async {
     if (state.order.isEmpty) return;
@@ -343,6 +356,7 @@ class QueueController extends Notifier<QueueState> {
 
   /// Back to the start of the track after 3 s, otherwise the previous one.
   Future<void> previous() async {
+    if (ref.read(djAudioOwnerProvider) != null) return;
     final engine = _engine;
     if (engine == null || state.order.isEmpty) return;
     if (engine.current.position > const Duration(seconds: 3) ||
@@ -577,6 +591,7 @@ class QueueController extends Notifier<QueueState> {
     bool skipped = false,
     MediaSource? resolved,
   }) async {
+    await ref.read(djAudioOwnerProvider.notifier).release();
     final entry = state.current;
     final engine = _engine;
     if (entry == null || engine == null) return;
@@ -716,6 +731,7 @@ class QueueController extends Notifier<QueueState> {
   /// file, a sleep timer at the end of the track: nothing is prepared, the
   /// usual end of track decides.
   Future<void> _prepareNext() async {
+    if (ref.read(djAudioOwnerProvider) != null) return;
     final engine = _engine;
     final current = state.current;
     if (engine == null || current == null) return;
@@ -780,6 +796,7 @@ class QueueController extends Notifier<QueueState> {
   }
 
   Future<void> _advanceAfterEnd() async {
+    if (ref.read(djAudioOwnerProvider) != null) return;
     if (ref.read(sleepTimerProvider).endOfTrack) {
       ref.read(sleepTimerProvider.notifier).cancel();
       return;
@@ -805,6 +822,7 @@ class SleepTimerController extends Notifier<SleepTimer> {
   void after(Duration delay) {
     _timer?.cancel();
     _timer = Timer(delay, () {
+      ref.read(djAudioOwnerProvider)?.pauseAll();
       ref.read(mediaEngineProvider)?.pause();
       state = const SleepTimer();
     });

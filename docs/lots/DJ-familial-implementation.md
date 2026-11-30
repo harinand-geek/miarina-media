@@ -1,0 +1,196 @@
+# Module DJ familial — première tranche Windows
+
+Date : 29 novembre 2026. Développement autorisé par le propriétaire après rédaction du cahier des charges.
+
+## Fonctionnement implémenté
+
+Accès depuis Écouter → DJ familial, route `/listen/dj`. Deux lecteurs MPV indépendants, chargement depuis la bibliothèque par glisser-déposer ou menu, lecture/pause, repères, position, volume par platine, tempo manuel ±6 %, crossfader et volume général. Les panneaux reprennent les couleurs teal/corail, fonds neutres, typographies et logo Miarina.
+
+La file permet ajout, retrait et déplacement vers le haut. Auto DJ respecte cet ordre, précharge la platine libre et réalise un fondu ; une option complète la file à partir des suggestions. Les exclusions et les titres déjà joués filtrent les suggestions. La prise de contrôle manuelle désactive l’automatisme. La session DJ suspend le lecteur normal ; une barre dédiée permet de revenir au module après navigation. Lecture/pause, suivant et les raccourcis de volume sont redirigés vers la session.
+
+L’analyse automatique utilise uniquement les fichiers présents dans la bibliothèque. FFmpeg, déjà distribué avec Miarina Windows, décode le signal progressivement. Un isolate Dart calcule une enveloppe, une estimation BPM, sa corrélation et une forme d’onde bornée. Les résultats sont conservés dans la table de réglages SQLite existante avec chemin, taille, date et version d’algorithme. La file, les exclusions et les réglages sont sauvegardés sans reprise sonore automatique.
+
+## Choix de cette tranche
+
+- Aucun binaire, skin ou asset de VirtualDJ n’est incorporé. Son [SDK public](https://virtualdj.com/wiki/developers.html) vise les extensions de VirtualDJ ; Miarina reste autonome.
+- Réutilisation des moteurs MPV plutôt qu’ajout immédiat d’un moteur DSP.
+- Mélange linéaire dont la somme des gains ne dépasse pas le volume général. Il ne fournit pas le niveau constant d’un mélange à puissance constante, mais préserve une marge prévisible sur les sources corrélées.
+- Analyse dans un isolate Dart et persistance via les API SQLite existantes : écart volontaire par rapport au composant Rust et aux tables dédiées proposés. Aucun changement de schéma ni dépendance supplémentaire pour cette tranche.
+
+## Limites explicites
+
+- Windows uniquement ; Android indique l’indisponibilité du moteur DJ.
+- Fondus pilotés côté applicatif, sans synchronisation précise des battements, sans correction automatique de tempo ni grille musicale. L’interface le précise.
+- Estimation BPM initiale entre 60 et 180, sur les trois premières minutes d’enveloppe ; décodage et forme d’onde limités aux trente premières minutes. Confiance issue de corrélation, pas probabilité calibrée sur de la musique réelle.
+- Suspension de l’analyse entre fichiers ; le fichier en cours termine dans son isolate, avec timeout du décodeur à trois minutes.
+- Bibliothèque limitée aux 10 000 premiers titres de cette tranche. Cache sans politique d’éviction dédiée.
+- Une seule session sauvegardée ; noms de sessions et historique détaillé restent à persister.
+- Dépôt depuis l’Explorateur, tonalité, préécoute casque, enregistrement et MIDI non implémentés.
+- Textes DJ en français ; intégration complète aux catalogues de traduction restante.
+- Recette audio sur appareil, interruptions de sortie, mesure de dérive et endurance de quatre heures encore requises avant qualification de production.
+
+## Vérifications
+
+Le probe `apps/flutter_client/tool/dj_analysis_probe.dart` génère un WAV synthétique de 20 secondes à 120 BPM et utilise le FFmpeg de l’installation Miarina : résultat 120 BPM, corrélation 0,9871, 500 barres de forme d’onde. Il ne lit aucune musique personnelle.
+
+Les tests `test/dj_test.dart` couvrent analyse, exclusions, chargement silencieux, priorité audio, bornes de gain, protection d’une platine en lecture, préchargement, annulation d’un démarrage tardif, sauvegarde et disposition desktop/étroite. Le 29 novembre 2026 : **34 tests réussis**, en incluant `system_media_test`, `smart_playback_test`, `shortcuts_test`, `crossfade_engine_test` et `alarm_test`.
+
+Le cahier des charges reste la cible complète ; cette tranche ne doit pas être annoncée comme son achèvement.
+
+## Reprise de session
+
+Les deux morceaux chargés, positions, repères, vitesses, volumes et crossfader sont maintenant conservés. La restauration reste silencieuse : aucun moteur n’ouvre les fichiers tant qu’une commande explicite ne le nécessite. Les données numériques sont bornées et les références à des médias absents sont ignorées. Les positions sont sauvegardées toutes les cinq secondes pendant la lecture et après les commandes significatives ; un arrêt brutal peut perdre les dernières secondes.
+
+Après cette évolution, les **11 tests DJ passent**, notamment la restauration sans lecture, la reprise à la position sauvegardée, les repères, les valeurs invalides et la finalisation d’un fondu avec arrêt de la platine sortante.
+
+## Correction BPM et exclusions
+
+Le menu d’un morceau propose « Corriger le BPM » : valeur entre 30 et 300, saisie décimale avec point ou virgule, indication « BPM corrigé » et retour à la valeur analysée. Les corrections sont persistées séparément dans `dj.bpmOverrides.v1`, restaurées au lancement et utilisées par les suggestions sans écraser les mesures ni autoriser une synchronisation des battements.
+
+Le classement tient compte de la confiance des deux tempos comparés. Les fichiers signalés manquants sont exclus des suggestions. La file automatique filtre les exclusions restaurées ; l’ajout d’un fichier manquant ou d’un titre exclu est refusé avec une explication.
+
+Les **15 tests DJ passent** : validation du formulaire, saisie avec virgule, sauvegarde et restauration des corrections, retour à la mesure initiale, données invalides et exclusions persistées. Analyse statique sans problème. Ces ajouts ne réalisent pas encore la synchronisation rythmique ni le moteur Android.
+
+## Interface v2, étape 1 : forme d’onde fine et battements (30 novembre 2026)
+
+Préparation de la bande de formes d’onde de la maquette `design/design_handoff_dj_familial` (défilement sous un curseur central, à la manière des logiciels DJ). L’aperçu de 512 barres pour tout le morceau était trop grossier pour ce défilement.
+
+- **Forme d’onde fine** : 50 trames par seconde, chacune avec un niveau et un « cœur » clair (contenu aigu et percussif, jamais au-dessus du niveau), sur 30 minutes au plus. Elle est conservée dans un fichier binaire versionné par titre (`%LOCALAPPDATA%\org.miarina.media\dj-waves\<id>.mmdw`, environ 24 Ko pour 4 minutes), écrit de façon atomique avant l’enregistrement de l’analyse. Elle n’est lue que pour les titres affichés (`djWaveProvider`), jamais pour toute la bibliothèque. Le cache est borné à 256 Mo ; les fichiers les plus anciens partent d’abord, et seuls les `.mmdw` de ce dossier sont concernés. Un fichier abîmé ou manquant fait refaire l’analyse du titre.
+- **Battements** : BPM affiné entre deux trames de 10 ms (repliement des attaques sur la période) et position du premier battement estimé (`beatOffset`). Ces traits restent une estimation : ni mesures, ni synchronisation (DJ-07 inchangé).
+- **Version d’analyse 2** dans l’empreinte : la bibliothèque est réanalysée une fois. Les anciens enregistrements sans `beatOffset` restent lisibles.
+
+Vérifié : le probe sur un signal synthétique à 123 BPM, premier battement à 0,21 s, avec le FFmpeg de Miarina, donne 123,00 BPM, un premier battement à 0,207 s et 1 500 trames pour 30 s (3 Ko). **21 tests DJ réussis** (6 nouveaux : affinage du tempo et du premier battement, anciens enregistrements, bornes de la forme d’onde, format de fichier et refus des fichiers abîmés, limite du cache sans toucher aux autres fichiers, écriture avant l’enregistrement, réutilisation et réanalyse d’une forme d’onde perdue ou d’une ancienne version). Tests de lecture, raccourcis, fondu et alarme sans régression (26 réussis), analyse statique sans problème. L’aspect sur de vraies musiques sera jugé à l’étape 2, à l’écran.
+
+## Interface v2, étape 2 : nouvel écran (30 novembre 2026)
+
+L’écran suit la maquette `design/design_handoff_dj_familial` et remplace la v1. Il prend toute la fenêtre avec sa barre de titre :
+- **Barre de titre** : retour à Écouter, session, MANUEL / AUTO DJ, volume général, TOUT SUSPENDRE, TERMINER.
+- **Bande des formes d’onde** : défilement fluide sous le curseur central, forme d’onde fine de l’étape 1, battements estimés, « SYNC OFF ».
+- **Bandeau** : messages, et « REPRENDRE AUTO DJ » après une intervention manuelle.
+- **Platines** : vue d’ensemble cliquable avec le repère, BPM appliqué, temps restant (rouge sous 20 s), ÉTAT, ANALYSE (BPM d’origine ou corrigé, confiance), REPÈRE, AUTO DJ (« Préchargé, entrée dans… », « Sortie dans… »), jog, CUE / lecture / SYNC désactivé avec son explication, tempo ±6 %.
+- **Mélangeur** : volumes A et B, molettes GÉNÉRAL et FONDU, vumètres, crossfader, ENCHAÎNER MAINTENANT.
+- **Navigateur** :
+  - sources : toute la musique, playlists, dossiers ;
+  - avancement de l’analyse, à suspendre, reprendre ou relancer ;
+  - table : recherche, filtres TEMPO PROCHE, NON JOUÉS et ANALYSÉS, énergie relative sur 5, état SUR A / SUR B / EN FILE / JOUÉ / EXCLU / MANQUANT, boutons A, B et + ;
+  - menu du clic droit : charger, mettre en file, corriger le BPM, exclure ;
+  - onglets FILE (dépôt par glisser), SUGGESTIONS et HISTORIQUE.
+- **Barre d’état** : propriétaire audio, lecteur normal, sortie, hors ligne, heure de la dernière sauvegarde.
+
+Contrôleur :
+- `load(…, replace: true)` après confirmation : le dialogue « platine audible » propose ANNULER, METTRE EN FILE ou REMPLACER ET COUPER (§4.2, DJ-03).
+- État `prepared` pour la platine préchargée.
+- `autoSuspended` quand une action manuelle arrête Auto DJ (DJ-12). L’arrêt explicite et la fin de sélection n’affichent pas ce bandeau.
+- `savedAt` pour la barre d’état.
+
+Écarts assumés :
+- Les vumètres indiquent le niveau analysé à la position de lecture multiplié par le gain de la platine. C’est une indication tirée de l’analyse, pas une mesure de la sortie.
+- L’historique affiche les titres joués et ignorés sans heure : l’historique par occurrence est l’étape suivante.
+- Le cadenas du prochain titre, les sessions nommées et la préférence d’affichage de l’analyse restent à faire.
+- La sortie audio affichée est « périphérique par défaut » : le moteur ne donne pas encore son nom.
+
+Correction transverse : les messages (toasts) de l’application restent centrés au-dessus de la barre de lecture. Dans un coin, ils masquaient les boutons des lignes, comme « Convertir » dans les enregistrements récents. Les messages informatifs avec un bouton (enregistrement, capture, conversion, titre manquant) se ferment désormais seuls.
+
+Vérifié : **22 tests DJ réussis**, dont deux tests d’écran :
+- 1440 × 900 et 960 × 640 sans débordement, avec les polices de l’application ;
+- correction du BPM par le menu ;
+- dialogue de la platine audible : mise en file sans couper, puis remplacement ;
+- bandeau de reprise d’Auto DJ.
+
+Suite complète : **402 tests réussis**. Le test de la sidebar fait maintenant défiler la liste jusqu’à « Livres audio », que l’entrée DJ familial pousse sous le bas d’une fenêtre de 800 px. Analyse statique sans problème. Rendus comparés à la maquette, avec des titres fictifs et des formes d’onde synthétiques (`test/tool/dj_shots_test.dart`, variable `MM_DJ_SHOT`).
+
+## Étape 3, première tranche : analyse v3, enchaînements, dossiers (30 novembre 2026)
+
+**Volume pendant les fondus (défaut corrigé).** mpv applique un volume cubique (gain = (volume/100)³). Le mélange envoyait des valeurs linéaires, si bien qu’au milieu d’un fondu chaque platine tombait vers −24 dB. Le contrôleur calcule désormais l’amplitude de chaque platine et la convertit (`djVolumeForGain`). Le fondu est à puissance constante (cos/sin, §9.3) avec une marge de −1,4 dB au milieu, soit au plus 1,2 fois le volume général en amplitude, même pour deux titres identiques. Le lecteur ordinaire (`CrossfadeEngine`) a le même fondu linéaire : il n’est pas modifié dans cette tranche.
+
+**Analyse v3 (version 3 : la bibliothèque est réanalysée une fois).** Une seule passe FFmpeg :
+- `ebur128` donne le volume perçu intégré (LUFS) et le pic vrai ;
+- une copie mono à 8 kHz est séparée en quatre canaux : signal entier, graves < 150 Hz, médiums autour de 800 Hz, aigus > 2,5 kHz ;
+- un seul fil de calcul.
+
+Sont calculés :
+- les attaques par bande (hausses de l’énergie logarithmique, graves d’abord) ;
+- le tempo par autocorrélation entre 50 et 220 BPM, pondérée par une préférence pour 120 BPM sur une octave (moitié et double tranchés) ;
+- le suivi des battements sur tout le morceau par programmation dynamique (Ellis, 2007), qui suit un tempo qui dérive, et la **stabilité** (part des battements à ±5 % de la période) ;
+- le **premier et le dernier son** (40 dB sous le maximum, au-dessus de −60 dBFS) et le **début de la fin** (la moyenne sur 2 s passe sous la moitié de la médiane) ;
+- une **intensité** : volume perçu, attaques par seconde et part de graves.
+
+Les battements suivis sont rangés avec la forme d’onde (format 2 du fichier `.mmdw`) et dessinés dans la bande ; à défaut, la grille régulière.
+
+**Enchaînements.**
+- Chaque platine est ramenée à −14 LUFS, par atténuation seulement : le moteur ne sait pas amplifier.
+- Le repère d’un titre chargé se place sur son premier son, en sautant le silence du début.
+- Auto DJ fait finir le fondu avec le dernier son au lieu de la fin du fichier. Si la fin calme dure plus que le fondu, celui-ci commence au milieu de cette fin (`djMixOutAt`).
+
+**Dossiers et analyse en arrière-plan.**
+- Les sources DJ listent les dossiers suivis par la bibliothèque, avec leur nombre de titres, et marquent « non connecté » un dossier absent, par exemple une clé USB débranchée.
+- « + Ajouter un dossier » reprend le parcours de Réglages : le dossier est suivi, indexé, puis analysé.
+- La **portée** de l’analyse est soit toute la musique, soit un dossier. Les platines et la file passent toujours d’abord.
+- « EN ARRIÈRE-PLAN », actif par défaut : l’analyse démarre seule 45 s après l’ouverture de Miarina, écran DJ ouvert ou non, un fichier à la fois, sans moteur audio ni son.
+- La portée et ce choix sont sauvegardés avec la session.
+
+Vérifié :
+- probe FFmpeg sur 123 BPM : 123,00 BPM, stabilité 1,0, −22,3 LUFS, pic +0,2 dBFS, premier son à 0,21 s, 62 battements en 30 s ;
+- **31 tests DJ réussis** : silences et fin calme, lecture du résumé ebur128, battements sur un tempo de 118 à 124 BPM, préférence de tempo, forme d’onde avec battements et refus des anciens fichiers, point de sortie, égalisation des volumes, appartenance à un dossier, portée de l’analyse, fondu à puissance constante ;
+- **suite complète : 411 tests réussis**, analyse statique sans problème.
+
+**Mesure sur de vraies musiques et recalibrage (version d’analyse 4).** L’outil `tool/dj_corpus_stats.dart` analyse un échantillon d’un dossier et n’affiche que des statistiques, sans nom de fichier. Mesures sur 40 titres de la bibliothèque du propriétaire (D:\HIRA, 475 fichiers), avec le FFmpeg de Miarina.
+
+Version 3 :
+- 19 titres sans tempo, confiance jamais au-dessus de 0,5 ;
+- des tempos peu crédibles ;
+- 3,8 s par titre (médiane).
+
+La corrélation globale était trop stricte sur des attaques brutes et bruitées.
+
+Version 4 :
+- **attaques préparées** : lissées, puis diminuées de leur moyenne locale sur 1 s ;
+- **autocorrélation renforcée par la période double** ;
+- **fiabilité** mesurée sur la grille régulière plutôt que sur les battements suivis, qui choisissent des pics même dans du bruit. Part des attaques sur la grille : 0,063 à 0,070 pour du bruit, 0,76 pour des impulsions nettes, 0,06 à 0,38 sur les vrais titres. Combinée à la stabilité (environ 0,5 pour du bruit, 0,7 à 1,0 sur la musique), sur l’échelle `grille × (0,5 + 0,5 × régularité)`, avec un seuil « fiable » à 0,5 (`djReliableConfidence`).
+
+Résultat sur le même échantillon :
+- un seul titre sans tempo ;
+- confiance médiane de 0,51, soit environ la moitié des titres jugés fiables, les autres enchaînés par un fondu simple ;
+- BPM de 50 à 168 (médiane 92) ;
+- 1,9 s par titre (médiane), soit environ 15 min pour 475 titres en arrière-plan ;
+- volume perçu de −20,5 à −4,7 LUFS, silence de début jusqu’à 6,6 s et de fin jusqu’à 20 s.
+
+Les BPM restent à valider à l’écoute : il n’existe pas de valeur de référence pour ces titres.
+
+## Étape 3, fin : genres, classement des suggestions, sortie sur un battement (30 novembre 2026)
+
+**Genre.** `LibraryItem` porte désormais le genre des étiquettes, déjà enregistré par la bibliothèque (`genre`, pont Rust régénéré avec flutter_rust_bridge 2.13.0). Les sources DJ ont une section GENRES : les 12 plus fréquents, regroupés sans tenir compte des majuscules. La **portée** de la soirée peut être toute la musique, un dossier ou un genre (`genre:<nom>`). Elle limite l’analyse (les platines et la file passent toujours d’abord) et les suggestions.
+
+**Classement des suggestions (§8).** Les règles strictes s’appliquent d’abord : portée, ni manquant, ni exclu, ni chargé, ni en file, ni déjà joué. Vient ensuite une note sur 100 :
+- **tempo, 40 %** : au mieux dans les ±6 % ajustables, en courbe gaussienne ; moitié et double acceptés à 75 % ; une analyse incertaine ramène le critère vers une note neutre au lieu de l’annuler ;
+- **intensité, 25 %** : sur l’intensité mesurée (0–1), en suivant une courbe de soirée, avec une légère montée pour les quatre premiers titres puis une attirance vers 0,7, par petits pas ;
+- **variété, 20 %** : artiste du titre en cours ou des trois derniers joués fortement pénalisé ; même album à moitié ;
+- **préférences, 15 %** : favoris et écoutes.
+
+Les 12 meilleurs candidats regardent un titre plus loin : 15 % de la note vient de la meilleure suite qu’ils laissent possible. La raison affichée reprend les critères qui ont pesé le plus (« 124 BPM, tempo proche, intensité qui monte »). Le calcul est mémorisé tant que ses données ne changent pas. Les poids sont des valeurs de départ, à ajuster à l’écoute. Les niveaux d’intensité de 1 à 5 de la table restent un rang d’affichage : un test a montré qu’un rang exagère des écarts minimes sur une petite bibliothèque, d’où le score sur la valeur mesurée.
+
+**Sortie sur un battement.** Si le tempo est fiable, le début du fondu recule sur le battement qui ouvre un groupe de quatre, compté depuis le premier battement de la musique, au plus huit battements plus tôt (`djSnapMixOut`). Les battements sont lus dans le fichier de forme d’onde au chargement du titre. Rien ne garantit une vraie mesure musicale.
+
+Vérifié : **33 tests DJ réussis**, dont le calage sur un battement et le classement (portée par genre, variété, explications). Suite complète : **413 tests réussis**. Rust et Dart compilent, analyse statique sans problème.
+
+Limites : poids et courbe de soirée non encore réglés à l’écoute ; durée de fondu indépendante du tempo ; tonalité (harmonie) en évolution, comme prévu au cahier des charges.
+
+## Correspondance avec le cahier des charges
+
+| Exigence | État de cette tranche |
+|---|---|
+| DJ-01 à DJ-06 | Parcours Windows et commandes de base implémentés ; recette audio réelle à compléter |
+| DJ-07 | Synchronisation des battements non implémentée |
+| DJ-08 | File réordonnable ; verrouillage explicite du prochain titre restant |
+| DJ-09 | Analyse locale et cache, correction BPM ; annulation immédiate du décodage et éviction du cache restantes |
+| DJ-10 | Suggestions, raisons et corrections manuelles ; calibration sur corpus réel restante |
+| DJ-11, DJ-12, DJ-17 | Auto DJ par fondu, reprise manuelle et pause ; reprise exacte d’une transition suspendue restante |
+| DJ-13 | Ensemble de titres joués ; historique détaillé par occurrence restant |
+| DJ-14 | Exclusions par titre ; exclusions par artiste restantes |
+| DJ-15 | Une session et ses platines restaurées en pause ; sessions nommées restantes |
+| DJ-16 | Arbitrage avec le lecteur normal et commandes système ; recette des routes audio restante |
+| DJ-18 | Traitements locaux sans réseau ; recette hors ligne sur installation complète restante |
+
+Prochains travaux : verrouillage du prochain titre, exclusions par artiste, sessions nommées et historique par occurrence, puis qualification du moteur audio avant synchronisation et adaptation Android. La matrice du cahier des charges demeure la référence de recette finale.
+
+Compilation Windows Release réussie : `apps/flutter_client/build/windows/x64/runner/Release/miarina_media.exe`. Les huit tests DJ ont été rejoués avec succès après ajout du contrôle de bibliothèque remplie et de défilement. L’analyse statique des fichiers modifiés ne signale pas de problème. L’exécutable produit n’a pas été installé à la place de la version personnelle ; les outils FFmpeg doivent être présents dans le dossier `tools` du paquet distribué pour l’analyse BPM.

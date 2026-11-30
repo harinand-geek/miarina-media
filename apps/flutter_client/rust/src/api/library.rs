@@ -21,6 +21,9 @@ pub struct LibraryItem {
     pub track_no: Option<u32>,
     /// Plays noted by the player.
     pub plays: u32,
+    /// Genre from the file's tags (DJ familial: browse and analyse by
+    /// genre).
+    pub genre: Option<String>,
 }
 
 /// One album or artist of the music library.
@@ -110,6 +113,7 @@ pub(crate) fn item(m: MediaRecord) -> LibraryItem {
         thumbnail: m.thumbnail,
         track_no: m.track_no,
         plays: m.play_count,
+        genre: m.genre,
     }
 }
 

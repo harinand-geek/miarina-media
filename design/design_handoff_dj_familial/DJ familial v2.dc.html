@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;background:#141414;color:#E0E0E0;font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+a{color:#5FE0D5;text-decoration:none}a:hover{color:#35C9BD}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #35C9BD;outline-offset:1px}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#191919}::-webkit-scrollbar-thumb{background:#3A3A3A}
+</style>
+</helmet>
+<div style="min-width:1360px;height:100vh;min-height:860px;display:flex;flex-direction:column;background:#141414;overflow:hidden" data-screen-label="DJ familial v2">
+
+<div style="height:34px;flex:none;display:flex;align-items:center;gap:10px;padding-left:10px;background:#101010;border-bottom:1px solid #000">
+  <svg width="20" height="20" viewBox="0 0 32 32" style="flex:none"><rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#101820" stroke="#3A4D5E" stroke-width="1"></rect><path d="M13 9.5v13l10-6.5z" fill="#FF7A45"></path><rect x="6" y="10.5" width="4" height="2.5" rx="1.25" fill="#35C9BD"></rect><rect x="4" y="14.75" width="6" height="2.5" rx="1.25" fill="#35C9BD"></rect><rect x="6" y="19" width="4" height="2.5" rx="1.25" fill="#35C9BD"></rect></svg>
+  <span style="font-size:12.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap">MIARINA <span style="color:#8C8C8C;font-weight:600">DJ FAMILIAL</span></span>
+  <button title="Retour à Écouter" style="flex:none;height:24px;padding:0 10px;border-radius:3px;border:1px solid #333;background:#1C1C1C;color:#A8A8A8;font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:4px" style-hover="background:#262626;color:#FFFFFF">‹ ÉCOUTER</button>
+  <span style="font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#8C8C8C;margin-left:6px">SESSION</span>
+  <button style="flex:none;height:24px;min-width:210px;padding:0 6px 0 10px;border-radius:3px;border:1px solid #333;background:#1C1C1C;color:#E0E0E0;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px" style-hover="background:#262626">Anniversaire de Mamie<span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1;color:#8C8C8C">expand_more</span></button>
+  <div style="flex:1"></div>
+  <div style="flex:none;display:flex;border:1px solid #333;border-radius:3px;overflow:hidden" role="radiogroup" aria-label="Mode de la soirée">
+    <button onClick="{{ setManual }}" style="height:24px;padding:0 14px;border:none;font-size:11px;font-weight:700;letter-spacing:.05em;background:{{ manualBg }};color:{{ manualFg }}">MANUEL</button>
+    <button onClick="{{ setAuto }}" style="height:24px;padding:0 14px;border:none;border-left:1px solid #333;font-size:11px;font-weight:700;letter-spacing:.05em;background:{{ autoBg }};color:{{ autoFg }}">AUTO DJ</button>
+  </div>
+  <div style="flex:1"></div>
+  <div style="flex:none;display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;border:1px solid #2A2A2A;border-radius:3px;background:#181818" title="Volume général">
+    <span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1;color:#8C8C8C">volume_up</span>
+    <div onPointerDown="{{ masterH.down }}" onPointerMove="{{ masterH.move }}" role="slider" tabindex="0" aria-label="Volume général" aria-valuenow="{{ master }}" style="position:relative;width:110px;height:16px;cursor:ew-resize;touch-action:none">
+      <div style="position:absolute;left:0;right:0;top:7px;height:2px;background:#333"></div>
+      <div style="position:absolute;left:0;top:7px;height:2px;width:{{ master }}%;background:#A8A8A8"></div>
+      <div style="position:absolute;top:1px;left:{{ master }}%;width:8px;height:14px;margin-left:-4px;border-radius:2px;background:#E0E0E0;border:1px solid #111"></div>
+    </div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#A8A8A8;width:22px;text-align:right">{{ master }}</span>
+  </div>
+  <button onClick="{{ pauseAll }}" title="Pause générale (Ctrl P)" style="flex:none;height:24px;padding:0 10px;border-radius:3px;border:1px solid #333;background:#1C1C1C;color:#E0E0E0;font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:4px" style-hover="background:#262626">TOUT SUSPENDRE</button>
+  <button style="flex:none;height:24px;padding:0 10px;border-radius:3px;border:1px solid #333;background:#1C1C1C;color:#A8A8A8;font-size:11px;font-weight:700;letter-spacing:.04em" style-hover="background:#262626;color:#FFFFFF">TERMINER</button>
+  <div style="flex:none;display:flex;height:34px">
+    <div style="width:42px;display:flex;align-items:center;justify-content:center;color:#8C8C8C;font-family:'Material Symbols Rounded';font-size:17px" style-hover="background:#222">remove</div>
+    <div style="width:42px;display:flex;align-items:center;justify-content:center;color:#8C8C8C;font-family:'Material Symbols Rounded';font-size:15px" style-hover="background:#222">crop_square</div>
+    <div style="width:42px;display:flex;align-items:center;justify-content:center;color:#8C8C8C;font-family:'Material Symbols Rounded';font-size:17px" style-hover="background:#C8423B;color:#FFFFFF">close</div>
+  </div>
+</div>
+
+<sc-if value="{{ showStrip }}" hint-placeholder-val="{{ true }}">
+<div style="flex:none;position:relative;height:128px;background:#0C0C0C;border-bottom:1px solid #000;overflow:hidden" aria-hidden="true">
+  <sc-for list="{{ strips }}" as="s" hint-placeholder-count="2">
+    <div style="position:relative;height:64px;display:flex;align-items:stretch">
+      <sc-for list="{{ s.bars }}" as="b" hint-placeholder-count="0">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+          <div style="flex:1;display:flex;align-items:center;justify-content:center">
+            <div style="width:100%;height:{{ b.h }}%;background:{{ s.dim }};display:flex;align-items:center;opacity:{{ b.o }}"><div style="width:100%;height:{{ b.c }}%;background:{{ s.hi }}"></div></div>
+          </div>
+          <div style="height:6px;display:flex;justify-content:center"><div style="width:1px;height:{{ b.t }}px;background:#5A5A5A"></div></div>
+        </div>
+      </sc-for>
+      <div style="position:absolute;left:6px;top:4px;padding:1px 5px;background:rgba(12,12,12,.85);font-family:'JetBrains Mono',monospace;font-size:10px;color:#A8A8A8">{{ s.key }}  {{ s.label }}</div>
+    </div>
+  </sc-for>
+  <div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:#FFFFFF"></div>
+  <div style="position:absolute;right:8px;bottom:4px;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#6E6E6E">SYNC OFF</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ message }}" hint-placeholder-val="{{ false }}">
+  <div style="flex:none;display:flex;align-items:center;gap:10px;height:28px;padding:0 12px;background:#2B2616;border-bottom:1px solid #4A3F1F;font-size:11.5px;font-weight:700;color:#E0E0E0">
+    <span style="font-size:10.5px;font-weight:700;color:#E8B04B">AUTO DJ</span>
+    <span style="flex:1">{{ message }}</span>
+    <button onClick="{{ resumeAuto }}" style="height:20px;padding:0 8px;border-radius:2px;border:1px solid #4A3F1F;background:transparent;color:#E8B04B;font-size:10.5px;font-weight:700;letter-spacing:.04em">REPRENDRE AUTO DJ</button>
+    <button onClick="{{ dismiss }}" aria-label="Fermer" style="width:20px;height:20px;border:none;background:transparent;color:#A8A8A8;font-family:'Material Symbols Rounded';font-size:15px">close</button>
+  </div>
+</sc-if>
+
+<div style="flex:none;display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);background:#1E1E1E;border-bottom:1px solid #000">
+  <sc-for list="{{ deckA }}" as="d" hint-placeholder-count="1">
+    <div onDragOver="{{ d.onDragOver }}" onDragLeave="{{ d.onDragLeave }}" onDrop="{{ d.onDrop }}" aria-label="{{ d.aria }}" style="display:flex;flex-direction:column;min-width:0;outline:2px solid {{ d.dropLine }};outline-offset:-2px">
+      <div style="display:flex;flex-direction:{{ d.dir }};height:58px;background:#181818;border-bottom:1px solid #0E0E0E">
+        <div style="width:24px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:{{ d.tabBg }};color:{{ d.tabFg }}">{{ d.key }}</div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px">
+          <div style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:{{ d.align }}"><span style="color:#A8A8A8;font-weight:600">{{ d.artist }}</span><span style="color:#6E6E6E"> – </span><span style="font-weight:700;color:#FFFFFF">{{ d.title }}</span></div>
+          <div onClick="{{ d.seek }}" title="Cliquer pour se positionner" style="position:relative;height:18px;display:flex;align-items:center;background:#0E0E0E;cursor:pointer">
+            <sc-for list="{{ d.overview }}" as="b" hint-placeholder-count="0">
+              <div style="flex:1;min-width:0;height:{{ b.h }}%;background:{{ d.color }};opacity:{{ b.o }}"></div>
+            </sc-for>
+            <div style="position:absolute;top:-1px;bottom:-1px;left:{{ d.progress }}%;width:2px;background:#FFFFFF"></div>
+            <div style="position:absolute;top:0;left:{{ d.cuePct }}%;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid #E8B04B"></div>
+          </div>
+        </div>
+        <div style="width:150px;flex:none;display:grid;grid-template-rows:1fr 1fr;border-left:1px solid #0E0E0E;border-right:1px solid #0E0E0E">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid #0E0E0E">
+            <span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">BPM</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:{{ d.strong }}">{{ d.applied }}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 10px">
+            <span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">RESTANT</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:{{ d.remainColor }}">{{ d.remaining }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1;display:flex;flex-direction:{{ d.dir }};gap:0;padding:12px 10px 12px">
+        <div style="width:192px;flex:none;display:flex;flex-direction:column;gap:12px;padding:0 4px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1;height:1px;background:#333"></div><span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">ÉTAT</span><div style="flex:1;height:1px;background:#333"></div></div>
+            <div style="display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:3px;background:#161616;border:1px solid #2A2A2A">
+              <span style="width:8px;height:8px;border-radius:50%;background:{{ d.stateFg }}"></span>
+              <span style="font-size:11px;font-weight:700;white-space:nowrap;color:{{ d.stateFg }}">{{ d.stateLabel }}</span>
+              <span style="flex:1"></span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#8C8C8C">{{ d.elapsed }}/{{ d.total }}</span>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1;height:1px;background:#333"></div><span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">ANALYSE</span><div style="flex:1;height:1px;background:#333"></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div style="height:40px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700">{{ d.orig }}</span>
+                <span style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">BPM ORIGINAL</span>
+              </div>
+              <div style="height:40px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <span style="font-size:12px;font-weight:700;color:{{ d.confColor }}">{{ d.confShort }}</span>
+                <span style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">CONFIANCE</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1;height:1px;background:#333"></div><span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">REPÈRE</span><div style="flex:1;height:1px;background:#333"></div></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:5px">
+              <button onClick="{{ d.setCue }}" disabled="{{ d.empty }}" title="Mémoriser la position actuelle" style="height:30px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;padding:0;white-space:nowrap;font-size:10px;font-weight:700" style-hover="background:#333">MÉMORISER</button>
+              <button onClick="{{ d.cue }}" disabled="{{ d.empty }}" title="Revenir au repère sans lancer la lecture" style="height:30px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;padding:0;white-space:nowrap;font-size:10px;font-weight:700" style-hover="background:#333">RAPPELER</button>
+              <div style="height:30px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#E8B04B">{{ d.cueText }}</div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1;height:1px;background:#333"></div><span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">AUTO DJ</span><div style="flex:1;height:1px;background:#333"></div></div>
+            <div style="min-height:28px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#A8A8A8;line-height:1.35">
+              <span style="width:6px;height:6px;flex:none;background:{{ d.autoColor }}"></span>{{ d.autoText }}
+            </div>
+          </div>
+        </div>
+
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;overflow:hidden">
+          <sc-if value="{{ showPlatters }}" hint-placeholder-val="{{ true }}">
+            <div style="position:relative;width:216px;height:216px;flex:none;border-radius:50%;background:conic-gradient({{ d.color }} {{ d.ringDeg }}deg,#2A2A2A 0);padding:3px">
+              <div style="position:relative;width:100%;height:100%;border-radius:50%;background:#0D0D0D">
+                <div style="position:absolute;inset:6px;border-radius:50%;background:repeating-conic-gradient(#4A4A4A 0deg 1.2deg,transparent 1.2deg 5deg)"></div>
+                <div style="position:absolute;inset:16px;border-radius:50%;background:#111111;box-shadow:inset 0 0 0 1px #262626"></div>
+                <div style="position:absolute;inset:16px;border-radius:50%;transform:rotate({{ d.rot }}deg)">
+                  <div style="position:absolute;inset:8px;border-radius:50%;background:repeating-radial-gradient(circle,#161616 0 2px,#1B1B1B 2px 4px)"></div>
+                  <div style="position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:{{ d.subtle }};box-shadow:inset 0 0 0 1px #0A0A0A;display:flex;align-items:center;justify-content:center">
+                    <div style="width:8px;height:8px;border-radius:50%;background:#0A0A0A;box-shadow:0 0 0 2px #2A2A2A"></div>
+                  </div>
+                  <div style="position:absolute;left:50%;top:2px;width:4px;height:18px;margin-left:-2px;border-radius:1px;background:#FFFFFF"></div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+          <div style="display:flex;gap:8px">
+            <button onClick="{{ d.cue }}" disabled="{{ d.empty }}" title="Revenir au repère" style="width:70px;height:38px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-size:12px;font-weight:700;letter-spacing:.06em" style-hover="background:#333">CUE</button>
+            <button onClick="{{ d.toggle }}" disabled="{{ d.empty }}" aria-label="{{ d.playLabel }} platine {{ d.key }}" style="width:70px;height:38px;border-radius:3px;border:1px solid {{ d.playBorder }};background:{{ d.playBg }};color:{{ d.playFg }};display:flex;align-items:center;justify-content:center" style-hover="filter:brightness(1.15)">
+              <span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;font-variation-settings:'FILL' 1">{{ d.playIcon }}</span>
+            </button>
+            <button disabled="true" title="Synchronisation rythmique indisponible : moteur non qualifié (DJ-07)" style="position:relative;width:70px;height:38px;border-radius:3px;border:1px solid #2E2E2E;background:#1A1A1A;color:#5E5E5E;font-size:12px;font-weight:700;letter-spacing:.06em;cursor:not-allowed">SYNC<span style="position:absolute;top:-6px;right:-4px;width:14px;height:14px;border-radius:2px;background:#E8B04B;color:#1A1204;font-size:10px;font-weight:700;line-height:14px">!</span></button>
+          </div>
+        </div>
+
+        <div style="width:62px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px">
+          <span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">TEMPO</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#E0E0E0">{{ d.tempoText }}</span>
+          <div onPointerDown="{{ d.tempoH.down }}" onPointerMove="{{ d.tempoH.move }}" role="slider" tabindex="0" aria-label="Tempo platine {{ d.key }}" aria-valuenow="{{ d.tempoText }}" style="position:relative;flex:1;width:44px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;cursor:ns-resize;touch-action:none">
+            <div style="position:absolute;top:10px;bottom:10px;left:50%;width:3px;margin-left:-1.5px;background:#050505"></div>
+            <div style="position:absolute;top:50%;left:8px;right:8px;height:1px;background:#5A5A5A"></div>
+            <div style="position:absolute;left:5px;right:5px;top:{{ d.tempoTop }}%;height:22px;margin-top:-11px;border-radius:2px;background:linear-gradient(#4A4A4A,#2E2E2E);border:1px solid #111;display:flex;align-items:center;justify-content:center"><div style="width:16px;height:2px;background:#E0E0E0"></div></div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#8C8C8C">±6 %</span>
+          <button onClick="{{ d.resetTempo }}" title="Tempo d’origine" style="width:44px;height:22px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-size:10px;font-weight:700" style-hover="background:#333">0 %</button>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+
+  <div style="display:flex;flex-direction:column;background:#232323;border-left:1px solid #0E0E0E;border-right:1px solid #0E0E0E">
+    <div style="height:30px;display:flex;align-items:center;justify-content:center;gap:8px;background:#1A1A1A;border-bottom:1px solid #0E0E0E;font-size:10.5px;font-weight:700;letter-spacing:.1em;color:{{ mixTitleColor }}">{{ mixTitle }}</div>
+    <div style="flex:1;display:grid;grid-template-columns:62px 1fr 62px;gap:8px;padding:12px 10px 8px">
+      <sc-for list="{{ chanA }}" as="ch" hint-placeholder-count="1">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">VOL {{ ch.key }}</span>
+          <div onPointerDown="{{ ch.h.down }}" onPointerMove="{{ ch.h.move }}" role="slider" tabindex="0" aria-label="Volume platine {{ ch.key }}" aria-valuenow="{{ ch.vol }}" style="position:relative;flex:1;width:46px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;cursor:ns-resize;touch-action:none">
+            <div style="position:absolute;top:12px;bottom:12px;left:50%;width:3px;margin-left:-1.5px;background:#050505"></div>
+            <div style="position:absolute;bottom:12px;left:50%;width:3px;margin-left:-1.5px;height:{{ ch.fill }}%;background:{{ ch.color }}"></div>
+            <div style="position:absolute;left:5px;right:5px;top:{{ ch.top }}%;height:20px;margin-top:-10px;border-radius:2px;background:linear-gradient(#4A4A4A,#2E2E2E);border:1px solid #111;display:flex;align-items:center;justify-content:center"><div style="width:16px;height:2px;background:#E0E0E0"></div></div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#E0E0E0">{{ ch.vol }}</span>
+        </div>
+      </sc-for>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 6px;border-radius:3px;background:#1C1C1C;border:1px solid #2A2A2A">
+        <div style="display:flex;gap:18px;padding-top:6px">
+          <sc-for list="{{ knobs }}" as="k" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div onPointerDown="{{ k.h.down }}" onPointerMove="{{ k.h.move }}" role="slider" tabindex="0" aria-label="{{ k.label }}" aria-valuenow="{{ k.value }}" style="position:relative;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4A4A4A,#262626 70%);border:1px solid #0E0E0E;box-shadow:0 0 0 3px #1A1A1A,0 0 0 4px #333;cursor:ns-resize;touch-action:none">
+                <div style="position:absolute;inset:0;transform:rotate({{ k.deg }}deg)"><div style="position:absolute;left:50%;top:4px;width:2px;height:13px;margin-left:-1px;background:#E0E0E0"></div></div>
+              </div>
+              <span style="font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8C8C8C;margin-top:4px">{{ k.label }}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#E0E0E0">{{ k.value }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="flex:1;display:flex;gap:10px;align-items:stretch;padding:4px 0">
+          <sc-for list="{{ meters }}" as="m" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div style="flex:1;width:10px;display:flex;flex-direction:column-reverse;gap:2px">
+                <sc-for list="{{ m.seg }}" as="sg" hint-placeholder-count="0"><div style="flex:1;min-height:2px;background:{{ sg.c }}"></div></sc-for>
+              </div>
+              <span style="font-size:9.5px;font-weight:700;color:#8C8C8C">{{ m.key }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <sc-for list="{{ chanB }}" as="ch" hint-placeholder-count="1">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">VOL {{ ch.key }}</span>
+          <div onPointerDown="{{ ch.h.down }}" onPointerMove="{{ ch.h.move }}" role="slider" tabindex="0" aria-label="Volume platine {{ ch.key }}" aria-valuenow="{{ ch.vol }}" style="position:relative;flex:1;width:46px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;cursor:ns-resize;touch-action:none">
+            <div style="position:absolute;top:12px;bottom:12px;left:50%;width:3px;margin-left:-1.5px;background:#050505"></div>
+            <div style="position:absolute;bottom:12px;left:50%;width:3px;margin-left:-1.5px;height:{{ ch.fill }}%;background:{{ ch.color }}"></div>
+            <div style="position:absolute;left:5px;right:5px;top:{{ ch.top }}%;height:20px;margin-top:-10px;border-radius:2px;background:linear-gradient(#4A4A4A,#2E2E2E);border:1px solid #111;display:flex;align-items:center;justify-content:center"><div style="width:16px;height:2px;background:#E0E0E0"></div></div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#E0E0E0">{{ ch.vol }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="padding:0 10px 10px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px;height:38px;padding:0 8px;border-radius:3px;background:#161616;border:1px solid #2A2A2A">
+        <span style="font-size:11px;font-weight:700;color:#5FE0D5">A</span>
+        <div onPointerDown="{{ cfH.down }}" onPointerMove="{{ cfH.move }}" role="slider" tabindex="0" aria-label="Crossfader, A {{ cfA }} pour cent, B {{ cfB }} pour cent" style="position:relative;flex:1;height:28px;cursor:ew-resize;touch-action:none">
+          <div style="position:absolute;left:0;right:0;top:12px;height:4px;background:#050505"></div>
+          <div style="position:absolute;left:0;width:50%;top:12px;height:4px;background:#35C9BD;opacity:{{ cfOpA }}"></div>
+          <div style="position:absolute;right:0;width:50%;top:12px;height:4px;background:#FF7A45;opacity:{{ cfOpB }}"></div>
+          <div style="position:absolute;left:50%;top:6px;width:1px;height:16px;background:#5A5A5A"></div>
+          <div style="position:absolute;top:1px;left:{{ cfPct }}%;width:20px;height:26px;margin-left:-10px;border-radius:2px;background:linear-gradient(90deg,#4A4A4A,#2E2E2E);border:1px solid #111;display:flex;justify-content:center;align-items:center"><div style="width:2px;height:16px;background:#E0E0E0"></div></div>
+        </div>
+        <span style="font-size:11px;font-weight:700;color:#FF9166">B</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:#8C8C8C"><span>A {{ cfA }} %</span><span>{{ transText }}</span><span>B {{ cfB }} %</span></div>
+      <button onClick="{{ next }}" disabled="{{ transitioning }}" style="height:28px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-size:11px;font-weight:700;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:6px" style-hover="background:#333">ENCHAÎNER MAINTENANT</button>
+    </div>
+  </div>
+
+  <sc-for list="{{ deckB }}" as="d" hint-placeholder-count="1">
+    <div onDragOver="{{ d.onDragOver }}" onDragLeave="{{ d.onDragLeave }}" onDrop="{{ d.onDrop }}" aria-label="{{ d.aria }}" style="display:flex;flex-direction:column;min-width:0;outline:2px solid {{ d.dropLine }};outline-offset:-2px">
+      <div style="display:flex;flex-direction:{{ d.dir }};height:58px;background:#181818;border-bottom:1px solid #0E0E0E">
+        <div style="width:24px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:{{ d.tabBg }};color:{{ d.tabFg }}">{{ d.key }}</div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px">
+          <div style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:{{ d.align }}"><span style="color:#A8A8A8;font-weight:600">{{ d.artist }}</span><span style="color:#6E6E6E"> – </span><span style="font-weight:700;color:#FFFFFF">{{ d.title }}</span></div>
+          <div onClick="{{ d.seek }}" title="Cliquer pour se positionner" style="position:relative;height:18px;display:flex;align-items:center;background:#0E0E0E;cursor:pointer">
+            <sc-for list="{{ d.overview }}" as="b" hint-placeholder-count="0">
+              <div style="flex:1;min-width:0;height:{{ b.h }}%;background:{{ d.color }};opacity:{{ b.o }}"></div>
+            </sc-for>
+            <div style="position:absolute;top:-1px;bottom:-1px;left:{{ d.progress }}%;width:2px;background:#FFFFFF"></div>
+            <div style="position:absolute;top:0;left:{{ d.cuePct }}%;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid #E8B04B"></div>
+          </div>
+        </div>
+        <div style="width:150px;flex:none;display:grid;grid-template-rows:1fr 1fr;border-left:1px solid #0E0E0E;border-right:1px solid #0E0E0E">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid #0E0E0E">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:{{ d.strong }}">{{ d.applied }}</span>
+            <span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">BPM</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 10px">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:{{ d.remainColor }}">{{ d.remaining }}</span>
+            <span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">RESTANT</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1;display:flex;flex-direction:{{ d.dir }};gap:0;padding:12px 10px 12px">
+        <div style="width:192px;flex:none;display:flex;flex-direction:column;gap:12px;padding:0 4px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1;height:1px;background:#333"></div><span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">ÉTAT</span><div style="flex:1;height:1px;background:#333"></div></div>
+            <div style="display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:3px;background:#161616;border:1px solid #2A2A2A">
+              <span style="width:8px;height:8px;border-radius:50%;background:{{ d.stateFg }}"></span>
+              <span style="font-size:11px;font-weight:700;white-space:nowrap;color:{{ d.stateFg }}">{{ d.stateLabel }}</span>
+              <span style="flex:1"></span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#8C8C8C">{{ d.elapsed }}/{{ d.total }}</span>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1;height:1px;background:#333"></div><span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">ANALYSE</span><div style="flex:1;height:1px;background:#333"></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div style="height:40px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700">{{ d.orig }}</span>
+                <span style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">BPM ORIGINAL</span>
+              </div>
+              <div style="height:40px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <span style="font-size:12px;font-weight:700;color:{{ d.confColor }}">{{ d.confShort }}</span>
+                <span style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">CONFIANCE</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1;height:1px;background:#333"></div><span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">REPÈRE</span><div style="flex:1;height:1px;background:#333"></div></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:5px">
+              <button onClick="{{ d.setCue }}" disabled="{{ d.empty }}" title="Mémoriser la position actuelle" style="height:30px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;padding:0;white-space:nowrap;font-size:10px;font-weight:700" style-hover="background:#333">MÉMORISER</button>
+              <button onClick="{{ d.cue }}" disabled="{{ d.empty }}" title="Revenir au repère sans lancer la lecture" style="height:30px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;padding:0;white-space:nowrap;font-size:10px;font-weight:700" style-hover="background:#333">RAPPELER</button>
+              <div style="height:30px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#E8B04B">{{ d.cueText }}</div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1;height:1px;background:#333"></div><span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">AUTO DJ</span><div style="flex:1;height:1px;background:#333"></div></div>
+            <div style="min-height:28px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#A8A8A8;line-height:1.35">
+              <span style="width:6px;height:6px;flex:none;background:{{ d.autoColor }}"></span>{{ d.autoText }}
+            </div>
+          </div>
+        </div>
+
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;overflow:hidden">
+          <sc-if value="{{ showPlatters }}" hint-placeholder-val="{{ true }}">
+            <div style="position:relative;width:216px;height:216px;flex:none;border-radius:50%;background:conic-gradient({{ d.color }} {{ d.ringDeg }}deg,#2A2A2A 0);padding:3px">
+              <div style="position:relative;width:100%;height:100%;border-radius:50%;background:#0D0D0D">
+                <div style="position:absolute;inset:6px;border-radius:50%;background:repeating-conic-gradient(#4A4A4A 0deg 1.2deg,transparent 1.2deg 5deg)"></div>
+                <div style="position:absolute;inset:16px;border-radius:50%;background:#111111;box-shadow:inset 0 0 0 1px #262626"></div>
+                <div style="position:absolute;inset:16px;border-radius:50%;transform:rotate({{ d.rot }}deg)">
+                  <div style="position:absolute;inset:8px;border-radius:50%;background:repeating-radial-gradient(circle,#161616 0 2px,#1B1B1B 2px 4px)"></div>
+                  <div style="position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:{{ d.subtle }};box-shadow:inset 0 0 0 1px #0A0A0A;display:flex;align-items:center;justify-content:center">
+                    <div style="width:8px;height:8px;border-radius:50%;background:#0A0A0A;box-shadow:0 0 0 2px #2A2A2A"></div>
+                  </div>
+                  <div style="position:absolute;left:50%;top:2px;width:4px;height:18px;margin-left:-2px;border-radius:1px;background:#FFFFFF"></div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+          <div style="display:flex;gap:8px">
+            <button onClick="{{ d.cue }}" disabled="{{ d.empty }}" title="Revenir au repère" style="width:70px;height:38px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-size:12px;font-weight:700;letter-spacing:.06em" style-hover="background:#333">CUE</button>
+            <button onClick="{{ d.toggle }}" disabled="{{ d.empty }}" aria-label="{{ d.playLabel }} platine {{ d.key }}" style="width:70px;height:38px;border-radius:3px;border:1px solid {{ d.playBorder }};background:{{ d.playBg }};color:{{ d.playFg }};display:flex;align-items:center;justify-content:center" style-hover="filter:brightness(1.15)">
+              <span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;font-variation-settings:'FILL' 1">{{ d.playIcon }}</span>
+            </button>
+            <button disabled="true" title="Synchronisation rythmique indisponible : moteur non qualifié (DJ-07)" style="position:relative;width:70px;height:38px;border-radius:3px;border:1px solid #2E2E2E;background:#1A1A1A;color:#5E5E5E;font-size:12px;font-weight:700;letter-spacing:.06em;cursor:not-allowed">SYNC<span style="position:absolute;top:-6px;right:-4px;width:14px;height:14px;border-radius:2px;background:#E8B04B;color:#1A1204;font-size:10px;font-weight:700;line-height:14px">!</span></button>
+          </div>
+        </div>
+
+        <div style="width:62px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px">
+          <span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">TEMPO</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#E0E0E0">{{ d.tempoText }}</span>
+          <div onPointerDown="{{ d.tempoH.down }}" onPointerMove="{{ d.tempoH.move }}" role="slider" tabindex="0" aria-label="Tempo platine {{ d.key }}" aria-valuenow="{{ d.tempoText }}" style="position:relative;flex:1;width:44px;border-radius:3px;background:#161616;border:1px solid #2A2A2A;cursor:ns-resize;touch-action:none">
+            <div style="position:absolute;top:10px;bottom:10px;left:50%;width:3px;margin-left:-1.5px;background:#050505"></div>
+            <div style="position:absolute;top:50%;left:8px;right:8px;height:1px;background:#5A5A5A"></div>
+            <div style="position:absolute;left:5px;right:5px;top:{{ d.tempoTop }}%;height:22px;margin-top:-11px;border-radius:2px;background:linear-gradient(#4A4A4A,#2E2E2E);border:1px solid #111;display:flex;align-items:center;justify-content:center"><div style="width:16px;height:2px;background:#E0E0E0"></div></div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#8C8C8C">±6 %</span>
+          <button onClick="{{ d.resetTempo }}" title="Tempo d’origine" style="width:44px;height:22px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-size:10px;font-weight:700" style-hover="background:#333">0 %</button>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+
+<div style="flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 360px;background:#191919">
+  <div style="display:flex;flex-direction:column;min-height:0;border-right:1px solid #0E0E0E">
+    <div style="flex:1;overflow:auto;padding:6px 0">
+      <sc-for list="{{ sources }}" as="src" hint-placeholder-count="6">
+        <sc-if value="{{ src.head }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#6E6E6E;padding:10px 12px 4px">{{ src.label }}</div>
+        </sc-if>
+        <sc-if value="{{ src.item }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ src.pick }}" style="display:flex;align-items:center;gap:8px;height:26px;padding:0 12px;font-size:12px;font-weight:600;cursor:pointer;background:{{ src.bg }};color:{{ src.fg }};border-left:2px solid {{ src.line }}" style-hover="background:#222">
+            
+            <span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ src.label }}</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6E6E6E">{{ src.count }}</span>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+    <div style="padding:8px 10px;border-top:1px solid #0E0E0E;background:#161616">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">ANALYSE LOCALE</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#A8A8A8">{{ analysed }}/248</span>
+      </div>
+      <div style="height:3px;background:#2A2A2A;margin:6px 0" role="progressbar" aria-valuenow="{{ analysedPct }}" aria-label="Analyse locale"><div style="height:3px;width:{{ analysedPct }}%;background:{{ analysisColor }}"></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:10.5px;color:#8C8C8C">{{ analysisLabel }}</span>
+        <button onClick="{{ toggleAnalysis }}" style="height:20px;padding:0 8px;border-radius:2px;border:1px solid #333;background:#222;color:#E0E0E0;font-size:10px;font-weight:700;letter-spacing:.04em" style-hover="background:#2A2A2A">{{ analysisBtn }}</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;min-height:0">
+    <div style="flex:none;display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;background:#1E1E1E;border-bottom:1px solid #0E0E0E">
+      <div style="width:280px;display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:2px;background:#111;border:1px solid #333">
+        <span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1;color:#8C8C8C">search</span>
+        <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="Rechercher titre ou artiste" aria-label="Rechercher dans la bibliothèque" style="flex:1;min-width:0;border:none;outline:none;background:transparent;color:#E0E0E0;font-family:inherit;font-size:12px">
+      </div>
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+        <button onClick="{{ f.toggle }}" style="height:24px;padding:0 10px;border-radius:2px;font-size:10.5px;font-weight:700;letter-spacing:.04em;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</button>
+      </sc-for>
+      <div style="flex:1"></div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6E6E6E">{{ rowCount }} titres</span>
+    </div>
+    <div style="flex:none;display:grid;grid-template-columns:22px minmax(0,1.4fr) minmax(0,1fr) 56px 104px 62px 48px 84px 98px;align-items:center;gap:8px;height:24px;padding:0 10px;background:#232323;border-bottom:1px solid #0E0E0E;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">
+      <span></span><span>TITRE</span><span>ARTISTE</span><span style="text-align:right">BPM</span><span style="padding-left:12px">ANALYSE</span><span>ÉNERGIE</span><span style="text-align:right">DURÉE</span><span>ÉTAT</span><span style="text-align:right">CHARGER</span>
+    </div>
+    <div style="flex:1;overflow:auto">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+        <div draggable="true" onDragStart="{{ r.onDragStart }}" onDragEnd="{{ r.onDragEnd }}" style="display:grid;grid-template-columns:22px minmax(0,1.4fr) minmax(0,1fr) 56px 104px 62px 48px 84px 98px;align-items:center;gap:8px;height:28px;padding:0 10px;font-size:12px;background:{{ r.bg }};opacity:{{ r.op }};cursor:grab" style-hover="background:#2A2A2A">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6E6E6E;text-align:right">{{ r.n }}</span>
+          <span style="font-weight:700;color:#E0E0E0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</span>
+          <span style="color:#A8A8A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.artist }}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;text-align:right;color:{{ r.bpmColor }}">{{ r.bpm }}</span>
+          <div style="display:flex;align-items:center;gap:6px;padding-left:12px;min-width:0" title="Analyse : {{ r.confLabel }}">
+            <sc-if value="{{ r.showBars }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:flex-end;gap:2px;height:12px"><sc-for list="{{ r.bars }}" as="cb" hint-placeholder-count="0"><span style="width:4px;height:{{ cb.h }}px;background:{{ cb.c }}"></span></sc-for></div>
+            </sc-if>
+            <sc-if value="{{ r.showText }}" hint-placeholder-val="{{ true }}">
+              <span style="font-size:11px;font-weight:600;white-space:nowrap;color:{{ r.confColor }}">{{ r.confText }}</span>
+            </sc-if>
+          </div>
+          <div style="display:flex;gap:2px" aria-label="Énergie {{ r.energy }} sur 5">
+            <sc-for list="{{ r.dots }}" as="dt" hint-placeholder-count="0"><span style="width:8px;height:8px;background:{{ dt.c }}"></span></sc-for>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#A8A8A8;text-align:right">{{ r.dur }}</span>
+          <span style="font-size:10.5px;font-weight:700;letter-spacing:.04em;color:{{ r.tagFg }}">{{ r.tag }}</span>
+          <div style="display:flex;justify-content:flex-end;gap:3px">
+            <button onClick="{{ r.loadA }}" title="Charger sur A" style="width:28px;height:20px;border-radius:2px;border:1px solid #3A3A3A;background:#262626;color:#5FE0D5;font-size:10.5px;font-weight:700" style-hover="background:#333">A</button>
+            <button onClick="{{ r.loadB }}" title="Charger sur B" style="width:28px;height:20px;border-radius:2px;border:1px solid #3A3A3A;background:#262626;color:#FF9166;font-size:10.5px;font-weight:700" style-hover="background:#333">B</button>
+            <button onClick="{{ r.enqueue }}" title="Ajouter à la file" aria-label="Ajouter à la file" style="width:28px;height:20px;border-radius:2px;border:1px solid #3A3A3A;background:#262626;color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:15px;line-height:1" style-hover="background:#333">add</button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;min-height:0;border-left:1px solid #0E0E0E">
+    <div style="flex:none;display:flex;height:34px;background:#1E1E1E;border-bottom:1px solid #0E0E0E" role="tablist">
+      <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
+        <button onClick="{{ tb.pick }}" role="tab" style="flex:1;border:none;border-right:1px solid #0E0E0E;font-size:10.5px;font-weight:700;letter-spacing:.06em;background:{{ tb.bg }};color:{{ tb.fg }};box-shadow:inset 0 -2px 0 {{ tb.line }}">{{ tb.label }}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ tabQueue }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:none;display:flex;gap:0;margin:8px;border:1px solid #333;border-radius:2px;overflow:hidden">
+        <button onClick="{{ policyRespect }}" style="flex:1;height:24px;border:none;font-size:10.5px;font-weight:700;letter-spacing:.03em;background:{{ respectBg }};color:{{ respectFg }}">RESPECTER MA FILE</button>
+        <button onClick="{{ policyComplete }}" style="flex:1;height:24px;border:none;border-left:1px solid #333;font-size:10.5px;font-weight:700;letter-spacing:.03em;background:{{ completeBg }};color:{{ completeFg }}">COMPLÉTER AUTO</button>
+      </div>
+      <div style="flex:1;overflow:auto">
+        <sc-if value="{{ queueEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:24px 12px;text-align:center;color:#8C8C8C;font-size:12px">File vide. Ajoutez les morceaux de la soirée.</div>
+        </sc-if>
+        <sc-for list="{{ queue }}" as="q" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 10px;background:{{ q.bg }};border-left:2px solid {{ q.line }};border-bottom:1px solid #222">
+            <span style="width:16px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#8C8C8C">{{ q.n }}</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ q.title }}</div>
+              <div style="font-size:10.5px;color:#8C8C8C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ q.sub }}</div>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#A8A8A8;width:34px;text-align:right">{{ q.bpm }}</span>
+            <sc-if value="{{ q.first }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ toggleLock }}" title="{{ lockTitle }}" aria-label="{{ lockTitle }}" style="width:24px;height:24px;border:none;background:transparent;font-family:'Material Symbols Rounded';font-size:16px;color:{{ lockColor }}">{{ lockIcon }}</button>
+            </sc-if>
+            <button onClick="{{ q.up }}" disabled="{{ q.first }}" aria-label="Monter dans la file" style="width:24px;height:24px;border:none;background:transparent;color:#8C8C8C;font-family:'Material Symbols Rounded';font-size:16px;opacity:{{ q.upOp }}" style-hover="color:#FFFFFF">arrow_upward</button>
+            <button onClick="{{ q.remove }}" aria-label="Retirer de la file" style="width:24px;height:24px;border:none;background:transparent;color:#8C8C8C;font-family:'Material Symbols Rounded';font-size:16px" style-hover="color:#F07070">close</button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ tabSugg }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:none;display:flex;justify-content:space-between;padding:6px 10px;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C;border-bottom:1px solid #222"><span>RÉFÉRENCE</span><span style="font-family:'JetBrains Mono',monospace;letter-spacing:0;color:#A8A8A8">{{ suggHead }}</span></div>
+      <div style="flex:1;overflow:auto">
+        <sc-for list="{{ suggestions }}" as="sg" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px 4px 10px;border-bottom:1px solid #222" style-hover="background:#222">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;width:30px;color:{{ sg.color }}">{{ sg.bpm }}</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sg.title }}</div>
+              <div style="font-size:10.5px;color:#8C8C8C;line-height:1.35">{{ sg.reason }}</div>
+            </div>
+            <button onClick="{{ sg.add }}" aria-label="Ajouter cette suggestion" style="width:28px;height:22px;border-radius:2px;border:1px solid #3A3A3A;background:#262626;color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:15px;line-height:1" style-hover="background:#333">add</button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ tabHist }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;overflow:auto">
+        <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-bottom:1px solid #222">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6E6E6E;width:36px">{{ h.at }}</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ h.title }}</div>
+              <div style="font-size:10.5px;color:#8C8C8C">{{ h.sub }}</div>
+            </div>
+            <span style="font-size:10px;font-weight:700;letter-spacing:.04em;color:{{ h.fg }}">{{ h.status }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <button onClick="{{ resetHistory }}" style="flex:none;height:28px;border:none;border-top:1px solid #0E0E0E;background:#1E1E1E;color:#A8A8A8;font-size:10.5px;font-weight:700;letter-spacing:.04em" style-hover="color:#FFFFFF">RÉINITIALISER HISTORIQUE ET EXCLUSIONS</button>
+    </sc-if>
+  </div>
+</div>
+
+<div style="flex:none;height:22px;display:flex;align-items:center;gap:16px;padding:0 10px;background:#101010;border-top:1px solid #000;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6E6E6E">
+  <span>AUDIO : SESSION DJ</span><span style="width:1px;height:10px;background:#2A2A2A"></span>
+  <span>LECTEUR NORMAL : SUSPENDU</span><span style="width:1px;height:10px;background:#2A2A2A"></span>
+  <span>SORTIE : HAUT-PARLEURS</span><span style="width:1px;height:10px;background:#2A2A2A"></span>
+  <span>HORS LIGNE : OK</span>
+  <div style="flex:1"></div>
+  <span>SAUVEGARDE {{ savedAt }}</span>
+</div>
+
+<sc-if value="{{ dialog }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:20">
+    <div role="dialog" aria-modal="true" style="width:440px;border-radius:4px;background:#232323;border:1px solid #3A3A3A;box-shadow:0 24px 64px rgba(0,0,0,.5)">
+      <div style="height:32px;display:flex;align-items:center;padding:0 14px;background:#1A1A1A;border-bottom:1px solid #0E0E0E;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#E8B04B">PLATINE AUDIBLE</div>
+      <div style="padding:16px 16px 0">
+        <div style="font-size:15px;font-weight:700">{{ dialogTitle }}</div>
+        <div style="font-size:12.5px;color:#A8A8A8;line-height:1.5;margin-top:6px">{{ dialogBody }}</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:6px;padding:16px">
+        <button onClick="{{ cancelDialog }}" style="height:30px;padding:0 12px;border-radius:3px;border:1px solid #3A3A3A;background:transparent;color:#A8A8A8;font-size:11px;font-weight:700;letter-spacing:.04em">ANNULER</button>
+        <button onClick="{{ dialogQueue }}" autoFocus="true" style="height:30px;padding:0 12px;border-radius:3px;border:1px solid #3A3A3A;background:#2E2E2E;color:#E0E0E0;font-size:11px;font-weight:700;letter-spacing:.04em">METTRE EN FILE</button>
+        <button onClick="{{ dialogReplace }}" style="height:30px;padding:0 12px;border-radius:3px;border:none;background:#E05A5A;color:#FFFFFF;font-size:11px;font-weight:700;letter-spacing:.04em">REMPLACER ET COUPER</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;analysisStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Neutre&quot;,&quot;Barres&quot;,&quot;Exceptions seulement&quot;],&quot;default&quot;:&quot;Neutre&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Bibliothèque&quot;},&quot;showStrip&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Affichage&quot;},&quot;showPlatters&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Affichage&quot;},&quot;autoStart&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Démo&quot;}}">
+const TRACKS = [
+  { id: 1, t: 'Rivotra mahery', a: 'Nosy Be Collective', bpm: 120, conf: 'ok', dur: 245, e: 3 },
+  { id: 2, t: 'Soleil de dimanche', a: 'Les Cousins Ravel', bpm: 122, conf: 'ok', dur: 214, e: 4 },
+  { id: 3, t: 'Mora mora', a: 'Tsiky Band', bpm: 118, conf: 'ok', dur: 198, e: 3 },
+  { id: 4, t: 'La valse de Mamie', a: 'Orchestre du Village', bpm: 92, conf: 'unsure', dur: 187, e: 2 },
+  { id: 5, t: 'Danse des lampions', a: 'Fanfare Lumière', bpm: 124, conf: 'ok', dur: 231, e: 5 },
+  { id: 6, t: 'Tonga soa', a: 'Mahery & Fils', bpm: 126, conf: 'ok', dur: 202, e: 4 },
+  { id: 7, t: 'Petit bal du samedi', a: 'Les Cousins Ravel', bpm: 116, conf: 'ok', dur: 223, e: 3 },
+  { id: 8, t: 'Salegy an-dakana', a: 'Ambanja Groove', bpm: 132, conf: 'ok', dur: 256, e: 5 },
+  { id: 9, t: 'Comptine électrique', a: 'Kids Disco Club', bpm: null, conf: 'wait', dur: 176, e: 0 },
+  { id: 10, t: 'Lambada des copains', a: 'Tropic Family', bpm: 119, conf: 'unsure', dur: 240, e: 4 },
+  { id: 11, t: 'Chanson pour Lova', a: 'Hery R.', bpm: null, conf: 'err', dur: 205, e: 0 },
+  { id: 12, t: 'Feu de camp', a: 'Les Scouts Unis', bpm: 110, conf: 'ok', dur: 191, e: 2 },
+  { id: 13, t: 'Mariage à Antsirabe', a: 'Fanfare Lumière', bpm: 121, conf: 'ok', dur: 219, e: 4 },
+  { id: 14, t: 'Les copains d’abord (reprise)', a: 'Tonton Jo', bpm: 64, conf: 'unsure', dur: 172, e: 1 },
+];
+const T = id => TRACKS.find(t => t.id === id);
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmt1 = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
+const noise = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+const env = (tr, t) => {
+  if (t < 0 || t > tr.dur) return 0;
+  let e = Math.min(1, t / 10, (tr.dur - t) / 12);
+  const br = tr.dur * 0.55;
+  if (t > br && t < br + 14) e *= 0.45;
+  return Math.max(0.05, e);
+};
+const CONF = {
+  ok: { label: 'Fiable', icon: 'check_circle', color: '#5FE0D5' },
+  unsure: { label: 'Incertain', icon: 'help', color: '#E8B04B' },
+  wait: { label: 'En attente', icon: 'schedule', color: '#A8A8A8' },
+  err: { label: 'Indisponible', icon: 'error', color: '#F07070' },
+};
+const DECKC = [
+  { key: 'A', color: '#35C9BD', strong: '#5FE0D5', subtle: '#1F3A3C', ink: '#062320', dim: '#1D6E68', hi: '#7FEAE1' },
+  { key: 'B', color: '#FF7A45', strong: '#FF9166', subtle: '#3A2620', ink: '#1F0C03', dim: '#8A3F22', hi: '#FFB591' },
+];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+class Component extends DCLogic {
+  state = {
+    decks: [
+      { id: 1, pos: 214, playing: true, cue: 0, tempo: 0, vol: 90, prepared: false },
+      { id: 2, pos: 6, playing: false, cue: 6, tempo: 0, vol: 90, prepared: true },
+    ],
+    cf: 0, master: 80, auto: null, fade: 8, trans: null,
+    queue: [5, 6, 3, 13], locked: true, policy: 'respect',
+    played: [7, 12], excluded: [],
+    hist: [
+      { id: 12, at: '20:41', status: 'played', deck: 'A' },
+      { id: 4, at: '20:44', status: 'skipped', deck: 'B' },
+      { id: 7, at: '20:45', status: 'played', deck: 'B' },
+      { id: 11, at: '20:49', status: 'error', deck: 'A' },
+      { id: 1, at: '20:49', status: 'playing', deck: 'A' },
+    ],
+    tab: 'queue', search: '', source: 'all', filters: { near: false, fresh: false, analysed: false },
+    dragOver: -1, dialog: null, message: null, analysing: true, analysed: 186, tick: 0, saved: '20:52',
+  };
+
+  componentDidMount() {
+    if (this.state.auto === null) this.setState({ auto: this.props.autoStart ?? true });
+    this.iv = setInterval(() => this.tick(0.15), 150);
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+  clock() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+  // Pointer helpers: vertical/horizontal faders (absolute) and knobs (relative drag)
+  fader(axis, set) {
+    const apply = e => { const r = e.currentTarget.getBoundingClientRect(); const v = axis === 'v' ? 1 - (e.clientY - r.top - 12) / (r.height - 24) : (e.clientX - r.left) / r.width; set(clamp(v, 0, 1)); };
+    return { down: e => { e.currentTarget.setPointerCapture(e.pointerId); apply(e); }, move: e => { if (e.buttons & 1) apply(e); } };
+  }
+  knob(get, set) {
+    return {
+      down: e => { e.currentTarget.setPointerCapture(e.pointerId); this.kd = { y: e.clientY, v: get() }; },
+      move: e => { if ((e.buttons & 1) && this.kd) set(clamp(this.kd.v + (this.kd.y - e.clientY) / 160, 0, 1)); },
+    };
+  }
+
+  tick(dt) {
+    this.setState(s => {
+      const decks = s.decks.map(d => ({ ...d }));
+      let { cf, trans, queue, hist, played } = s;
+      const tick = s.tick + 1;
+      decks.forEach(d => {
+        if (d.playing && d.id) { d.pos += dt * (1 + d.tempo / 1000); const tr = T(d.id); if (d.pos >= tr.dur) { d.pos = tr.dur; d.playing = false; } }
+      });
+      const lead = cf < 0.5 ? 0 : 1, other = 1 - lead;
+      if (s.auto && !trans && decks[lead].playing && decks[other].id) {
+        const rem = T(decks[lead].id).dur - decks[lead].pos;
+        if (rem <= s.fade) { trans = { from: lead, to: other, el: 0 }; decks[other].playing = true; decks[other].prepared = false; }
+      }
+      if (trans) {
+        trans = { ...trans, el: trans.el + dt };
+        const x = Math.min(1, trans.el / s.fade);
+        cf = trans.from === 0 ? x : 1 - x;
+        if (x >= 1) {
+          const out = decks[trans.from];
+          played = [...played, out.id];
+          hist = hist.map(h => h.status === 'playing' ? { ...h, status: 'played' } : h).concat([{ id: decks[trans.to].id, at: this.clock(), status: 'playing', deck: DECKC[trans.to].key }]);
+          let nextId = queue[0];
+          if (!nextId && s.policy === 'complete') { const sg = this.suggest({ ...s, decks, played, cf })[0]; nextId = sg && sg.id; }
+          else queue = queue.slice(1);
+          decks[trans.from] = nextId ? { id: nextId, pos: 0, playing: false, cue: 0, tempo: 0, vol: out.vol, prepared: true } : { ...out, playing: false, id: null, pos: 0, prepared: false };
+          trans = null;
+        }
+      }
+      let analysed = s.analysed;
+      if (s.analysing && tick % 14 === 0 && analysed < 248) analysed++;
+      return { decks, cf, trans, queue, hist, played, tick, analysed };
+    });
+  }
+
+  suggest(s) {
+    const lead = s.decks[s.cf < 0.5 ? 0 : 1];
+    const lt = T(lead.id || 1);
+    const cur = lt.bpm || 120;
+    const busy = new Set([...s.queue, ...s.decks.map(d => d.id), ...s.played, ...s.excluded]);
+    return TRACKS.filter(t => !busy.has(t.id) && t.conf !== 'err').map(t => {
+      if (!t.bpm) return { ...t, score: 99, reason: 'Tempo inconnu, analyse en attente' };
+      const r = Math.min(Math.abs(t.bpm - cur), Math.abs(t.bpm * 2 - cur) + 4, Math.abs(t.bpm / 2 - cur) + 4);
+      const en = Math.abs((t.e || 3) - lt.e) <= 1 ? 'énergie similaire' : (t.e > lt.e ? 'plus énergique' : 'plus calme');
+      const unsure = t.conf === 'unsure' ? ', tempo incertain' : '';
+      return { ...t, score: r + (t.conf === 'unsure' ? 6 : 0), reason: `Tempo ${r <= 4 ? 'proche' : 'écart ' + Math.round(r)}, ${en}, jamais joué${unsure}` };
+    }).sort((a, b) => a.score - b.score);
+  }
+
+  confView(conf) {
+    const mode = this.props.analysisStyle ?? 'Neutre';
+    const lvl = { ok: 3, unsure: 1, wait: 0, err: 0 }[conf];
+    const alert = conf === 'unsure' ? '#E8B04B' : conf === 'err' ? '#F07070' : null;
+    const word = { ok: 'Fiable', unsure: 'Incertain', wait: 'En attente', err: 'Indisponible' }[conf];
+    const bars = [5, 8, 12].map((hh, k) => ({ h: hh, c: k < lvl ? (alert || '#A8A8A8') : conf === 'err' ? '#5A2A2A' : '#333333' }));
+    if (mode === 'Barres') return { showBars: true, showText: conf !== 'ok', bars, confText: word, confColor: alert || '#8C8C8C' };
+    if (mode === 'Exceptions seulement') return { showBars: false, showText: conf !== 'ok', bars, confText: word, confColor: alert || '#6E6E6E' };
+    return { showBars: false, showText: true, bars, confText: word, confColor: alert || (conf === 'ok' ? '#8C8C8C' : '#6E6E6E') };
+  }
+
+  suspend(msg) { if (this.state.auto) this.setState({ auto: false, trans: null, message: msg }); }
+  setDeck(i, patch) { this.setState(s => ({ decks: s.decks.map((d, j) => j === i ? { ...d, ...patch } : d) })); }
+  audible(i) { const s = this.state, d = s.decks[i]; const g = i === 0 ? 1 - s.cf : s.cf; return d.playing && g > 0.05 && d.vol > 0; }
+
+  load(i, id) {
+    const tr = T(id);
+    if (tr.conf === 'err') { this.setState({ message: `« ${tr.t} » ne peut pas être lu : format non décodable.` }); return; }
+    if (this.audible(i)) { this.setState({ dialog: { deck: i, id } }); return; }
+    this.setDeck(i, { id, pos: 0, cue: 0, playing: false, tempo: 0, prepared: false });
+    if (this.state.trans) this.suspend('Auto DJ suspendu : une platine a été rechargée pendant la transition.');
+  }
+  enqueue(id) {
+    const tr = T(id);
+    if (tr.conf === 'err') { this.setState({ message: `« ${tr.t} » est indisponible : il n’a pas été ajouté.` }); return; }
+    this.setState(s => s.queue.includes(id) ? null : { queue: [...s.queue, id], tab: 'queue' });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const showStrip = this.props.showStrip ?? true;
+    const showPlatters = this.props.showPlatters ?? true;
+    const gains = [1 - s.cf, s.cf];
+    const lead = s.cf < 0.5 ? 0 : 1;
+    const leadT = s.decks[lead].id ? T(s.decks[lead].id) : null;
+    const remLead = leadT ? leadT.dur - s.decks[lead].pos : 0;
+    const auto = !!s.auto;
+
+    const deck = i => {
+      const d = s.decks[i], c = DECKC[i], tr = d.id ? T(d.id) : null;
+      const conf = tr ? CONF[tr.conf] : CONF.wait;
+      const audible = d.playing && gains[i] > 0.05;
+      let st = { l: 'VIDE', fg: '#6E6E6E' };
+      if (tr) st = { l: 'CHARGÉ', fg: '#A8A8A8' };
+      if (tr && d.prepared) st = { l: 'PRÉPARATION', fg: '#E8B04B' };
+      if (d.playing && !audible) st = { l: 'LECTURE MUETTE', fg: '#A8A8A8' };
+      if (audible) st = { l: 'AUDIBLE', fg: c.strong };
+      if (tr && tr.conf === 'err') st = { l: 'EN ERREUR', fg: '#F07070' };
+      const rem = tr ? tr.dur - d.pos : 0;
+      const overview = [];
+      if (tr && tr.conf !== 'wait') for (let k = 0; k < 150; k++) { const t = (k + 0.5) / 150 * tr.dur; overview.push({ h: Math.round(15 + 85 * env(tr, t) * (0.5 + 0.5 * noise(tr.id, Math.floor(t * 1.5)))), o: t <= d.pos ? 0.45 : 1 }); }
+      const prog = tr ? d.pos / tr.dur : 0;
+      const ratio = 1 + d.tempo / 1000;
+      let autoText = 'Manuel', autoIcon = '', autoColor = '#4A4A4A';
+      if (auto && tr) {
+        if (s.trans && s.trans.to === i) { autoText = `Entrée, fondu ${s.fade} s`; autoIcon = 'trending_up'; autoColor = c.strong; }
+        else if (s.trans && s.trans.from === i) { autoText = 'Sortie en cours'; autoIcon = 'trending_down'; autoColor = '#A8A8A8'; }
+        else if (i === lead) { autoText = `Sortie dans ${fmt(Math.max(0, rem - s.fade))}`; autoIcon = 'schedule'; autoColor = '#A8A8A8'; }
+        else { autoText = `Préchargé, entrée dans ${fmt(Math.max(0, remLead - s.fade))}`; autoIcon = 'auto_awesome'; autoColor = '#5FE0D5'; }
+      } else if (auto) { autoText = 'Attente du prochain titre'; autoIcon = 'hourglass_empty'; }
+      return {
+        ...c, dir: i === 0 ? 'row' : 'row-reverse', align: i === 0 ? 'left' : 'right',
+        aria: `Platine ${c.key} : déposez un morceau ici`,
+        dropLine: s.dragOver === i ? c.color : 'transparent',
+        tabBg: audible ? c.color : '#2A2A2A', tabFg: audible ? c.ink : '#A8A8A8',
+        title: tr ? tr.t : 'Platine vide', artist: tr ? tr.a : 'Glissez un morceau',
+        empty: !tr,
+        orig: tr && tr.bpm ? tr.bpm.toFixed(1) : '—',
+        applied: tr && tr.bpm ? (tr.bpm * ratio).toFixed(2) : '—.—',
+        confShort: tr ? conf.label.toUpperCase() : '—', confColor: !tr ? '#6E6E6E' : tr.conf === 'ok' ? '#E0E0E0' : conf.color,
+        stateLabel: st.l, stateFg: st.fg,
+        remaining: tr ? fmt1(rem) : '0:00.0',
+        remainColor: tr && d.playing && rem < 20 ? '#F07070' : '#E0E0E0',
+        elapsed: fmt(d.pos), total: tr ? fmt(tr.dur) : '0:00',
+        tempoText: (d.tempo >= 0 ? '+' : '') + (d.tempo / 10).toFixed(1) + '%',
+        tempoTop: ((60 - d.tempo) / 120 * 84 + 8).toFixed(1),
+        cueText: fmt(d.cue),
+        playIcon: d.playing ? 'pause' : 'play_arrow', playLabel: d.playing ? 'Pause' : 'Lecture',
+        playBg: d.playing ? c.color : '#2A2A2A', playFg: d.playing ? c.ink : c.strong, playBorder: d.playing ? c.color : '#3A3A3A',
+        rot: Math.round(d.pos * 198) % 360, ringDeg: (prog * 360).toFixed(1),
+        overview, progress: (prog * 100).toFixed(2), cuePct: tr ? (d.cue / tr.dur * 100).toFixed(2) : 0,
+        autoText, autoIcon, autoColor,
+        toggle: () => { if (!tr) return; if (s.trans) this.suspend('Auto DJ suspendu : vous avez repris la main sur une platine.'); this.setDeck(i, { playing: !d.playing, prepared: false }); },
+        cue: () => { if (!tr) return; this.setDeck(i, { pos: d.cue, playing: false }); if (s.auto && i === lead) this.suspend('Auto DJ suspendu : la position de la platine audible a changé.'); },
+        setCue: () => this.setDeck(i, { cue: d.pos }),
+        tempoH: this.fader('v', v => { if (tr) this.setDeck(i, { tempo: Math.round((v * 120 - 60)) }); }),
+        resetTempo: () => this.setDeck(i, { tempo: 0 }),
+        seek: e => { if (!tr) return; const r = e.currentTarget.getBoundingClientRect(); const x = clamp((e.clientX - r.left) / r.width, 0, 1); this.setDeck(i, { pos: x * tr.dur }); if (s.auto) this.suspend('Auto DJ suspendu : vous avez déplacé la lecture. Le plan de transition est annulé.'); },
+        onDragOver: e => { e.preventDefault(); if (s.dragOver !== i) this.setState({ dragOver: i }); },
+        onDragLeave: () => this.setState({ dragOver: -1 }),
+        onDrop: e => { e.preventDefault(); const id = +e.dataTransfer.getData('text/plain'); this.setState({ dragOver: -1 }); if (id) this.load(i, id); },
+      };
+    };
+
+    const strips = [0, 1].map(i => {
+      const d = s.decks[i], tr = d.id ? T(d.id) : null, bars = [], c = DECKC[i];
+      const step = 0.1, N = 240;
+      for (let k = 0; k < N; k++) {
+        const t = Math.floor(d.pos / step) * step + (k - N / 2) * step;
+        if (!tr || tr.conf === 'wait' || t < 0 || t > tr.dur) { bars.push({ h: 2, c: 0, o: 0.3, t: 0 }); continue; }
+        const beat = tr.bpm ? 60 / tr.bpm : 0.5;
+        const ph = t % beat, onBeat = ph < step;
+        const transient = Math.max(0, 1 - ph / (beat * 0.6));
+        const v = env(tr, t) * (0.3 + 0.35 * noise(tr.id, Math.round(t / step)) + 0.35 * transient);
+        bars.push({ h: clamp(Math.round(v * 100), 3, 100), c: clamp(Math.round(30 + 60 * transient), 0, 100), o: 1, t: onBeat ? (Math.round(t / beat) % 4 === 0 ? 6 : 3) : 0 });
+      }
+      return { key: c.key, dim: c.dim, hi: c.hi, label: tr ? tr.t.toUpperCase() : 'VIDE', bars };
+    });
+
+    const chan = i => {
+      const d = s.decks[i], c = DECKC[i];
+      return [{ key: c.key, color: c.color, vol: d.vol, fill: (d.vol * 0.84).toFixed(1), top: ((100 - d.vol) / 100 * 84 + 8).toFixed(1), h: this.fader('v', v => this.setDeck(i, { vol: Math.round(v * 100) })) }];
+    };
+    const meters = [0, 1].map(i => {
+      const d = s.decks[i], c = DECKC[i];
+      const lvl = d.playing ? gains[i] * d.vol / 100 * s.master / 100 * (0.8 + 0.2 * noise(s.tick, i + 3)) : 0;
+      const n = 18, on = Math.round(lvl * n);
+      return { key: c.key, seg: Array.from({ length: n }, (_, k) => ({ c: k < on ? (k >= 16 ? '#F07070' : k >= 13 ? '#E8B04B' : c.color) : '#262626' })) };
+    });
+    const knobDeg = v => Math.round(-135 + v * 270);
+    const knobs = [
+      { label: 'GÉNÉRAL', value: s.master, deg: knobDeg(s.master / 100), h: this.knob(() => this.state.master / 100, v => this.setState({ master: Math.round(v * 100) })) },
+      { label: 'FONDU', value: s.fade + ' s', deg: knobDeg((s.fade - 2) / 18), h: this.knob(() => (this.state.fade - 2) / 18, v => this.setState({ fade: Math.round(2 + v * 18) })) },
+    ];
+
+    const sugg = this.suggest(s);
+    const q = s.search.trim().toLowerCase();
+    const curBpm = leadT && leadT.bpm ? leadT.bpm : 120;
+    const rows = TRACKS.filter(t => {
+      if (q && !(t.t + ' ' + t.a).toLowerCase().includes(q)) return false;
+      if (s.source === 'party' && !s.queue.includes(t.id) && !s.decks.some(d => d.id === t.id)) return false;
+      if (s.source === 'kids' && ![9, 12, 5, 3].includes(t.id)) return false;
+      if (s.source === 'wedding' && ![13, 5, 6, 8, 1].includes(t.id)) return false;
+      if (s.filters.near && !(t.bpm && Math.abs(t.bpm - curBpm) <= 6)) return false;
+      if (s.filters.fresh && s.played.includes(t.id)) return false;
+      if (s.filters.analysed && !(t.conf === 'ok' || t.conf === 'unsure')) return false;
+      return true;
+    }).map((t, idx) => {
+      const c = CONF[t.conf];
+      let tag = '', tagFg = '#8C8C8C';
+      if (s.decks[0].id === t.id) { tag = 'SUR A'; tagFg = '#5FE0D5'; }
+      else if (s.decks[1].id === t.id) { tag = 'SUR B'; tagFg = '#FF9166'; }
+      else if (s.queue.includes(t.id)) { tag = 'EN FILE'; tagFg = '#E0E0E0'; }
+      else if (s.played.includes(t.id)) { tag = 'JOUÉ'; }
+      else if (t.conf === 'err') { tag = 'ERREUR'; tagFg = '#F07070'; }
+      return {
+        n: idx + 1, title: t.t, artist: t.a, tag, tagFg, bg: idx % 2 ? '#1C1C1C' : '#191919',
+        bpm: t.bpm ? t.bpm.toFixed(1) : '—', bpmColor: !t.bpm ? '#6E6E6E' : t.conf === 'unsure' ? '#A8A8A8' : '#E0E0E0',
+        confLabel: c.label, energy: t.e, ...this.confView(t.conf),
+        dots: [1, 2, 3, 4, 5].map(k => ({ c: k <= t.e ? '#A8A8A8' : '#2E2E2E' })),
+        dur: fmt(t.dur), op: t.conf === 'err' ? 0.55 : 1,
+        onDragStart: e => { e.dataTransfer.setData('text/plain', String(t.id)); e.dataTransfer.effectAllowed = 'copy'; },
+        onDragEnd: () => this.setState({ dragOver: -1 }),
+        loadA: () => this.load(0, t.id), loadB: () => this.load(1, t.id), enqueue: () => this.enqueue(t.id),
+      };
+    });
+
+    const srcDef = [
+      { head: true, label: 'BIBLIOTHÈQUE' },
+      { item: true, id: 'all', icon: 'library_music', label: 'Toute la musique', count: '248' },
+      { item: true, id: 'party', icon: 'celebration', label: 'Sélection de la soirée', count: String(s.queue.length + 2) },
+      { head: true, label: 'PLAYLISTS' },
+      { item: true, id: 'wedding', icon: 'queue_music', label: 'Mariage Hery & Lova', count: '42' },
+      { item: true, id: 'kids', icon: 'queue_music', label: 'Pour les enfants', count: '18' },
+      { head: true, label: 'DOSSIERS' },
+      { item: true, id: 'folder', icon: 'folder', label: 'Musique › Famille', count: '96' },
+    ];
+    const sources = srcDef.map(x => ({ ...x, head: !!x.head, item: !!x.item, count: x.count || '', icon: x.icon || '',
+      bg: s.source === x.id ? '#2A2A2A' : 'transparent', fg: s.source === x.id ? '#FFFFFF' : '#A8A8A8', line: s.source === x.id ? '#A8A8A8' : 'transparent',
+      pick: () => this.setState({ source: x.id === 'folder' ? 'all' : x.id }) }));
+
+    const fdef = [['near', 'TEMPO PROCHE'], ['fresh', 'NON JOUÉS'], ['analysed', 'ANALYSÉS']];
+    const filters = fdef.map(([k, label]) => ({ label, bg: s.filters[k] ? '#3A3A3A' : '#222', fg: s.filters[k] ? '#FFFFFF' : '#A8A8A8', border: s.filters[k] ? '#5A5A5A' : '#333',
+      toggle: () => this.setState(st => ({ filters: { ...st.filters, [k]: !st.filters[k] } })) }));
+
+    const tabDef = [['queue', `FILE · ${s.queue.length}`], ['sugg', 'SUGGESTIONS'], ['hist', 'HISTORIQUE']];
+    const tabs = tabDef.map(([k, label]) => ({ label, bg: s.tab === k ? '#262626' : '#1E1E1E', fg: s.tab === k ? '#FFFFFF' : '#8C8C8C', line: s.tab === k ? '#E0E0E0' : 'transparent', pick: () => this.setState({ tab: k }) }));
+
+    const queue = s.queue.map((id, i) => {
+      const t = T(id), first = i === 0;
+      return { n: i + 1, title: t.t, first,
+        sub: first && s.locked ? `${t.a}, verrouillé` : t.a,
+        bg: first && s.locked ? '#262626' : 'transparent', line: first && s.locked ? '#A8A8A8' : 'transparent', bpm: t.bpm ? t.bpm.toFixed(1) : '—', upOp: first ? 0.3 : 1,
+        up: () => this.setState(st => { const a = [...st.queue]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; return { queue: a }; }),
+        remove: () => this.setState(st => ({ queue: st.queue.filter((_, j) => j !== i) })) };
+    });
+
+    const HS = { played: ['JOUÉ', '#A8A8A8'], skipped: ['IGNORÉ', '#E8B04B'], error: ['ERREUR', '#F07070'], playing: ['EN COURS', '#FF9166'] };
+    const history = [...s.hist].reverse().map(h => { const t = T(h.id), st = HS[h.status]; return { at: h.at, title: t.t, sub: `${t.a}, platine ${h.deck}${h.status === 'error' ? ', fichier manquant' : ''}`, status: st[0], fg: st[1] }; });
+
+    return {
+      showStrip, showPlatters,
+      deckA: [deck(0)], deckB: [deck(1)], strips, chanA: chan(0), chanB: chan(1), meters, knobs,
+      manualBg: auto ? '#1C1C1C' : '#3A3A3A', manualFg: auto ? '#8C8C8C' : '#FFFFFF',
+      autoBg: auto ? '#35C9BD' : '#1C1C1C', autoFg: auto ? '#062320' : '#8C8C8C',
+      setManual: () => this.setState({ auto: false, trans: null }),
+      setAuto: () => this.setState({ auto: true, message: null }),
+      master: s.master, masterH: this.fader('h', v => this.setState({ master: Math.round(v * 100) })),
+      pauseAll: () => this.setState(st => ({ decks: st.decks.map(d => ({ ...d, playing: false })), trans: null, message: 'Soirée en pause : les deux platines et la transition sont suspendues.' })),
+      message: s.message, dismiss: () => this.setState({ message: null }), resumeAuto: () => this.setState({ auto: true, message: null }),
+      rowCount: rows.length, mixTitle: s.trans ? 'TRANSITION' : 'MÉLANGEUR',
+      mixTitleColor: s.trans ? '#5FE0D5' : '#8C8C8C',
+      cfPct: (s.cf * 100).toFixed(1), cfA: Math.round((1 - s.cf) * 100), cfB: Math.round(s.cf * 100),
+      cfOpA: (0.25 + 0.75 * (1 - s.cf)).toFixed(2), cfOpB: (0.25 + 0.75 * s.cf).toFixed(2),
+      cfH: this.fader('h', v => { if (this.state.auto) this.setState({ auto: false, trans: null, message: 'Auto DJ suspendu : vous avez repris le crossfader.' }); this.setState({ cf: v }); }),
+      transText: s.trans ? `fondu ${Math.round(Math.min(1, s.trans.el / s.fade) * 100)} %` : `fondu simple ${s.fade} s`,
+      transitioning: !!s.trans,
+      next: () => this.setState(st => { const l = st.cf < 0.5 ? 0 : 1, o = 1 - l; if (!st.decks[o].id) return null; return { trans: { from: l, to: o, el: 0 }, decks: st.decks.map((d, j) => j === o ? { ...d, playing: true, prepared: false } : d) }; }),
+      sources, analysed: s.analysed, analysedPct: Math.round(s.analysed / 248 * 100),
+      analysisColor: s.analysing ? '#A8A8A8' : '#4A4A4A',
+      analysisLabel: s.analysing ? 'En cours' : 'En pause',
+      analysisBtn: s.analysing ? 'SUSPENDRE' : 'REPRENDRE',
+      toggleAnalysis: () => this.setState(st => ({ analysing: !st.analysing })),
+      search: s.search, onSearch: e => this.setState({ search: e.target.value }),
+      filters, rows, tabs,
+      tabQueue: s.tab === 'queue', tabSugg: s.tab === 'sugg', tabHist: s.tab === 'hist',
+      respectBg: s.policy === 'respect' ? '#3A3A3A' : '#1C1C1C', respectFg: s.policy === 'respect' ? '#FFFFFF' : '#8C8C8C',
+      completeBg: s.policy === 'complete' ? '#3A3A3A' : '#1C1C1C', completeFg: s.policy === 'complete' ? '#FFFFFF' : '#8C8C8C',
+      policyRespect: () => this.setState({ policy: 'respect' }), policyComplete: () => this.setState({ policy: 'complete' }),
+      queue, queueEmpty: s.queue.length === 0,
+      toggleLock: () => this.setState(st => ({ locked: !st.locked })),
+      lockIcon: s.locked ? 'lock' : 'lock_open', lockColor: s.locked ? '#E0E0E0' : '#6E6E6E',
+      lockTitle: s.locked ? 'Prochain titre verrouillé : les suggestions ne le remplacent pas' : 'Verrouiller le prochain titre',
+      suggHead: leadT ? `${DECKC[lead].key}  ${leadT.bpm || '—'} BPM  ÉN. ${leadT.e}` : '—',
+      suggestions: sugg.slice(0, 8).map(t => ({ title: t.t, bpm: t.bpm || '—', color: t.conf === 'unsure' ? '#E8B04B' : t.bpm ? '#E0E0E0' : '#6E6E6E', reason: t.reason, add: () => this.enqueue(t.id) })),
+      history, resetHistory: () => this.setState({ played: [], excluded: [], hist: s.hist.filter(h => h.status === 'playing') }),
+      savedAt: s.saved,
+      dialog: !!s.dialog,
+      dialogTitle: s.dialog ? `Remplacer le morceau de la platine ${DECKC[s.dialog.deck].key} ?` : '',
+      dialogBody: s.dialog ? `« ${T(s.decks[s.dialog.deck].id).t} » est en cours de lecture. Le remplacer coupera la musique. Vous pouvez plutôt mettre « ${T(s.dialog.id).t} » en file.` : '',
+      cancelDialog: () => this.setState({ dialog: null }),
+      dialogQueue: () => { const id = s.dialog.id; this.setState({ dialog: null }); this.enqueue(id); },
+      dialogReplace: () => { const { deck: i, id } = s.dialog; this.setState(st => ({ dialog: null, decks: st.decks.map((d, j) => j === i ? { ...d, id, pos: 0, cue: 0, playing: false, tempo: 0, prepared: false } : d) })); this.suspend('Auto DJ suspendu : la platine audible a été remplacée.'); },
+    };
+  }
+}
+
+</script>
+</body>
+</html>

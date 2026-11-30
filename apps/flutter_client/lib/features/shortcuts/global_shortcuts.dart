@@ -7,6 +7,8 @@ import '../../app/router.dart';
 import '../focus/focus_data.dart';
 import '../mini/mini_player.dart' show miniPlayerProvider;
 import '../playback/playback.dart';
+import '../playback/audio_owner.dart';
+import '../dj/dj_controller.dart';
 import '../shell/title_bar.dart' show searchFocusProvider;
 import 'keymap.dart';
 
@@ -136,6 +138,51 @@ class GlobalShortcuts extends ConsumerWidget {
   }
 
   static void run(BuildContext context, WidgetRef ref, ShortcutAction a) {
+    if (ref.read(djAudioOwnerProvider) != null) {
+      final dj = ref.read(djProvider.notifier);
+      final session = ref.read(djProvider);
+      switch (a) {
+        case ShortcutAction.volumeUp:
+          dj.master(session.master + .05);
+          return;
+        case ShortcutAction.volumeDown:
+          dj.master(session.master - .05);
+          return;
+        case ShortcutAction.mute:
+          dj.master(session.master > 0 ? 0 : .8);
+          return;
+        case ShortcutAction.seekBack:
+        case ShortcutAction.seekForward:
+          final deck = session.decks[session.lead];
+          final target =
+              deck.snapshot.position.inMilliseconds +
+              (a == ShortcutAction.seekBack ? -10000 : 10000);
+          dj.seek(
+            session.lead,
+            Duration(
+              milliseconds: target.clamp(
+                0,
+                deck.snapshot.duration.inMilliseconds,
+              ),
+            ),
+          );
+          return;
+        case ShortcutAction.nowPlaying:
+        case ShortcutAction.miniPlayer:
+          context.go(Routes.dj);
+          return;
+        case ShortcutAction.speedDown:
+        case ShortcutAction.speedUp:
+          dj.tempo(
+            session.lead,
+            session.decks[session.lead].snapshot.speed +
+                (a == ShortcutAction.speedDown ? -.01 : .01),
+          );
+          return;
+        default:
+          break;
+      }
+    }
     final engine = ref.read(mediaEngineProvider);
     final queue = ref.read(queueProvider.notifier);
     final router = GoRouter.of(context);

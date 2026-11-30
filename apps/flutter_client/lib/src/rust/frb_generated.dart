@@ -6264,8 +6264,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LibraryItem dco_decode_library_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
+    if (arr.length != 14)
+      throw Exception('unexpected arr length: expect 14 but see ${arr.length}');
     return LibraryItem(
       id: dco_decode_i_64(arr[0]),
       title: dco_decode_String(arr[1]),
@@ -6280,6 +6280,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       thumbnail: dco_decode_opt_String(arr[10]),
       trackNo: dco_decode_opt_box_autoadd_u_32(arr[11]),
       plays: dco_decode_u_32(arr[12]),
+      genre: dco_decode_opt_String(arr[13]),
     );
   }
 
@@ -8379,6 +8380,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_thumbnail = sse_decode_opt_String(deserializer);
     var var_trackNo = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_plays = sse_decode_u_32(deserializer);
+    var var_genre = sse_decode_opt_String(deserializer);
     return LibraryItem(
       id: var_id,
       title: var_title,
@@ -8393,6 +8395,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       thumbnail: var_thumbnail,
       trackNo: var_trackNo,
       plays: var_plays,
+      genre: var_genre,
     );
   }
 
@@ -10816,6 +10819,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.thumbnail, serializer);
     sse_encode_opt_box_autoadd_u_32(self.trackNo, serializer);
     sse_encode_u_32(self.plays, serializer);
+    sse_encode_opt_String(self.genre, serializer);
   }
 
   @protected
