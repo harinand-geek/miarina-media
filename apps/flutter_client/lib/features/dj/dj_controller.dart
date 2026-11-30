@@ -12,20 +12,81 @@ import '../library/library_data.dart';
 import '../playback/audio_owner.dart';
 import '../playback/playback.dart';
 import '../playback/settings_store.dart';
+
+import 'package:path_provider/path_provider.dart';
+
 import 'dj_analysis.dart';
+import 'dj_android.dart';
 import 'dj_model.dart';
 
-final djSupportedProvider = Provider<bool>((ref) => Platform.isWindows);
-final djEngineFactoryProvider = Provider<MediaEngine Function()>(
-  (ref) => MpvEngine.new,
+/// Windows; Android only in builds with `--dart-define=MM_DJ_ANDROID=true`
+/// (prototype, lot DJ-L06: the phone screen awaits its mockup).
+final djSupportedProvider = Provider<bool>(
+  (ref) =>
+      Platform.isWindows ||
+      (Platform.isAndroid && const bool.fromEnvironment('MM_DJ_ANDROID')),
 );
+
+/// The two decks: libmpv on Windows, ExoPlayers on Android.
+final djEngineFactoryProvider = Provider<MediaEngine Function()>((ref) {
+  if (Platform.isAndroid) {
+    var next = 0;
+    return () => AndroidDjDeck(next++ % 2);
+  }
+  return MpvEngine.new;
+});
+
+/// FFmpeg of the Miarina tools on Windows; the platform decoder on Android.
 final djDecoderProvider = FutureProvider<String?>(
-  (ref) => findDjDecoder(toolsDir()),
+  (ref) =>
+      Platform.isAndroid ? Future.value('android') : findDjDecoder(toolsDir()),
 );
+
+/// How an amplitude becomes an engine volume: mpv's volume is cubic,
+/// ExoPlayer's linear.
+final djVolumeCurveProvider = Provider<double Function(double gain)>(
+  (ref) => Platform.isAndroid
+      ? (g) => g.clamp(0.0, 1.0).toDouble()
+      : djVolumeForGain,
+);
+
+/// The session's hold on the audio output where the platform arbitrates it
+/// (Android's audio focus); null on Windows.
+class DjPlatformSession {
+  const DjPlatformSession({
+    required this.claim,
+    required this.release,
+    required this.events,
+  });
+  final Future<bool> Function() claim;
+  final Future<void> Function() release;
+
+  /// `focusLost`, `focusGained`, `noisy`.
+  final Stream<String> events;
+}
+
+final djPlatformSessionProvider = Provider<DjPlatformSession?>(
+  (ref) => Platform.isAndroid
+      ? DjPlatformSession(
+          claim: djAndroidClaimFocus,
+          release: djAndroidReleaseFocus,
+          events: djAndroidSessionEvents(),
+        )
+      : null,
+);
+
+/// The audio output is taken (a call): nothing plays.
+class DjFocusRefused implements Exception {
+  const DjFocusRefused();
+}
 
 /// Folder of the fine waves (derived data, safe to clear): the local, not
 /// roaming, application data on Windows. Null where there is none.
 final djWaveDirProvider = FutureProvider<String?>((ref) async {
+  if (Platform.isAndroid) {
+    final cache = await getApplicationCacheDirectory();
+    return '${cache.path}${Platform.pathSeparator}dj-waves';
+  }
   final local = Platform.isWindows
       ? Platform.environment['LOCALAPPDATA']
       : null;
@@ -42,7 +103,9 @@ typedef DjAnalyser = Future<({DjAnalysis analysis, DjWave wave})> Function(
   Future<void>? cancel,
 });
 
-final djAnalyserProvider = Provider<DjAnalyser>((ref) => analyseFile);
+final djAnalyserProvider = Provider<DjAnalyser>(
+  (ref) => Platform.isAndroid ? analyseAndroid : analyseFile,
+);
 
 /// Bound of the wave cache: about 1,300 four-minute tracks.
 const djWaveCacheBytes = 256 * 1024 * 1024;
@@ -131,6 +194,9 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
         unawaited(engine.dispose());
       }
     });
+    final platform = ref.read(djPlatformSessionProvider);
+    final platformEvents = platform?.events.listen(_onPlatformEvent);
+    ref.onDispose(() => platformEvents?.cancel());
     unawaited(Future<void>.microtask(_restore));
     return const DjState();
   }
@@ -520,7 +586,11 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     _commands = task.catchError((Object e) {
       if (!_disposed) {
         _cancelAuto();
-        state = state.copy(message: DjMessage(DjNotice.actionFailed, '$e'));
+        state = state.copy(
+          message: e is DjFocusRefused
+              ? const DjMessage(DjNotice.focusRefused)
+              : DjMessage(DjNotice.actionFailed, '$e'),
+        );
       }
     });
     return _commands;
@@ -579,6 +649,24 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     _checkpoint = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!_disposed && state.playing) _save();
     });
+  }
+
+  /// A call, another app or unplugged headphones (Android): both decks are
+  /// already paused; the session pauses as a whole (Auto DJ and a running
+  /// transition wait) and says why. Nothing resumes by itself (§13.2).
+  void _onPlatformEvent(String type) {
+    if (_disposed || (type != 'focusLost' && type != 'noisy')) return;
+    if (!state.playing && !state.auto) return;
+    unawaited(
+      pauseAll().then((_) {
+        if (_disposed) return;
+        state = state.copy(
+          message: DjMessage(
+            type == 'noisy' ? DjNotice.headphones : DjNotice.interrupted,
+          ),
+        );
+      }),
+    );
   }
 
   /// Sets the status of deck [index]'s occurrence of [trackId], or starts
@@ -657,6 +745,10 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
   }
 
   Future<void> _claim() async {
+    final platform = ref.read(djPlatformSessionProvider);
+    if (platform != null && !await platform.claim()) {
+      throw const DjFocusRefused();
+    }
     ref.read(djAudioOwnerProvider.notifier).set(this);
     final ordinary = ref.read(mediaEngineProvider);
     await ordinary?.prepareNext(null);
@@ -819,8 +911,9 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
   Future<void> _gains() async {
     if (_engines == null) return;
     final gains = djDeckGains(state);
+    final curve = ref.read(djVolumeCurveProvider);
     for (var i = 0; i < 2; i++) {
-      await _engines![i].setVolume(djVolumeForGain(gains[i]));
+      await _engines![i].setVolume(curve(gains[i]));
     }
   }
 
@@ -1224,6 +1317,7 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     _cancelAuto(manual: false);
     state = state.copy(sessionPaused: false, clearMessage: true);
     ref.read(djAudioOwnerProvider.notifier).set(null);
+    await ref.read(djPlatformSessionProvider)?.release();
     _save();
   }
 

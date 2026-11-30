@@ -22,6 +22,7 @@ class MainActivity : FlutterActivity() {
   private var alarm: AlarmChannel? = null
   private var auto: AutoChannel? = null
   private var newPipe: NewPipeOnline? = null
+  private var dj: DjAudioChannel? = null
 
   @Volatile
   private var uiShown = false
@@ -98,6 +99,7 @@ class MainActivity : FlutterActivity() {
     alarm = AlarmChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     auto = AutoChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     newPipe = NewPipeOnline(flutterEngine.dartExecutor.binaryMessenger)
+    dj = DjAudioChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
   }
 
   override fun onPause() {
@@ -178,6 +180,8 @@ class MainActivity : FlutterActivity() {
     auto = null
     newPipe?.dispose()
     newPipe = null
+    dj?.dispose()
+    dj = null
     super.cleanUpFlutterEngine(flutterEngine)
   }
 

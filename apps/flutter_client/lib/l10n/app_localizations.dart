@@ -10244,6 +10244,24 @@ abstract class L10n {
   /// In fr, this message translates to:
   /// **'pas encore joué'**
   String get djReasonNotPlayed;
+
+  /// No description provided for @djMsgFocusRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'La sortie audio est occupée (un appel ?) : rien ne joue.'**
+  String get djMsgFocusRefused;
+
+  /// No description provided for @djMsgInterrupted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interruption (appel ou autre application) : la soirée est en pause.'**
+  String get djMsgInterrupted;
+
+  /// No description provided for @djMsgHeadphones.
+  ///
+  /// In fr, this message translates to:
+  /// **'Casque débranché : la soirée est en pause.'**
+  String get djMsgHeadphones;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -1690,5 +1690,8 @@
   "djReasonArtistHeard": "mpanakanto vao re",
   "djReasonFavorite": "tiako indrindra",
   "djReasonOften": "matetika henoina",
-  "djReasonNotPlayed": "mbola tsy nalefa"
+  "djReasonNotPlayed": "mbola tsy nalefa",
+  "djMsgFocusRefused": "Misy mampiasa ny fivoahan’ny feo (antso ?) : tsy misy mandeha.",
+  "djMsgInterrupted": "Nisy fiatoana (antso na fampiharana hafa) : mijanona ny fety.",
+  "djMsgHeadphones": "Nesorina ny écouteur : mijanona ny fety."
 }

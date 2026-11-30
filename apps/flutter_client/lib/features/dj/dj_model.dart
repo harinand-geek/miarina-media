@@ -339,6 +339,9 @@ enum DjNotice {
   paused,
   analysisSuspended,
   ffmpegMissing,
+  focusRefused,
+  interrupted,
+  headphones,
 }
 
 class DjMessage {

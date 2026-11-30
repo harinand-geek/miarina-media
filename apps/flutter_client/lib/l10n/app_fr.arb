@@ -3424,5 +3424,8 @@
   "djReasonArtistHeard": "artiste entendu à l’instant",
   "djReasonFavorite": "favori",
   "djReasonOften": "souvent écouté",
-  "djReasonNotPlayed": "pas encore joué"
+  "djReasonNotPlayed": "pas encore joué",
+  "djMsgFocusRefused": "La sortie audio est occupée (un appel ?) : rien ne joue.",
+  "djMsgInterrupted": "Interruption (appel ou autre application) : la soirée est en pause.",
+  "djMsgHeadphones": "Casque débranché : la soirée est en pause."
 }

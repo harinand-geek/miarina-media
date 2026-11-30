@@ -25,6 +25,9 @@ String djMessageText(L10n t, DjMessage m) {
     DjNotice.paused => t.djMsgPaused,
     DjNotice.analysisSuspended => t.djMsgAnalysisSuspended,
     DjNotice.ffmpegMissing => t.djMsgFfmpegMissing,
+    DjNotice.focusRefused => t.djMsgFocusRefused,
+    DjNotice.interrupted => t.djMsgInterrupted,
+    DjNotice.headphones => t.djMsgHeadphones,
   };
 }
 

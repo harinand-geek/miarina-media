@@ -6134,4 +6134,15 @@ class L10nEn extends L10n {
 
   @override
   String get djReasonNotPlayed => 'not played yet';
+
+  @override
+  String get djMsgFocusRefused =>
+      'The audio output is busy (a call?): nothing plays.';
+
+  @override
+  String get djMsgInterrupted =>
+      'Interrupted (a call or another app): the party is paused.';
+
+  @override
+  String get djMsgHeadphones => 'Headphones unplugged: the party is paused.';
 }

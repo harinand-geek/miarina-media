@@ -6200,4 +6200,15 @@ class L10nMg extends L10n {
 
   @override
   String get djReasonNotPlayed => 'mbola tsy nalefa';
+
+  @override
+  String get djMsgFocusRefused =>
+      'Misy mampiasa ny fivoahan’ny feo (antso ?) : tsy misy mandeha.';
+
+  @override
+  String get djMsgInterrupted =>
+      'Nisy fiatoana (antso na fampiharana hafa) : mijanona ny fety.';
+
+  @override
+  String get djMsgHeadphones => 'Nesorina ny écouteur : mijanona ny fety.';
 }

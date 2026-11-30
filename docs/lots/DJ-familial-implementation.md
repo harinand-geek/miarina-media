@@ -202,6 +202,41 @@ Hors de cette tranche, comme le prévoit le cahier des charges :
 - détection d’une perte de sortie audio (non exposée par le moteur actuel) ;
 - recette audio d’endurance de 4 h sur appareil.
 
+## Lot DJ-L06 : prototype technique Android (30 novembre 2026)
+
+But : vérifier sur téléphone, avant de concevoir l’écran mobile, que les platines, l’analyse et Auto DJ tiennent sur Android. Rien n’est visible dans l’application publiée : l’écran DJ n’apparaît sous Android qu’avec `--dart-define=MM_DJ_ANDROID=true`, en attendant une maquette mobile approuvée.
+
+**Côté Android (`DjAudioChannel.kt`)** :
+- deux ExoPlayer mélangés par le système ;
+- volume linéaire (le mélangeur lui donne l’amplitude ; mpv, lui, demande une conversion cubique) ;
+- tempo avec hauteur conservée (`PlaybackParameters`, Sonic) ;
+- une seule demande de focus audio pour toute la soirée : aucun lecteur ne la prend lui-même, sinon chacun couperait l’autre ;
+- perte du focus (appel, autre application) et casque débranché : les deux platines s’arrêtent et l’évènement remonte ;
+- analyse : décodage MediaExtractor + MediaCodec, qui lit aussi les URI `content://`. On en tire ce que FFmpeg fournit sur Windows : RMS par 10 ms du signal entier et de trois bandes (biquads RBJ : passe-bas 150 Hz, passe-bande 800 Hz sur deux octaves, passe-haut 2,5 kHz), volume intégré BS.1770-4 (pondération K de libebur128, blocs de 400 ms, portes −70 LUFS puis −10 LU) et crête par échantillon (et non crête vraie) ;
+- 30 min au plus, 3 min de calcul au plus, annulation immédiate.
+
+**Côté Dart** :
+- `AndroidDjDeck` respecte le même contrat que les platines mpv ;
+- `analyseAndroid` passe les enveloppes au **même** `analyseBands` que Windows, dans un isolate ;
+- tout le reste du module est inchangé : suggestions, Auto DJ, soirées, traductions ;
+- par plateforme (providers) : platines, analyseur, courbe de volume, dossier de cache (cache de l’application) et session audio ;
+- une interruption met la soirée en pause générale ; Auto DJ et la transition attendent et ne repartent pas seuls (§13.2) ;
+- nouveaux messages : sortie occupée, interruption, casque débranché.
+
+**Recette sur appareil** (`integration_test/dj_android_test.dart`, sons générés uniquement) :
+- analyse d’une pulsation à 120 BPM précédée de 0,5 s de silence ;
+- deux platines simultanées : focus, positions après 4 s, dérive entre platines, rapport de tempo à +6 % ;
+- Auto DJ réel de A vers B.
+
+Les mesures du téléphone sont à reporter ici après le premier passage.
+
+Reste pour l’adaptation complète :
+- écran mobile, d’après une maquette ;
+- service de premier plan pour une soirée écran éteint longtemps ;
+- commandes de la notification et de l’écran verrouillé ;
+- analyse en arrière-plan sur secteur ;
+- recette des appels et du Bluetooth sur appareil réel.
+
 ## Correspondance avec le cahier des charges
 
 | Exigence | État au 30 novembre 2026 (Windows) |

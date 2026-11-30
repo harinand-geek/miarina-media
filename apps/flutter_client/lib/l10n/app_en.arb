@@ -1758,5 +1758,8 @@
   "djReasonArtistHeard": "artist just heard",
   "djReasonFavorite": "favourite",
   "djReasonOften": "often played",
-  "djReasonNotPlayed": "not played yet"
+  "djReasonNotPlayed": "not played yet",
+  "djMsgFocusRefused": "The audio output is busy (a call?): nothing plays.",
+  "djMsgInterrupted": "Interrupted (a call or another app): the party is paused.",
+  "djMsgHeadphones": "Headphones unplugged: the party is paused."
 }

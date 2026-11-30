@@ -6183,4 +6183,15 @@ class L10nFr extends L10n {
 
   @override
   String get djReasonNotPlayed => 'pas encore joué';
+
+  @override
+  String get djMsgFocusRefused =>
+      'La sortie audio est occupée (un appel ?) : rien ne joue.';
+
+  @override
+  String get djMsgInterrupted =>
+      'Interruption (appel ou autre application) : la soirée est en pause.';
+
+  @override
+  String get djMsgHeadphones => 'Casque débranché : la soirée est en pause.';
 }
