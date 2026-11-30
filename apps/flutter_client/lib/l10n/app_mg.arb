@@ -1693,5 +1693,17 @@
   "djReasonNotPlayed": "mbola tsy nalefa",
   "djMsgFocusRefused": "Misy mampiasa ny fivoahan’ny feo (antso ?) : tsy misy mandeha.",
   "djMsgInterrupted": "Nisy fiatoana (antso na fampiharana hafa) : mijanona ny fety.",
-  "djMsgHeadphones": "Nesorina ny écouteur : mijanona ny fety."
+  "djMsgHeadphones": "Nesorina ny écouteur : mijanona ny fety.",
+  "djBpmUncertain": "BPM TSY AZO ANTOKA",
+  "djAutoShort": "AUTO",
+  "djBack": "Hiverina",
+  "djOpenLibrary": "Tahiry sy filaharana",
+  "djMoreOptions": "Safidy hafa",
+  "djWavesBand": "Tsipiky ny endriky ny onjam-peo",
+  "djDeckSettings": "Fikirana ny lovia {deck}",
+  "djFadeShorter": "Fandimbiasana fohy kokoa",
+  "djFadeLonger": "Fandimbiasana lava kokoa",
+  "djMixLevels": "A {a} · B {b}",
+  "djTrackActions": "Asa amin’ny hira",
+  "djMix": "AMPIDIRO"
 }

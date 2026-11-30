@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/malagasy_fallback.dart';
 import '../../app/router.dart';
+import '../dj/dj_controller.dart' show djSupportedProvider;
 import '../../design/cover_tones.dart';
 import '../../design/mm_icons.g.dart';
 import '../../design/tokens.dart';
@@ -684,6 +686,8 @@ class _QuickTiles extends ConsumerWidget {
     final t = L10n.of(context);
     final tiles = [
       (PhosphorRegular.globe, t.navOnline, () => context.push(Routes.online)),
+      if (Platform.isAndroid && ref.watch(djSupportedProvider))
+        (PhosphorRegular.vinylRecord, t.djTitle, () => context.push(Routes.dj)),
       (
         PhosphorRegular.heart,
         t.navFavorites,

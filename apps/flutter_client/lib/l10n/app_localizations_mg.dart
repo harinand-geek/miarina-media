@@ -6211,4 +6211,44 @@ class L10nMg extends L10n {
 
   @override
   String get djMsgHeadphones => 'Nesorina ny écouteur : mijanona ny fety.';
+
+  @override
+  String get djBpmUncertain => 'BPM TSY AZO ANTOKA';
+
+  @override
+  String get djAutoShort => 'AUTO';
+
+  @override
+  String get djBack => 'Hiverina';
+
+  @override
+  String get djOpenLibrary => 'Tahiry sy filaharana';
+
+  @override
+  String get djMoreOptions => 'Safidy hafa';
+
+  @override
+  String get djWavesBand => 'Tsipiky ny endriky ny onjam-peo';
+
+  @override
+  String djDeckSettings(String deck) {
+    return 'Fikirana ny lovia $deck';
+  }
+
+  @override
+  String get djFadeShorter => 'Fandimbiasana fohy kokoa';
+
+  @override
+  String get djFadeLonger => 'Fandimbiasana lava kokoa';
+
+  @override
+  String djMixLevels(int a, int b) {
+    return 'A $a · B $b';
+  }
+
+  @override
+  String get djTrackActions => 'Asa amin’ny hira';
+
+  @override
+  String get djMix => 'AMPIDIRO';
 }

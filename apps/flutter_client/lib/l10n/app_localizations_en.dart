@@ -6145,4 +6145,44 @@ class L10nEn extends L10n {
 
   @override
   String get djMsgHeadphones => 'Headphones unplugged: the party is paused.';
+
+  @override
+  String get djBpmUncertain => 'UNCERTAIN BPM';
+
+  @override
+  String get djAutoShort => 'AUTO';
+
+  @override
+  String get djBack => 'Back';
+
+  @override
+  String get djOpenLibrary => 'Library and queue';
+
+  @override
+  String get djMoreOptions => 'More options';
+
+  @override
+  String get djWavesBand => 'Waveform band';
+
+  @override
+  String djDeckSettings(String deck) {
+    return 'Deck $deck settings';
+  }
+
+  @override
+  String get djFadeShorter => 'Shorter fade';
+
+  @override
+  String get djFadeLonger => 'Longer fade';
+
+  @override
+  String djMixLevels(int a, int b) {
+    return 'A $a · B $b';
+  }
+
+  @override
+  String get djTrackActions => 'Track actions';
+
+  @override
+  String get djMix => 'MIX';
 }

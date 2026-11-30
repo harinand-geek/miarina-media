@@ -3427,5 +3427,34 @@
   "djReasonNotPlayed": "pas encore joué",
   "djMsgFocusRefused": "La sortie audio est occupée (un appel ?) : rien ne joue.",
   "djMsgInterrupted": "Interruption (appel ou autre application) : la soirée est en pause.",
-  "djMsgHeadphones": "Casque débranché : la soirée est en pause."
+  "djMsgHeadphones": "Casque débranché : la soirée est en pause.",
+  "djBpmUncertain": "BPM INCERTAIN",
+  "djAutoShort": "AUTO",
+  "djBack": "Retour",
+  "djOpenLibrary": "Bibliothèque et file",
+  "djMoreOptions": "Plus d’options",
+  "djWavesBand": "Bande des formes d’onde",
+  "djDeckSettings": "Réglages de la platine {deck}",
+  "@djDeckSettings": {
+    "placeholders": {
+      "deck": {
+        "type": "String"
+      }
+    }
+  },
+  "djFadeShorter": "Fondu plus court",
+  "djFadeLonger": "Fondu plus long",
+  "djMixLevels": "A {a} · B {b}",
+  "@djMixLevels": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "djTrackActions": "Actions du titre",
+  "djMix": "ENCHAÎNER"
 }

@@ -1761,5 +1761,17 @@
   "djReasonNotPlayed": "not played yet",
   "djMsgFocusRefused": "The audio output is busy (a call?): nothing plays.",
   "djMsgInterrupted": "Interrupted (a call or another app): the party is paused.",
-  "djMsgHeadphones": "Headphones unplugged: the party is paused."
+  "djMsgHeadphones": "Headphones unplugged: the party is paused.",
+  "djBpmUncertain": "UNCERTAIN BPM",
+  "djAutoShort": "AUTO",
+  "djBack": "Back",
+  "djOpenLibrary": "Library and queue",
+  "djMoreOptions": "More options",
+  "djWavesBand": "Waveform band",
+  "djDeckSettings": "Deck {deck} settings",
+  "djFadeShorter": "Shorter fade",
+  "djFadeLonger": "Longer fade",
+  "djMixLevels": "A {a} · B {b}",
+  "djTrackActions": "Track actions",
+  "djMix": "MIX"
 }

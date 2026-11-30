@@ -38,6 +38,12 @@ class MobileShell extends ConsumerWidget {
     final hasMedia = ref.watch(queueProvider.select((q) => q.current != null));
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final navHeight = 72 + bottomInset;
+    // DJ familial brings its own bars (lot DJ-L06).
+    if (location == Routes.dj) {
+      return MissingSkipListener(
+        child: Scaffold(backgroundColor: c.sidebar, body: child),
+      );
+    }
     if (location.startsWith(Routes.getBrowser)) {
       return MissingSkipListener(
         child: Scaffold(

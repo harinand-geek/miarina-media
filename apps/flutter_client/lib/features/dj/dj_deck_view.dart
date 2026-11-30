@@ -568,7 +568,13 @@ class _DeckInfo extends ConsumerWidget {
     );
   }
 
-  static String _autoLine(L10n t, DjState s, int i, DjPlayheads playheads) {
+  static String _autoLine(L10n t, DjState s, int i, DjPlayheads playheads) =>
+      djAutoLine(t, s, i, playheads);
+}
+
+/// The deck's Auto DJ line: « Manuel », « Sortie dans 0:19 »…
+String djAutoLine(L10n t, DjState s, int i, DjPlayheads playheads) {
+  {
     if (!s.auto) return t.djAutoManual;
     final deck = s.decks[i];
     final fade = (s.transitionSeconds ?? s.fadeSeconds).round();

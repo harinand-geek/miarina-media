@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;background:#0A0A0A;color:#E0E0E0;font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-tap-highlight-color:transparent}
+a{color:#5FE0D5;text-decoration:none}a:hover{color:#35C9BD}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #E0E0E0;outline-offset:1px}
+::-webkit-scrollbar{width:4px;height:0}::-webkit-scrollbar-thumb{background:#3A3A3A}
+</style>
+</helmet>
+<div style="width:100%;height:100vh;display:flex;align-items:center;justify-content:center;gap:24px;background:#0A0A0A;overflow:hidden" data-screen-label="DJ familial mobile">
+
+<div style="flex:none;width:{{ frameW }};height:{{ frameH }};padding:{{ bezel }};border-radius:{{ frameR }};background:#000;box-shadow:{{ frameShadow }};zoom:{{ zoom }}">
+<div style="position:relative;width:100%;height:100%;border-radius:{{ screenR }};overflow:hidden;display:flex;flex-direction:column;background:#141414">
+
+<sc-if value="{{ android }}" hint-placeholder-val="{{ true }}">
+  <div style="flex:none;position:relative;height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#101010;font-size:12px;font-weight:600;color:#E0E0E0">
+    <span>20:52</span>
+    <span style="position:absolute;left:50%;top:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#000;box-shadow:0 0 0 1px #262626"></span>
+    <span style="display:flex;align-items:center;gap:4px;font-family:'Material Symbols Rounded';font-size:15px;line-height:1"><span>{{ rotIcon }}</span><span>wifi</span><span>battery_5_bar</span></span>
+  </div>
+</sc-if>
+
+<div style="flex:none;height:48px;display:flex;align-items:center;gap:2px;padding:0 2px;background:#101010;border-bottom:1px solid #000">
+  <button aria-label="Retour à Écouter" style="width:44px;height:44px;flex:none;border:none;background:transparent;color:#A8A8A8;font-family:'Material Symbols Rounded';font-size:24px">arrow_back</button>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+    <span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8C8C8C">DJ FAMILIAL</span>
+    <span style="font-size:13px;font-weight:700;color:#E0E0E0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Anniversaire de Mamie</span>
+  </div>
+  <div style="flex:none;display:flex;border:1px solid #333;border-radius:3px;overflow:hidden;margin-right:4px" role="radiogroup" aria-label="Mode de la soirée">
+    <button onClick="{{ setManual }}" style="height:36px;padding:0 9px;border:none;font-size:10.5px;font-weight:700;letter-spacing:.05em;background:{{ manualBg }};color:{{ manualFg }}">MANUEL</button>
+    <button onClick="{{ setAuto }}" style="height:36px;padding:0 9px;border:none;border-left:1px solid #333;font-size:10.5px;font-weight:700;letter-spacing:.05em;background:{{ autoBg }};color:{{ autoFg }}">AUTO</button>
+  </div>
+  <button onClick="{{ pauseAll }}" aria-label="Tout suspendre" title="Tout suspendre" style="width:44px;height:44px;flex:none;border:none;background:transparent;color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:24px">pause_circle</button>
+  <sc-if value="{{ isLand }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ toggleLib }}" aria-label="Bibliothèque et file" style="position:relative;width:44px;height:44px;flex:none;border:none;border-radius:3px;background:{{ libBtnBg }};color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:22px">queue_music<span style="position:absolute;top:5px;right:3px;min-width:16px;height:16px;padding:0 3px;border-radius:2px;background:#3A3A3A;font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;line-height:16px;color:#E0E0E0">{{ queueCount }}</span></button>
+  </sc-if>
+  <button onClick="{{ toggleMenu }}" aria-label="Plus d’actions" style="width:40px;height:44px;flex:none;border:none;background:transparent;color:#A8A8A8;font-family:'Material Symbols Rounded';font-size:22px">more_vert</button>
+</div>
+
+<sc-if value="{{ message }}" hint-placeholder-val="{{ false }}">
+  <div style="flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 2px 4px 12px;background:#2B2616;border-bottom:1px solid #4A3F1F;font-size:12px;font-weight:600;color:#E0E0E0">
+    <span style="flex:1;line-height:1.35">{{ message }}</span>
+    <button onClick="{{ resumeAuto }}" style="flex:none;height:36px;padding:0 10px;border-radius:2px;border:1px solid #4A3F1F;background:transparent;color:#E8B04B;font-size:10.5px;font-weight:700;letter-spacing:.04em">REPRENDRE</button>
+    <button onClick="{{ dismiss }}" aria-label="Fermer" style="width:40px;height:40px;flex:none;border:none;background:transparent;color:#A8A8A8;font-family:'Material Symbols Rounded';font-size:18px">close</button>
+  </div>
+</sc-if>
+
+<div style="flex:1;min-height:0;position:relative;overflow:hidden">
+<div ref="{{ scrollRef }}" style="position:absolute;inset:0;overflow-x:hidden;overflow-y:{{ scrollY }};display:flex;flex-direction:column">
+<div style="flex:none;display:grid;grid-template-columns:{{ gridCols }};grid-template-areas:{{ gridAreas }};gap:1px;background:#0E0E0E;border-bottom:1px solid #0E0E0E">
+
+<sc-if value="{{ showStrip }}" hint-placeholder-val="{{ true }}">
+<div style="grid-area:strip;position:relative;height:{{ stripH }};background:#0C0C0C;overflow:hidden" aria-hidden="true">
+  <sc-for list="{{ strips }}" as="s" hint-placeholder-count="2">
+    <div style="position:relative;height:50%;display:flex;align-items:stretch">
+      <sc-for list="{{ s.bars }}" as="b" hint-placeholder-count="0">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+          <div style="flex:1;display:flex;align-items:center"><div style="width:100%;height:{{ b.h }}%;background:{{ s.dim }};display:flex;align-items:center"><div style="width:100%;height:{{ b.c }}%;background:{{ s.hi }}"></div></div></div>
+          <div style="height:4px;display:flex;justify-content:center"><div style="width:1px;height:{{ b.t }}px;background:#5A5A5A"></div></div>
+        </div>
+      </sc-for>
+      <div style="position:absolute;left:4px;top:2px;padding:0 4px;background:rgba(12,12,12,.85);font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#A8A8A8">{{ s.key }}</div>
+    </div>
+  </sc-for>
+  <div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:#FFFFFF"></div>
+  <div style="position:absolute;right:6px;bottom:2px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#6E6E6E">SYNC OFF</div>
+</div>
+</sc-if>
+
+<sc-for list="{{ decks }}" as="d" hint-placeholder-count="2">
+  <div aria-label="Platine {{ d.key }}" style="grid-area:{{ d.area }};min-width:0;display:flex;flex-direction:column;gap:10px;padding:0 0 12px;background:#1E1E1E">
+    <div style="display:flex;align-items:stretch;height:52px;background:#181818">
+      <div style="width:28px;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;background:{{ d.tabBg }};color:{{ d.tabFg }}">{{ d.key }}</div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 10px">
+        <span style="font-size:14px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.title }}</span>
+        <span style="font-size:12px;font-weight:600;color:#A8A8A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.artist }}</span>
+      </div>
+      <div style="width:90px;flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;padding:0 10px;border-left:1px solid #0E0E0E">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;line-height:1;color:{{ d.strong }}">{{ d.applied }}</span>
+        <span style="font-size:9px;font-weight:700;letter-spacing:.08em;color:{{ d.confColor }}">{{ d.confShort }}</span>
+      </div>
+    </div>
+    <div style="padding:0 12px">
+      <div onClick="{{ d.seek }}" title="Toucher pour se positionner" style="position:relative;height:32px;display:flex;align-items:center;background:#0E0E0E;cursor:pointer">
+        <sc-for list="{{ d.overview }}" as="b" hint-placeholder-count="0">
+          <div style="flex:1;min-width:0;height:{{ b.h }}%;background:{{ d.color }};opacity:{{ b.o }}"></div>
+        </sc-for>
+        <div style="position:absolute;top:-2px;bottom:-2px;left:{{ d.progress }}%;width:2px;background:#FFFFFF"></div>
+        <div style="position:absolute;top:0;left:{{ d.cuePct }}%;width:0;height:0;margin-left:-5px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #E8B04B"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+        <span style="width:7px;height:7px;flex:none;border-radius:50%;background:{{ d.stateFg }}"></span>
+        <span style="font-size:10.5px;font-weight:700;letter-spacing:.04em;color:{{ d.stateFg }};white-space:nowrap">{{ d.stateLabel }}</span>
+        <span style="flex:1;min-width:0;font-size:11px;color:#8C8C8C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.autoText }}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:{{ d.remainColor }}">{{ d.remaining }}</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:58px minmax(0,1fr) 58px 48px;gap:6px;padding:0 12px">
+      <button onClick="{{ d.cue }}" disabled="{{ d.empty }}" title="Revenir au repère" style="height:48px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-size:12px;font-weight:700;letter-spacing:.06em">CUE</button>
+      <button onClick="{{ d.toggle }}" disabled="{{ d.empty }}" aria-label="{{ d.playLabel }} platine {{ d.key }}" style="height:48px;border-radius:3px;border:1px solid {{ d.playBorder }};background:{{ d.playBg }};color:{{ d.playFg }};display:flex;align-items:center;justify-content:center">
+        <span style="font-family:'Material Symbols Rounded';font-size:28px;line-height:1;font-variation-settings:'FILL' 1">{{ d.playIcon }}</span>
+      </button>
+      <button disabled="true" title="Synchronisation rythmique indisponible : moteur non qualifié (DJ-07)" style="position:relative;height:48px;border-radius:3px;border:1px solid #2E2E2E;background:#1A1A1A;color:#5E5E5E;font-size:12px;font-weight:700;letter-spacing:.06em;cursor:not-allowed">SYNC<span style="position:absolute;top:-5px;right:-3px;width:14px;height:14px;border-radius:2px;background:#E8B04B;color:#1A1204;font-size:10px;font-weight:700;line-height:14px">!</span></button>
+      <button onClick="{{ d.toggleMore }}" aria-label="Réglages platine {{ d.key }}" style="height:48px;border-radius:3px;border:1px solid #3A3A3A;background:{{ d.moreBg }};color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:20px">tune</button>
+    </div>
+    <sc-if value="{{ d.more }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:6px;margin:0 12px;padding:6px 10px;border-radius:3px;background:#161616;border:1px solid #2A2A2A">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="width:50px;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">TEMPO</span>
+          <div onPointerDown="{{ d.tempoH.down }}" onPointerMove="{{ d.tempoH.move }}" role="slider" tabindex="0" aria-label="Tempo platine {{ d.key }}" aria-valuenow="{{ d.tempoText }}" style="position:relative;flex:1;height:44px;cursor:ew-resize;touch-action:none">
+            <div style="position:absolute;left:0;right:0;top:20px;height:4px;background:#050505"></div>
+            <div style="position:absolute;left:50%;top:12px;width:1px;height:20px;background:#5A5A5A"></div>
+            <div style="position:absolute;top:8px;left:{{ d.tempoLeft }}%;width:22px;height:28px;margin-left:-11px;border-radius:2px;background:linear-gradient(90deg,#4A4A4A,#2E2E2E);border:1px solid #111;display:flex;justify-content:center;align-items:center"><div style="width:2px;height:16px;background:#E0E0E0"></div></div>
+          </div>
+          <span style="width:46px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;color:#E0E0E0">{{ d.tempoText }}</span>
+          <button onClick="{{ d.resetTempo }}" title="Tempo d’origine" style="width:48px;height:44px;flex:none;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-size:10.5px;font-weight:700">0 %</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="width:50px;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">REPÈRE</span>
+          <span style="flex:1;font-family:'JetBrains Mono',monospace;font-size:12px;color:#E8B04B">{{ d.cueText }}</span>
+          <button onClick="{{ d.setCue }}" disabled="{{ d.empty }}" style="height:44px;padding:0 12px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-size:10.5px;font-weight:700">MÉMORISER</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;min-height:24px;font-size:11px;color:#8C8C8C">
+          <span style="width:50px;font-size:9.5px;font-weight:700;letter-spacing:.08em">ORIGINE</span>
+          <span style="font-family:'JetBrains Mono',monospace;color:#E0E0E0">{{ d.orig }} BPM</span>
+          <span style="font-weight:700;color:{{ d.confColor }}">{{ d.confLabel }}</span>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</sc-for>
+
+<div style="grid-area:m;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px 12px 12px;background:#232323">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <span style="font-size:9.5px;font-weight:700;letter-spacing:.1em;color:{{ mixTitleColor }}">{{ mixTitle }}</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#8C8C8C;white-space:nowrap">{{ transText }}</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 16px">
+    <sc-for list="{{ chans }}" as="ch" hint-placeholder-count="2">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="width:36px;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8C8C8C">VOL {{ ch.key }}</span>
+        <div onPointerDown="{{ ch.h.down }}" onPointerMove="{{ ch.h.move }}" role="slider" tabindex="0" aria-label="Volume platine {{ ch.key }}" aria-valuenow="{{ ch.vol }}" style="position:relative;flex:1;height:44px;cursor:ew-resize;touch-action:none">
+          <div style="position:absolute;left:0;right:0;top:15px;height:3px;background:#050505"></div>
+          <div style="position:absolute;left:0;top:15px;height:3px;width:{{ ch.vol }}%;background:{{ ch.color }}"></div>
+          <div style="position:absolute;left:0;right:0;top:30px;height:4px;display:flex;gap:1px">
+            <sc-for list="{{ ch.seg }}" as="sg" hint-placeholder-count="0"><div style="flex:1;background:{{ sg.c }}"></div></sc-for>
+          </div>
+          <div style="position:absolute;top:6px;left:{{ ch.vol }}%;width:14px;height:20px;margin-left:-7px;border-radius:2px;background:linear-gradient(90deg,#4A4A4A,#2E2E2E);border:1px solid #111"></div>
+        </div>
+        <span style="width:24px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#E0E0E0">{{ ch.vol }}</span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;height:48px;padding:0 10px;border-radius:3px;background:#161616;border:1px solid #2A2A2A">
+    <span style="font-size:12px;font-weight:700;color:#5FE0D5">A</span>
+    <div onPointerDown="{{ cfH.down }}" onPointerMove="{{ cfH.move }}" role="slider" tabindex="0" aria-label="Crossfader, A {{ cfA }} pour cent, B {{ cfB }} pour cent" style="position:relative;flex:1;height:44px;cursor:ew-resize;touch-action:none">
+      <div style="position:absolute;left:0;width:50%;top:20px;height:4px;background:#35C9BD;opacity:{{ cfOpA }}"></div>
+      <div style="position:absolute;right:0;width:50%;top:20px;height:4px;background:#FF7A45;opacity:{{ cfOpB }}"></div>
+      <div style="position:absolute;left:50%;top:12px;width:1px;height:20px;background:#5A5A5A"></div>
+      <div style="position:absolute;top:6px;left:{{ cfPct }}%;width:24px;height:32px;margin-left:-12px;border-radius:2px;background:linear-gradient(90deg,#4A4A4A,#2E2E2E);border:1px solid #111;display:flex;justify-content:center;align-items:center"><div style="width:2px;height:20px;background:#E0E0E0"></div></div>
+    </div>
+    <span style="font-size:12px;font-weight:700;color:#FF9166">B</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px">
+    <button onClick="{{ fadeDown }}" aria-label="Fondu plus court" style="width:44px;height:44px;flex:none;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:18px">remove</button>
+    <div style="width:44px;display:flex;flex-direction:column;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#E0E0E0">{{ fade }} s</span><span style="font-size:8.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">FONDU</span></div>
+    <button onClick="{{ fadeUp }}" aria-label="Fondu plus long" style="width:44px;height:44px;flex:none;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:18px">add</button>
+    <button onClick="{{ next }}" disabled="{{ transitioning }}" style="flex:1;min-width:0;height:44px;border-radius:3px;border:1px solid #3A3A3A;background:#2A2A2A;color:#E0E0E0;font-size:11px;font-weight:700;letter-spacing:.04em">ENCHAÎNER</button>
+  </div>
+</div>
+</div>
+
+
+<sc-if value="{{ libScrim }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ toggleLib }}" style="position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.55)"></div>
+</sc-if>
+<div style="position:{{ libPos }};top:0;right:0;height:{{ libH }};width:{{ libW }};z-index:6;transform:translateX({{ libX }});transition:transform .22s ease;display:flex;flex-direction:column;min-height:{{ libMinH }};background:#191919;box-shadow:{{ libShadow }}">
+  <div style="flex:none;position:sticky;top:0;z-index:2;display:flex;background:#1E1E1E;border-bottom:1px solid #0E0E0E" role="tablist">
+    <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4">
+      <button onClick="{{ tb.pick }}" role="tab" style="flex:1;min-width:0;height:44px;padding:0 2px;border:none;font-size:10px;font-weight:700;letter-spacing:.04em;white-space:nowrap;background:{{ tb.bg }};color:{{ tb.fg }};box-shadow:inset 0 -2px 0 {{ tb.line }}">{{ tb.label }}</button>
+    </sc-for>
+  </div>
+  <div style="flex:1;min-height:0;overflow-y:{{ libInnerY }}">
+    <sc-if value="{{ tabLib }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:8px;padding:8px 12px;border-bottom:1px solid #222">
+        <div style="display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:2px;background:#111;border:1px solid #333">
+          <span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;color:#8C8C8C">search</span>
+          <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="Rechercher titre ou artiste" aria-label="Rechercher dans la bibliothèque" style="flex:1;min-width:0;border:none;outline:none;background:transparent;color:#E0E0E0;font-family:inherit;font-size:14px">
+        </div>
+        <div style="display:flex;gap:6px;overflow-x:auto">
+          <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+            <button onClick="{{ f.toggle }}" style="flex:none;height:36px;padding:0 12px;border-radius:2px;font-size:10.5px;font-weight:700;letter-spacing:.04em;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+        <div style="display:flex;align-items:center;gap:6px;min-height:62px;padding:6px 8px 6px 12px;border-bottom:1px solid #222;opacity:{{ r.op }}">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0">
+              <span style="font-size:13px;font-weight:700;color:#E0E0E0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</span>
+              <span style="flex:none;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:{{ r.tagFg }}">{{ r.tag }}</span>
+            </div>
+            <span style="font-size:11.5px;color:#A8A8A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.artist }}</span>
+            <div style="display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#8C8C8C">
+              <span style="color:{{ r.bpmColor }}">{{ r.bpm }} BPM</span><span>{{ r.dur }}</span><span style="font-family:Manrope,sans-serif;font-weight:600;color:{{ r.confColor }}">{{ r.confText }}</span>
+            </div>
+          </div>
+          <button onClick="{{ r.loadA }}" aria-label="Charger sur A" style="width:44px;height:44px;flex:none;border-radius:3px;border:1px solid #3A3A3A;background:#262626;color:#5FE0D5;font-size:13px;font-weight:700">A</button>
+          <button onClick="{{ r.loadB }}" aria-label="Charger sur B" style="width:44px;height:44px;flex:none;border-radius:3px;border:1px solid #3A3A3A;background:#262626;color:#FF9166;font-size:13px;font-weight:700">B</button>
+          <button onClick="{{ r.enqueue }}" aria-label="Ajouter à la file" style="width:44px;height:44px;flex:none;border-radius:3px;border:1px solid #3A3A3A;background:#262626;color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:20px">add</button>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ tabQueue }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;margin:8px 12px;border:1px solid #333;border-radius:2px;overflow:hidden">
+        <button onClick="{{ policyRespect }}" style="flex:1;height:40px;border:none;font-size:10.5px;font-weight:700;letter-spacing:.03em;background:{{ respectBg }};color:{{ respectFg }}">RESPECTER MA FILE</button>
+        <button onClick="{{ policyComplete }}" style="flex:1;height:40px;border:none;border-left:1px solid #333;font-size:10.5px;font-weight:700;letter-spacing:.03em;background:{{ completeBg }};color:{{ completeFg }}">COMPLÉTER AUTO</button>
+      </div>
+      <sc-if value="{{ queueEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:24px 12px;text-align:center;color:#8C8C8C;font-size:12.5px">File vide. Ajoutez les morceaux de la soirée.</div>
+      </sc-if>
+      <sc-for list="{{ queue }}" as="q" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:4px;min-height:56px;padding:0 2px 0 12px;background:{{ q.bg }};border-left:2px solid {{ q.line }};border-bottom:1px solid #222">
+          <span style="width:16px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#8C8C8C">{{ q.n }}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ q.title }}</div>
+            <div style="font-size:11px;color:#8C8C8C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ q.sub }}</div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#A8A8A8;width:36px;text-align:right">{{ q.bpm }}</span>
+          <sc-if value="{{ q.first }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ toggleLock }}" aria-label="{{ lockTitle }}" style="width:44px;height:44px;border:none;background:transparent;font-family:'Material Symbols Rounded';font-size:18px;color:{{ lockColor }}">{{ lockIcon }}</button>
+          </sc-if>
+          <button onClick="{{ q.up }}" disabled="{{ q.first }}" aria-label="Monter dans la file" style="width:40px;height:44px;border:none;background:transparent;color:#8C8C8C;font-family:'Material Symbols Rounded';font-size:18px;opacity:{{ q.upOp }}">arrow_upward</button>
+          <button onClick="{{ q.remove }}" aria-label="Retirer de la file" style="width:40px;height:44px;border:none;background:transparent;color:#8C8C8C;font-family:'Material Symbols Rounded';font-size:18px">close</button>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ tabSugg }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;justify-content:space-between;padding:8px 12px;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C;border-bottom:1px solid #222"><span>RÉFÉRENCE</span><span style="font-family:'JetBrains Mono',monospace;letter-spacing:0;color:#A8A8A8">{{ suggHead }}</span></div>
+      <sc-for list="{{ suggestions }}" as="sg" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 8px 4px 12px;border-bottom:1px solid #222">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;width:30px;color:{{ sg.color }}">{{ sg.bpm }}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sg.title }}</div>
+            <div style="font-size:11px;color:#8C8C8C;line-height:1.35">{{ sg.reason }}</div>
+          </div>
+          <button onClick="{{ sg.add }}" aria-label="Ajouter cette suggestion" style="width:44px;height:44px;flex:none;border-radius:3px;border:1px solid #3A3A3A;background:#262626;color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:20px">add</button>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ tabHist }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-bottom:1px solid #222">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6E6E6E;width:36px">{{ h.at }}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ h.title }}</div>
+            <div style="font-size:10.5px;color:#8C8C8C">{{ h.sub }}</div>
+          </div>
+          <span style="font-size:10px;font-weight:700;letter-spacing:.04em;color:{{ h.fg }}">{{ h.status }}</span>
+        </div>
+      </sc-for>
+      <button onClick="{{ resetHistory }}" style="width:100%;height:48px;border:none;background:#1E1E1E;color:#A8A8A8;font-size:10.5px;font-weight:700;letter-spacing:.04em">RÉINITIALISER HISTORIQUE ET EXCLUSIONS</button>
+    </sc-if>
+  </div>
+</div>
+</div>
+</div>
+
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ toggleMenu }}" style="position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.55)"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;z-index:16;margin:0 auto;max-width:520px;padding:6px 16px 20px;border-radius:6px 6px 0 0;background:#232323;border-top:1px solid #3A3A3A">
+    <div style="width:32px;height:4px;margin:4px auto 12px;border-radius:2px;background:#4A4A4A"></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="width:64px;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C">GÉNÉRAL</span>
+      <div onPointerDown="{{ masterH.down }}" onPointerMove="{{ masterH.move }}" role="slider" tabindex="0" aria-label="Volume général" aria-valuenow="{{ master }}" style="position:relative;flex:1;height:44px;cursor:ew-resize;touch-action:none">
+        <div style="position:absolute;left:0;right:0;top:20px;height:3px;background:#050505"></div>
+        <div style="position:absolute;left:0;top:20px;height:3px;width:{{ master }}%;background:#A8A8A8"></div>
+        <div style="position:absolute;top:10px;left:{{ master }}%;width:14px;height:24px;margin-left:-7px;border-radius:2px;background:linear-gradient(90deg,#4A4A4A,#2E2E2E);border:1px solid #111"></div>
+      </div>
+      <span style="width:28px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px">{{ master }}</span>
+    </div>
+    <button onClick="{{ toggleStrip }}" style="width:100%;height:48px;margin-top:6px;display:flex;align-items:center;justify-content:space-between;padding:0;border:none;border-top:1px solid #2E2E2E;background:transparent;color:#E0E0E0;font-size:13px;font-weight:600">Bande des formes d’onde<span style="font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#A8A8A8">{{ stripLabel }}</span></button>
+    <button style="width:100%;height:48px;display:flex;align-items:center;padding:0;border:none;border-top:1px solid #2E2E2E;background:transparent;color:#F07070;font-size:13px;font-weight:600">Terminer la session</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ dialog }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px">
+    <div role="dialog" aria-modal="true" style="width:100%;max-width:400px;border-radius:4px;background:#232323;border:1px solid #3A3A3A">
+      <div style="height:32px;display:flex;align-items:center;padding:0 14px;background:#1A1A1A;border-bottom:1px solid #0E0E0E;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#E8B04B">PLATINE AUDIBLE</div>
+      <div style="padding:14px 14px 0">
+        <div style="font-size:15px;font-weight:700">{{ dialogTitle }}</div>
+        <div style="font-size:12.5px;color:#A8A8A8;line-height:1.5;margin-top:6px">{{ dialogBody }}</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding:14px">
+        <button onClick="{{ cancelDialog }}" style="height:44px;padding:0 12px;border-radius:3px;border:1px solid #3A3A3A;background:transparent;color:#A8A8A8;font-size:11px;font-weight:700">ANNULER</button>
+        <button onClick="{{ dialogQueue }}" autoFocus="true" style="height:44px;padding:0 12px;border-radius:3px;border:1px solid #3A3A3A;background:#2E2E2E;color:#E0E0E0;font-size:11px;font-weight:700">METTRE EN FILE</button>
+        <button onClick="{{ dialogReplace }}" style="height:44px;padding:0 12px;border-radius:3px;border:none;background:#E05A5A;color:#FFFFFF;font-size:11px;font-weight:700">REMPLACER</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ android }}" hint-placeholder-val="{{ true }}">
+  <div style="flex:none;height:16px;display:flex;align-items:center;justify-content:center;background:#101010"><div style="width:108px;height:4px;border-radius:2px;background:#8C8C8C"></div></div>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{ showRotate }}" hint-placeholder-val="{{ false }}">
+  <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:8px">
+    <button onClick="{{ rotate }}" aria-label="Tourner l’appareil" style="width:56px;height:56px;border-radius:50%;border:1px solid #3A3A3A;background:#1E1E1E;color:#E0E0E0;font-family:'Material Symbols Rounded';font-size:26px">screen_rotation</button>
+    <span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8C8C8C;text-align:center;line-height:1.4">AUTO-ROTATION<br>{{ rotLabel }}</span>
+  </div>
+</sc-if>
+</div></x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;platform&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Android&quot;,&quot;Navigateur (responsive)&quot;],&quot;default&quot;:&quot;Android&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Appareil&quot;},&quot;orientation&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Paysage&quot;,&quot;Portrait&quot;,&quot;Auto-rotation&quot;],&quot;default&quot;:&quot;Paysage&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Appareil&quot;},&quot;showStrip&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Affichage&quot;}}">
+const TRACKS = [
+  { id: 1, t: 'Rivotra mahery', a: 'Nosy Be Collective', bpm: 120, conf: 'ok', dur: 245, e: 3 },
+  { id: 2, t: 'Soleil de dimanche', a: 'Les Cousins Ravel', bpm: 122, conf: 'ok', dur: 214, e: 4 },
+  { id: 3, t: 'Mora mora', a: 'Tsiky Band', bpm: 118, conf: 'ok', dur: 198, e: 3 },
+  { id: 4, t: 'La valse de Mamie', a: 'Orchestre du Village', bpm: 92, conf: 'unsure', dur: 187, e: 2 },
+  { id: 5, t: 'Danse des lampions', a: 'Fanfare Lumière', bpm: 124, conf: 'ok', dur: 231, e: 5 },
+  { id: 6, t: 'Tonga soa', a: 'Mahery & Fils', bpm: 126, conf: 'ok', dur: 202, e: 4 },
+  { id: 7, t: 'Petit bal du samedi', a: 'Les Cousins Ravel', bpm: 116, conf: 'ok', dur: 223, e: 3 },
+  { id: 8, t: 'Salegy an-dakana', a: 'Ambanja Groove', bpm: 132, conf: 'ok', dur: 256, e: 5 },
+  { id: 9, t: 'Comptine électrique', a: 'Kids Disco Club', bpm: null, conf: 'wait', dur: 176, e: 0 },
+  { id: 10, t: 'Lambada des copains', a: 'Tropic Family', bpm: 119, conf: 'unsure', dur: 240, e: 4 },
+  { id: 11, t: 'Chanson pour Lova', a: 'Hery R.', bpm: null, conf: 'err', dur: 205, e: 0 },
+  { id: 12, t: 'Feu de camp', a: 'Les Scouts Unis', bpm: 110, conf: 'ok', dur: 191, e: 2 },
+  { id: 13, t: 'Mariage à Antsirabe', a: 'Fanfare Lumière', bpm: 121, conf: 'ok', dur: 219, e: 4 },
+];
+const T = id => TRACKS.find(t => t.id === id);
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmt1 = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
+const noise = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+const env = (tr, t) => { if (t < 0 || t > tr.dur) return 0; let e = Math.min(1, t / 10, (tr.dur - t) / 12); const br = tr.dur * 0.55; if (t > br && t < br + 14) e *= 0.45; return Math.max(0.05, e); };
+const CONF = { ok: ['Fiable', '#8C8C8C'], unsure: ['Incertain', '#E8B04B'], wait: ['En attente', '#6E6E6E'], err: ['Indisponible', '#F07070'] };
+const DECKC = [
+  { key: 'A', color: '#35C9BD', strong: '#5FE0D5', ink: '#062320', dim: '#1D6E68', hi: '#7FEAE1' },
+  { key: 'B', color: '#FF7A45', strong: '#FF9166', ink: '#1F0C03', dim: '#8A3F22', hi: '#FFB591' },
+];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+class Component extends DCLogic {
+  state = {
+    decks: [
+      { id: 1, pos: 214, playing: true, cue: 0, tempo: 0, vol: 90, prepared: false },
+      { id: 2, pos: 6, playing: false, cue: 6, tempo: 0, vol: 90, prepared: true },
+    ],
+    cf: 0, master: 80, auto: true, fade: 8, trans: null,
+    queue: [5, 6, 3, 13], locked: true, policy: 'respect', played: [7, 12],
+    hist: [
+      { id: 12, at: '20:41', status: 'played', deck: 'A' }, { id: 4, at: '20:44', status: 'skipped', deck: 'B' },
+      { id: 7, at: '20:45', status: 'played', deck: 'B' }, { id: 11, at: '20:49', status: 'error', deck: 'A' },
+      { id: 1, at: '20:49', status: 'playing', deck: 'A' },
+    ],
+    tab: 'lib', search: '', filters: { near: false, fresh: false, analysed: false },
+    more: -1, lib: false, menu: false, strip: true, dialog: null, message: null, tick: 0,
+    devLand: true, vw: 1200, vh: 800,
+  };
+  scrollRef = React.createRef();
+
+  componentDidMount() {
+    this.onResize = () => this.setState({ vw: window.innerWidth, vh: window.innerHeight });
+    this.onResize();
+    window.addEventListener('resize', this.onResize);
+    this.iv = setInterval(() => this.tick(0.15), 150);
+  }
+  componentWillUnmount() { clearInterval(this.iv); window.removeEventListener('resize', this.onResize); }
+  clock() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+  fader(set) {
+    const apply = e => { const r = e.currentTarget.getBoundingClientRect(); set(clamp((e.clientX - r.left) / r.width, 0, 1)); };
+    return { down: e => { e.currentTarget.setPointerCapture(e.pointerId); apply(e); }, move: e => { if (e.buttons & 1) apply(e); } };
+  }
+
+  tick(dt) {
+    this.setState(s => {
+      const decks = s.decks.map(d => ({ ...d }));
+      let { cf, trans, queue, hist, played } = s;
+      decks.forEach(d => { if (d.playing && d.id) { d.pos += dt * (1 + d.tempo / 1000); const tr = T(d.id); if (d.pos >= tr.dur) { d.pos = tr.dur; d.playing = false; } } });
+      const lead = cf < 0.5 ? 0 : 1, other = 1 - lead;
+      if (s.auto && !trans && decks[lead].playing && decks[other].id && T(decks[lead].id).dur - decks[lead].pos <= s.fade) {
+        trans = { from: lead, to: other, el: 0 }; decks[other].playing = true; decks[other].prepared = false;
+      }
+      if (trans) {
+        trans = { ...trans, el: trans.el + dt };
+        const x = Math.min(1, trans.el / s.fade);
+        cf = trans.from === 0 ? x : 1 - x;
+        if (x >= 1) {
+          const out = decks[trans.from];
+          played = [...played, out.id];
+          hist = hist.map(h => h.status === 'playing' ? { ...h, status: 'played' } : h).concat([{ id: decks[trans.to].id, at: this.clock(), status: 'playing', deck: DECKC[trans.to].key }]);
+          let nextId = queue[0];
+          if (!nextId && s.policy === 'complete') { const sg = this.suggest({ ...s, decks, played, cf })[0]; nextId = sg && sg.id; } else queue = queue.slice(1);
+          decks[trans.from] = nextId ? { id: nextId, pos: 0, playing: false, cue: 0, tempo: 0, vol: out.vol, prepared: true } : { ...out, playing: false, id: null, pos: 0, prepared: false };
+          trans = null;
+        }
+      }
+      return { decks, cf, trans, queue, hist, played, tick: s.tick + 1 };
+    });
+  }
+
+  suggest(s) {
+    const lt = T(s.decks[s.cf < 0.5 ? 0 : 1].id || 1), cur = lt.bpm || 120;
+    const busy = new Set([...s.queue, ...s.decks.map(d => d.id), ...s.played]);
+    return TRACKS.filter(t => !busy.has(t.id) && t.conf !== 'err').map(t => {
+      if (!t.bpm) return { ...t, score: 99, reason: 'Tempo inconnu, analyse en attente' };
+      const r = Math.min(Math.abs(t.bpm - cur), Math.abs(t.bpm * 2 - cur) + 4, Math.abs(t.bpm / 2 - cur) + 4);
+      const en = Math.abs(t.e - lt.e) <= 1 ? 'énergie similaire' : (t.e > lt.e ? 'plus énergique' : 'plus calme');
+      return { ...t, score: r + (t.conf === 'unsure' ? 6 : 0), reason: `Tempo ${r <= 4 ? 'proche' : 'écart ' + Math.round(r)}, ${en}, jamais joué${t.conf === 'unsure' ? ', tempo incertain' : ''}` };
+    }).sort((a, b) => a.score - b.score);
+  }
+
+  suspend(msg) { if (this.state.auto) this.setState({ auto: false, trans: null, message: msg }); }
+  setDeck(i, patch) { this.setState(s => ({ decks: s.decks.map((d, j) => j === i ? { ...d, ...patch } : d) })); }
+  audible(i) { const s = this.state, d = s.decks[i]; return d.playing && (i === 0 ? 1 - s.cf : s.cf) > 0.05 && d.vol > 0; }
+  load(i, id) {
+    const tr = T(id);
+    if (tr.conf === 'err') { this.setState({ message: `« ${tr.t} » ne peut pas être lu.` }); return; }
+    if (this.audible(i)) { this.setState({ dialog: { deck: i, id } }); return; }
+    this.setDeck(i, { id, pos: 0, cue: 0, playing: false, tempo: 0, prepared: false });
+    this.setState({ lib: false });
+  }
+  enqueue(id) {
+    const tr = T(id);
+    if (tr.conf === 'err') { this.setState({ message: `« ${tr.t} » est indisponible.` }); return; }
+    this.setState(s => s.queue.includes(id) ? null : { queue: [...s.queue, id] });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const platform = this.props.platform ?? 'Android';
+    const orientation = this.props.orientation ?? 'Paysage';
+    const android = platform === 'Android';
+    let land;
+    if (android) land = orientation === 'Paysage' || (orientation === 'Auto-rotation' && s.devLand);
+    else land = s.vw > s.vh && s.vw >= 640;
+    const showStrip = (this.props.showStrip ?? true) && s.strip;
+
+    // Device frame
+    const W = land ? 892 : 412, H = land ? 412 : 892, bez = 10;
+    const showRotate = android && orientation === 'Auto-rotation';
+    const zoom = android ? Math.min(1, (s.vw - (showRotate ? 140 : 40)) / (W + bez * 2), (s.vh - 40) / (H + bez * 2)) : 1;
+
+    const gains = [1 - s.cf, s.cf], lead = s.cf < 0.5 ? 0 : 1;
+    const leadT = s.decks[lead].id ? T(s.decks[lead].id) : null;
+    const remLead = leadT ? leadT.dur - s.decks[lead].pos : 0;
+    const auto = !!s.auto;
+
+    const decks = [0, 1].map(i => {
+      const d = s.decks[i], c = DECKC[i], tr = d.id ? T(d.id) : null;
+      const audible = d.playing && gains[i] > 0.05;
+      let st = ['VIDE', '#6E6E6E'];
+      if (tr) st = ['CHARGÉ', '#A8A8A8'];
+      if (tr && d.prepared) st = ['PRÉPARATION', '#E8B04B'];
+      if (d.playing && !audible) st = ['MUETTE', '#A8A8A8'];
+      if (audible) st = ['AUDIBLE', c.strong];
+      const rem = tr ? tr.dur - d.pos : 0;
+      const overview = [];
+      if (tr && tr.conf !== 'wait') for (let k = 0; k < 90; k++) { const t = (k + 0.5) / 90 * tr.dur; overview.push({ h: Math.round(15 + 85 * env(tr, t) * (0.5 + 0.5 * noise(tr.id, Math.floor(t)))), o: t <= d.pos ? 0.45 : 1 }); }
+      let autoText = auto ? '' : 'Manuel';
+      if (auto && tr) {
+        if (s.trans && s.trans.to === i) autoText = `Entrée, fondu ${s.fade} s`;
+        else if (s.trans && s.trans.from === i) autoText = 'Sortie';
+        else if (i === lead) autoText = `Sortie dans ${fmt(Math.max(0, rem - s.fade))}`;
+        else autoText = `Entrée dans ${fmt(Math.max(0, remLead - s.fade))}`;
+      }
+      const conf = tr ? CONF[tr.conf] : ['—', '#6E6E6E'];
+      return {
+        ...c, area: i === 0 ? 'a' : 'b',
+        tabBg: audible ? c.color : '#2A2A2A', tabFg: audible ? c.ink : '#A8A8A8',
+        title: tr ? tr.t : 'Platine vide', artist: tr ? tr.a : 'Chargez depuis la bibliothèque', empty: !tr,
+        applied: tr && tr.bpm ? (tr.bpm * (1 + d.tempo / 1000)).toFixed(1) : '—',
+        confShort: tr ? (tr.conf === 'ok' ? 'BPM' : 'BPM ' + conf[0].toUpperCase()) : 'BPM', confLabel: conf[0], confColor: conf[1],
+        orig: tr && tr.bpm ? tr.bpm.toFixed(1) : '—',
+        stateLabel: st[0], stateFg: st[1], autoText,
+        remaining: tr ? '-' + fmt1(rem) : '-0:00.0', remainColor: tr && d.playing && rem < 20 ? '#F07070' : '#E0E0E0',
+        overview, progress: tr ? (d.pos / tr.dur * 100).toFixed(2) : 0, cuePct: tr ? (d.cue / tr.dur * 100).toFixed(2) : 0,
+        playIcon: d.playing ? 'pause' : 'play_arrow', playLabel: d.playing ? 'Pause' : 'Lecture',
+        playBg: d.playing ? c.color : '#2A2A2A', playFg: d.playing ? c.ink : c.strong, playBorder: d.playing ? c.color : '#3A3A3A',
+        more: s.more === i, moreBg: s.more === i ? '#3A3A3A' : '#2A2A2A',
+        tempoText: (d.tempo >= 0 ? '+' : '') + (d.tempo / 10).toFixed(1) + '%', tempoLeft: ((d.tempo + 60) / 120 * 100).toFixed(1),
+        cueText: fmt(d.cue),
+        toggleMore: () => this.setState(st2 => ({ more: st2.more === i ? -1 : i })),
+        toggle: () => { if (!tr) return; if (s.trans) this.suspend('Auto DJ suspendu : reprise manuelle d’une platine.'); this.setDeck(i, { playing: !d.playing, prepared: false }); },
+        cue: () => { if (!tr) return; this.setDeck(i, { pos: d.cue, playing: false }); if (auto && i === lead) this.suspend('Auto DJ suspendu : position de la platine audible modifiée.'); },
+        setCue: () => this.setDeck(i, { cue: d.pos }),
+        tempoH: this.fader(v => { if (tr) this.setDeck(i, { tempo: Math.round(v * 120 - 60) }); }),
+        resetTempo: () => this.setDeck(i, { tempo: 0 }),
+        seek: e => { if (!tr) return; const r = e.currentTarget.getBoundingClientRect(); this.setDeck(i, { pos: clamp((e.clientX - r.left) / r.width, 0, 1) * tr.dur }); if (auto) this.suspend('Auto DJ suspendu : lecture déplacée, transition annulée.'); },
+      };
+    });
+
+    const strips = [0, 1].map(i => {
+      const d = s.decks[i], tr = d.id ? T(d.id) : null, c = DECKC[i], bars = [], step = 0.12, N = land ? 200 : 120;
+      for (let k = 0; k < N; k++) {
+        const t = Math.floor(d.pos / step) * step + (k - N / 2) * step;
+        if (!tr || tr.conf === 'wait' || t < 0 || t > tr.dur) { bars.push({ h: 2, c: 0, t: 0 }); continue; }
+        const beat = tr.bpm ? 60 / tr.bpm : 0.5, ph = t % beat, tr2 = Math.max(0, 1 - ph / (beat * 0.6));
+        const v = env(tr, t) * (0.3 + 0.35 * noise(tr.id, Math.round(t / step)) + 0.35 * tr2);
+        bars.push({ h: clamp(Math.round(v * 100), 3, 100), c: Math.round(30 + 60 * tr2), t: ph < step ? (Math.round(t / beat) % 4 === 0 ? 4 : 2) : 0 });
+      }
+      return { key: c.key, dim: c.dim, hi: c.hi, bars };
+    });
+
+    const chans = [0, 1].map(i => {
+      const d = s.decks[i], c = DECKC[i];
+      const lvl = d.playing ? gains[i] * d.vol / 100 * s.master / 100 * (0.8 + 0.2 * noise(s.tick, i + 3)) : 0, n = 16, on = Math.round(lvl * n);
+      return { key: c.key, color: c.color, vol: d.vol, seg: Array.from({ length: n }, (_, k) => ({ c: k < on ? (k >= 14 ? '#F07070' : k >= 11 ? '#E8B04B' : c.color) : '#262626' })), h: this.fader(v => this.setDeck(i, { vol: Math.round(v * 100) })) };
+    });
+
+    const q = s.search.trim().toLowerCase(), curBpm = leadT && leadT.bpm ? leadT.bpm : 120;
+    const rows = TRACKS.filter(t => {
+      if (q && !(t.t + ' ' + t.a).toLowerCase().includes(q)) return false;
+      if (s.filters.near && !(t.bpm && Math.abs(t.bpm - curBpm) <= 6)) return false;
+      if (s.filters.fresh && s.played.includes(t.id)) return false;
+      if (s.filters.analysed && !(t.conf === 'ok' || t.conf === 'unsure')) return false;
+      return true;
+    }).map(t => {
+      let tag = '', tagFg = '#8C8C8C';
+      if (s.decks[0].id === t.id) { tag = 'SUR A'; tagFg = '#5FE0D5'; }
+      else if (s.decks[1].id === t.id) { tag = 'SUR B'; tagFg = '#FF9166'; }
+      else if (s.queue.includes(t.id)) { tag = 'EN FILE'; tagFg = '#E0E0E0'; }
+      else if (s.played.includes(t.id)) tag = 'JOUÉ';
+      return {
+        title: t.t, artist: t.a, tag, tagFg, bpm: t.bpm ? t.bpm.toFixed(1) : '—',
+        bpmColor: !t.bpm ? '#6E6E6E' : t.conf === 'unsure' ? '#A8A8A8' : '#E0E0E0',
+        confText: t.conf === 'ok' ? '' : CONF[t.conf][0], confColor: CONF[t.conf][1],
+        dur: fmt(t.dur), op: t.conf === 'err' ? 0.55 : 1,
+        loadA: () => this.load(0, t.id), loadB: () => this.load(1, t.id), enqueue: () => this.enqueue(t.id),
+      };
+    });
+
+    const filters = [['near', 'TEMPO PROCHE'], ['fresh', 'NON JOUÉS'], ['analysed', 'ANALYSÉS']].map(([k, label]) => ({
+      label, bg: s.filters[k] ? '#3A3A3A' : '#222', fg: s.filters[k] ? '#FFFFFF' : '#A8A8A8', border: s.filters[k] ? '#5A5A5A' : '#333',
+      toggle: () => this.setState(st => ({ filters: { ...st.filters, [k]: !st.filters[k] } })) }));
+    const tabs = [['lib', 'BIBLIOTHÈQUE'], ['queue', `FILE · ${s.queue.length}`], ['sugg', 'SUGGESTIONS'], ['hist', 'HISTORIQUE']].map(([k, label]) => ({
+      label, bg: s.tab === k ? '#262626' : '#1E1E1E', fg: s.tab === k ? '#FFFFFF' : '#8C8C8C', line: s.tab === k ? '#E0E0E0' : 'transparent', pick: () => this.setState({ tab: k }) }));
+    const queue = s.queue.map((id, i) => {
+      const t = T(id), first = i === 0;
+      return { n: i + 1, title: t.t, first, sub: first && s.locked ? `${t.a}, verrouillé` : t.a, bpm: t.bpm ? t.bpm.toFixed(1) : '—',
+        bg: first && s.locked ? '#262626' : 'transparent', line: first && s.locked ? '#A8A8A8' : 'transparent', upOp: first ? 0.3 : 1,
+        up: () => this.setState(st => { const a = [...st.queue]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; return { queue: a }; }),
+        remove: () => this.setState(st => ({ queue: st.queue.filter((_, j) => j !== i) })) };
+    });
+    const HS = { played: ['JOUÉ', '#A8A8A8'], skipped: ['IGNORÉ', '#E8B04B'], error: ['ERREUR', '#F07070'], playing: ['EN COURS', '#FF9166'] };
+    const history = [...s.hist].reverse().map(h => { const t = T(h.id), st = HS[h.status]; return { at: h.at, title: t.t, sub: `${t.a}, platine ${h.deck}`, status: st[0], fg: st[1] }; });
+    const sugg = this.suggest(s);
+
+    const libOpen = land && s.lib;
+    return {
+      android, isLand: land, showStrip, showRotate,
+      frameW: android ? (W + bez * 2) + 'px' : '100%', frameH: android ? (H + bez * 2) + 'px' : '100%',
+      bezel: android ? bez + 'px' : '0', frameR: android ? '34px' : '0', screenR: android ? '24px' : '0',
+      frameShadow: android ? '0 0 0 1px #2A2A2A, 0 30px 80px rgba(0,0,0,.6)' : 'none', zoom: zoom.toFixed(3),
+      rotIcon: land ? 'screen_lock_landscape' : 'screen_lock_portrait',
+      rotLabel: s.devLand ? 'PAYSAGE' : 'PORTRAIT',
+      rotate: () => this.setState(st => ({ devLand: !st.devLand, lib: false })),
+      gridCols: land ? 'minmax(0,1fr) 236px minmax(0,1fr)' : 'minmax(0,1fr)',
+      gridAreas: land ? "'strip strip strip' 'a m b'" : "'strip' 'a' 'b' 'm'",
+      stripH: land ? '56px' : '72px',
+      scrollRef: this.scrollRef, scrollY: libOpen ? 'hidden' : 'auto',
+      libPos: land ? 'absolute' : 'relative', libH: land ? '100%' : 'auto', libW: land ? '400px' : '100%',
+      libX: land && !s.lib ? '105%' : '0', libMinH: land ? '0' : '420px', libShadow: land ? '-12px 0 32px rgba(0,0,0,.5)' : 'none',
+      libInnerY: land ? 'auto' : 'visible', libScrim: libOpen, libBtnBg: s.lib ? '#3A3A3A' : 'transparent', queueCount: s.queue.length,
+      toggleLib: () => { if (this.scrollRef.current) this.scrollRef.current.scrollTop = 0; this.setState(st => ({ lib: !st.lib })); },
+      decks, strips, chans,
+      manualBg: auto ? '#1C1C1C' : '#3A3A3A', manualFg: auto ? '#8C8C8C' : '#FFFFFF',
+      autoBg: auto ? '#35C9BD' : '#1C1C1C', autoFg: auto ? '#062320' : '#8C8C8C',
+      setManual: () => this.setState({ auto: false, trans: null }), setAuto: () => this.setState({ auto: true, message: null }),
+      pauseAll: () => this.setState(st => ({ decks: st.decks.map(d => ({ ...d, playing: false })), trans: null, message: 'Soirée en pause : platines et transition suspendues.' })),
+      message: s.message, dismiss: () => this.setState({ message: null }), resumeAuto: () => this.setState({ auto: true, message: null }),
+      menu: s.menu, toggleMenu: () => this.setState(st => ({ menu: !st.menu })),
+      master: s.master, masterH: this.fader(v => this.setState({ master: Math.round(v * 100) })),
+      toggleStrip: () => this.setState(st => ({ strip: !st.strip })), stripLabel: s.strip ? 'AFFICHÉE' : 'MASQUÉE',
+      mixTitle: s.trans ? 'TRANSITION' : 'MÉLANGEUR', mixTitleColor: s.trans ? '#5FE0D5' : '#8C8C8C',
+      transText: s.trans ? `fondu ${Math.round(Math.min(1, s.trans.el / s.fade) * 100)} %` : `A ${Math.round((1 - s.cf) * 100)} · B ${Math.round(s.cf * 100)}`,
+      cfPct: (s.cf * 100).toFixed(1), cfA: Math.round((1 - s.cf) * 100), cfB: Math.round(s.cf * 100),
+      cfOpA: (0.25 + 0.75 * (1 - s.cf)).toFixed(2), cfOpB: (0.25 + 0.75 * s.cf).toFixed(2),
+      cfH: this.fader(v => { if (this.state.auto) this.setState({ auto: false, trans: null, message: 'Auto DJ suspendu : crossfader repris.' }); this.setState({ cf: v }); }),
+      fade: s.fade, fadeDown: () => this.setState(st => ({ fade: Math.max(2, st.fade - 1) })), fadeUp: () => this.setState(st => ({ fade: Math.min(20, st.fade + 1) })),
+      transitioning: !!s.trans,
+      next: () => this.setState(st => { const l = st.cf < 0.5 ? 0 : 1, o = 1 - l; if (!st.decks[o].id) return null; return { trans: { from: l, to: o, el: 0 }, decks: st.decks.map((d, j) => j === o ? { ...d, playing: true, prepared: false } : d) }; }),
+      tabs, tabLib: s.tab === 'lib', tabQueue: s.tab === 'queue', tabSugg: s.tab === 'sugg', tabHist: s.tab === 'hist',
+      search: s.search, onSearch: e => this.setState({ search: e.target.value }), filters, rows,
+      respectBg: s.policy === 'respect' ? '#3A3A3A' : '#1C1C1C', respectFg: s.policy === 'respect' ? '#FFFFFF' : '#8C8C8C',
+      completeBg: s.policy === 'complete' ? '#3A3A3A' : '#1C1C1C', completeFg: s.policy === 'complete' ? '#FFFFFF' : '#8C8C8C',
+      policyRespect: () => this.setState({ policy: 'respect' }), policyComplete: () => this.setState({ policy: 'complete' }),
+      queue, queueEmpty: s.queue.length === 0,
+      toggleLock: () => this.setState(st => ({ locked: !st.locked })), lockIcon: s.locked ? 'lock' : 'lock_open', lockColor: s.locked ? '#E0E0E0' : '#6E6E6E',
+      lockTitle: s.locked ? 'Prochain titre verrouillé' : 'Verrouiller le prochain titre',
+      suggHead: leadT ? `${DECKC[lead].key}  ${leadT.bpm || '—'} BPM  ÉN. ${leadT.e}` : '—',
+      suggestions: sugg.slice(0, 6).map(t => ({ title: t.t, bpm: t.bpm || '—', color: t.conf === 'unsure' ? '#E8B04B' : t.bpm ? '#E0E0E0' : '#6E6E6E', reason: t.reason, add: () => this.enqueue(t.id) })),
+      history, resetHistory: () => this.setState({ played: [], hist: s.hist.filter(h => h.status === 'playing') }),
+      dialog: !!s.dialog,
+      dialogTitle: s.dialog ? `Remplacer la platine ${DECKC[s.dialog.deck].key} ?` : '',
+      dialogBody: s.dialog ? `« ${T(s.decks[s.dialog.deck].id).t} » est audible. Le remplacer coupera la musique. Vous pouvez plutôt mettre « ${T(s.dialog.id).t} » en file.` : '',
+      cancelDialog: () => this.setState({ dialog: null }),
+      dialogQueue: () => { const id = s.dialog.id; this.setState({ dialog: null }); this.enqueue(id); },
+      dialogReplace: () => { const { deck: i, id } = s.dialog; this.setState(st => ({ dialog: null, lib: false, decks: st.decks.map((d, j) => j === i ? { ...d, id, pos: 0, cue: 0, playing: false, tempo: 0, prepared: false } : d) })); this.suspend('Auto DJ suspendu : platine audible remplacée.'); },
+    };
+  }
+}
+
+</script>
+</body>
+</html>

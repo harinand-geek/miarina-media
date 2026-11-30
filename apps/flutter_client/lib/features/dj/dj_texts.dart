@@ -1,5 +1,9 @@
+import 'package:material_ui/material_ui.dart' show Color;
+
 import '../../l10n/app_localizations.dart';
+import '../../src/rust/api/library.dart';
 import 'dj_model.dart';
+import 'dj_style.dart';
 
 /// The banner's message in the app's language.
 String djMessageText(L10n t, DjMessage m) {
@@ -67,3 +71,38 @@ String djReasonsText(L10n t, List<DjReason> reasons) {
 /// A session's name; the unnamed one shows the default.
 String djSessionName(L10n t, String name) =>
     name.trim().isEmpty ? t.djSessionDefault : name;
+
+/// Where a title stands in the party (SUR A, EN FILE, JOUÉ…), empty when
+/// nothing to say.
+(String, Color) djRowState(L10n t, DjState s, LibraryItem track) {
+  final error = s.analysisErrors[track.id];
+  return track.missing
+      ? (t.djRowMissing, DjPro.danger)
+      : track.id == s.decks[0].track?.id
+      ? (t.djRowOnDeck('A'), DjPro.deckAStrong)
+      : track.id == s.decks[1].track?.id
+      ? (t.djRowOnDeck('B'), DjPro.deckBStrong)
+      : s.queue.any((q) => q.id == track.id)
+      ? (t.djRowQueued, DjPro.fg)
+      : s.excluded.contains(track.id) || s.artistExcluded(track)
+      ? (t.djRowExcluded, DjPro.off)
+      : s.played.contains(track.id)
+      ? (t.djRowPlayed, DjPro.fg2)
+      : error != null
+      ? (t.djRowError, DjPro.danger)
+      : ('', DjPro.off);
+}
+
+/// The analysis of a title in a word: corrected, reliable, uncertain…
+(String, Color) djAnalysisWord(L10n t, DjState s, LibraryItem track) {
+  final a = s.analyses[track.id];
+  return s.bpmOverrides.containsKey(track.id)
+      ? (t.djAnaCorrected, DjPro.label)
+      : s.analysisErrors[track.id] != null
+      ? (t.djAnaUnavailable, DjPro.danger)
+      : a == null
+      ? (t.djAnaPending, DjPro.off)
+      : a.bpm == null || a.confidence < djReliableConfidence
+      ? (t.djAnaUncertain, DjPro.warn)
+      : (t.djAnaReliable, DjPro.label);
+}

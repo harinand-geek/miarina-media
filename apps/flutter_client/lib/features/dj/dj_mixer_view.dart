@@ -139,7 +139,7 @@ class DjMixerView extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
             child: Column(
               children: [
-                _Crossfader(value: s.crossfader, onChanged: dj.crossfade),
+                DjCrossfader(value: s.crossfader, onChanged: dj.crossfade),
                 const SizedBox(height: 6),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -276,10 +276,18 @@ class _MeterPainter extends CustomPainter {
 
 /// Crossfader 38 px: teal and coral halves whose strength follows the
 /// position, cap 20 × 26. A manual move suspends Auto DJ (DJ-12).
-class _Crossfader extends StatelessWidget {
-  const _Crossfader({required this.value, required this.onChanged});
+class DjCrossfader extends StatelessWidget {
+  const DjCrossfader({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.height = 38,
+    this.capWidth = 20,
+    this.capHeight = 26,
+  });
   final double value;
   final ValueChanged<double> onChanged;
+  final double height, capWidth, capHeight;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -315,8 +323,13 @@ class _Crossfader extends StatelessWidget {
                     onTapDown: (d) => at(d.localPosition),
                     onHorizontalDragUpdate: (d) => at(d.localPosition),
                     child: CustomPaint(
-                      size: Size(box.maxWidth, 38),
-                      painter: _CrossfaderPainter(value, focused),
+                      size: Size(box.maxWidth, height),
+                      painter: _CrossfaderPainter(
+                        value,
+                        focused,
+                        capWidth,
+                        capHeight,
+                      ),
                     ),
                   ),
                 );
@@ -333,8 +346,13 @@ String _text(double v) =>
     'A ${((1 - v) * 100).round()} %, B ${(v * 100).round()} %';
 
 class _CrossfaderPainter extends CustomPainter {
-  const _CrossfaderPainter(this.value, this.focused);
-  final double value;
+  const _CrossfaderPainter(
+    this.value,
+    this.focused,
+    this.capWidth,
+    this.capHeight,
+  );
+  final double value, capWidth, capHeight;
   final bool focused;
   @override
   void paint(Canvas canvas, Size size) {
@@ -365,7 +383,11 @@ class _CrossfaderPainter extends CustomPainter {
       Rect.fromLTWH(pad + w / 2 - .5, y - 7, 1, 14),
       Paint()..color = DjPro.label,
     );
-    final cap = Rect.fromCenter(center: Offset(x, y), width: 20, height: 26);
+    final cap = Rect.fromCenter(
+      center: Offset(x, y),
+      width: capWidth,
+      height: capHeight,
+    );
     canvas.drawRRect(
       RRect.fromRectAndRadius(cap, const Radius.circular(2)),
       Paint()

@@ -150,6 +150,20 @@ class DjWaveStrip extends ConsumerWidget {
           ].join(', '),
         ),
     ].join('. ');
+    return LayoutBuilder(
+      builder: (context, box) {
+        final laneHeight = box.maxHeight.isFinite ? box.maxHeight / 2 : 64.0;
+        return _strip(context, lanes, label, laneHeight);
+      },
+    );
+  }
+
+  Widget _strip(
+    BuildContext context,
+    List<_Lane> lanes,
+    String label,
+    double laneHeight,
+  ) {
     return Semantics(
       label: L10n.of(context).djWavesLabel(label),
       excludeSemantics: true,
@@ -167,7 +181,7 @@ class DjWaveStrip extends ConsumerWidget {
             for (final l in lanes)
               Positioned(
                 left: 0,
-                top: l.index * 64.0,
+                top: l.index * laneHeight,
                 child: Container(
                   color: const Color(0xD90C0C0C),
                   padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
@@ -334,12 +348,14 @@ class DjOverview extends StatelessWidget {
     required this.cue,
     required this.playheads,
     this.onSeek,
+    this.height = 18,
   });
   final int index;
   final List<double> values;
   final Duration duration, cue;
   final DjPlayheads playheads;
   final ValueChanged<Duration>? onSeek;
+  final double height;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -356,7 +372,7 @@ class DjOverview extends StatelessWidget {
           onTapDown: (d) => at(d.localPosition),
           onHorizontalDragUpdate: (d) => at(d.localPosition),
           child: CustomPaint(
-            size: Size(box.maxWidth, 18),
+            size: Size(box.maxWidth, height),
             painter: _OverviewPainter(
               index: index,
               values: values,

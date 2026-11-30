@@ -690,12 +690,13 @@ class DjTransportButton extends StatefulWidget {
     this.warningBadge = false,
     this.semanticLabel,
     this.width = 70,
+    this.height = 38,
   });
   final String label;
   final VoidCallback? onTap;
   final bool warningBadge;
   final String? semanticLabel;
-  final double width;
+  final double width, height;
   @override
   State<DjTransportButton> createState() => _DjTransportButtonState();
 }
@@ -728,7 +729,7 @@ class _DjTransportButtonState extends State<DjTransportButton> with _Hover {
                     onTap: widget.onTap,
                     child: Container(
                       width: widget.width,
-                      height: 38,
+                      height: widget.height,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: !enabled
@@ -796,11 +797,12 @@ class DjPlayButton extends StatefulWidget {
     required this.playing,
     this.onTap,
     this.width = 70,
+    this.height = 38,
   });
   final int index;
   final bool playing;
   final VoidCallback? onTap;
-  final double width;
+  final double width, height;
   @override
   State<DjPlayButton> createState() => _DjPlayButtonState();
 }
@@ -833,7 +835,7 @@ class _DjPlayButtonState extends State<DjPlayButton> with _Hover {
                 onTap: widget.onTap,
                 child: Container(
                   width: widget.width,
-                  height: 38,
+                  height: widget.height,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: widget.playing
@@ -952,4 +954,126 @@ class _DjMiniButtonState extends State<DjMiniButton> with _Hover {
       ),
     );
   }
+}
+
+/// Horizontal fader for fingers (phone): 44 dp high, thumb 14 × 28, the
+/// part before the thumb in [fill]; [centerMark] draws the middle (tempo 0).
+class DjTouchFader extends StatelessWidget {
+  const DjTouchFader({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.label,
+    required this.format,
+    this.fill,
+    this.centerMark = false,
+  });
+  final double value;
+  final ValueChanged<double>? onChanged;
+  final String label;
+  final String Function(double value) format;
+  final Color? fill;
+  final bool centerMark;
+
+  @override
+  Widget build(BuildContext context) => _SliderFrame(
+    label: label,
+    format: format,
+    value: value,
+    onChanged: onChanged,
+    step: centerMark ? 1 / 120 : .02,
+    child: (focused) => LayoutBuilder(
+      builder: (context, box) {
+        const pad = 10.0;
+        void at(Offset p) => onChanged?.call(
+          ((p.dx - pad) / (box.maxWidth - pad * 2)).clamp(0.0, 1.0),
+        );
+        return GestureDetector(
+          onTapDown: onChanged == null ? null : (d) => at(d.localPosition),
+          onHorizontalDragUpdate: onChanged == null
+              ? null
+              : (d) => at(d.localPosition),
+          child: CustomPaint(
+            size: Size(box.maxWidth, 44),
+            painter: _TouchFaderPainter(
+              value,
+              fill,
+              centerMark,
+              focused,
+              onChanged != null,
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _TouchFaderPainter extends CustomPainter {
+  const _TouchFaderPainter(
+    this.value,
+    this.fill,
+    this.centerMark,
+    this.focused,
+    this.enabled,
+  );
+  final double value;
+  final Color? fill;
+  final bool centerMark, focused, enabled;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const pad = 10.0;
+    final y = size.height / 2;
+    final w = size.width - pad * 2;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(pad, y - 2, w, 4),
+        const Radius.circular(2),
+      ),
+      Paint()..color = DjPro.slot,
+    );
+    final x = pad + w * value;
+    if (fill != null && enabled) {
+      canvas.drawRect(
+        Rect.fromLTWH(pad, y - 2, x - pad, 4),
+        Paint()..color = fill!,
+      );
+    }
+    if (centerMark) {
+      canvas.drawRect(
+        Rect.fromLTWH(pad + w / 2 - .5, y - 8, 1, 16),
+        Paint()..color = DjPro.label,
+      );
+    }
+    final cap = Rect.fromCenter(center: Offset(x, y), width: 14, height: 28);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(cap, const Radius.circular(2)),
+      Paint()
+        ..shader = LinearGradient(
+          colors: enabled
+              ? const [Color(0xFF4A4A4A), Color(0xFF2E2E2E)]
+              : const [Color(0xFF2A2A2A), Color(0xFF222222)],
+        ).createShader(cap),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(x - .5, cap.top + 5, 1, cap.height - 10),
+      Paint()..color = enabled ? DjPro.fg : DjPro.off,
+    );
+    if (focused) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(cap.inflate(2), const Radius.circular(3)),
+        Paint()
+          ..color = DjPro.fg2
+          ..style = PaintingStyle.stroke,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TouchFaderPainter o) =>
+      o.value != value ||
+      o.fill != fill ||
+      o.focused != focused ||
+      o.enabled != enabled;
 }

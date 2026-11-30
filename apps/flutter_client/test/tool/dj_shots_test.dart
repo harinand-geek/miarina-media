@@ -20,6 +20,7 @@ import 'package:miarina_media/design/theme.dart';
 import 'package:miarina_media/design/tokens.dart';
 import 'package:miarina_media/features/dj/dj_analysis.dart';
 import 'package:miarina_media/features/dj/dj_controller.dart';
+import 'package:miarina_media/features/dj/dj_mobile_screen.dart';
 import 'package:miarina_media/features/dj/dj_screen.dart';
 import 'package:miarina_media/features/library/library_data.dart';
 import 'package:miarina_media/features/playback/playback.dart';
@@ -31,6 +32,9 @@ import '../support/fakes.dart';
 
 final _out = Platform.environment['MM_DJ_SHOT'];
 final _lang = Platform.environment['MM_DJ_LANG'] ?? 'fr';
+
+/// MM_DJ_SCREEN=mobile: the phone screen, landscape then portrait.
+final _mobile = Platform.environment['MM_DJ_SCREEN'] == 'mobile';
 final _key = GlobalKey();
 
 Future<void> _font(String family, String path) async {
@@ -62,7 +66,10 @@ DjWave _wave(double bpm, int seed, double seconds) {
 }
 
 void main() {
-  for (final size in const [Size(1440, 900), Size(1280, 800)]) {
+  for (final size
+      in _mobile
+          ? const [Size(892, 412), Size(412, 892)]
+          : const [Size(1440, 900), Size(1280, 800)]) {
     testWidgets('dj v2 shot ${size.width.round()}', (tester) async {
       if (_out == null) return;
       await tester.runAsync(() async {
@@ -186,7 +193,9 @@ void main() {
                 ...malagasyFallbacks,
               ],
               supportedLocales: L10n.supportedLocales,
-              home: const Scaffold(body: DjScreen()),
+              home: Scaffold(
+                body: _mobile ? const DjMobileScreen() : const DjScreen(),
+              ),
             ),
           ),
         ),
@@ -210,9 +219,32 @@ void main() {
             _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await b.toImage();
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
-        await File('$_out/dj-v2-$_lang-${size.width.round()}.png')
-            .writeAsBytes(png!.buffer.asUint8List());
+        await File(
+          '$_out/dj-${_mobile ? 'mobile' : 'v2'}-$_lang-${size.width.round()}.png',
+        ).writeAsBytes(png!.buffer.asUint8List());
       });
+      if (_mobile) {
+        Future<void> shot(String name) => tester.runAsync(() async {
+          final b =
+              _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final image = await b.toImage();
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          await File('$_out/dj-mobile-$_lang-$name.png')
+              .writeAsBytes(png!.buffer.asUint8List());
+        });
+        await tester.tap(find.byIcon(Icons.tune_rounded).first);
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await shot('${size.width.round()}-tune');
+        if (size.width > size.height) {
+          await tester.tap(find.byIcon(Icons.queue_music_rounded));
+          for (var i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await shot('${size.width.round()}-library');
+        }
+      }
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.runAsync(

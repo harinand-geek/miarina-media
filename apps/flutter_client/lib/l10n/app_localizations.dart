@@ -10262,6 +10262,78 @@ abstract class L10n {
   /// In fr, this message translates to:
   /// **'Casque débranché : la soirée est en pause.'**
   String get djMsgHeadphones;
+
+  /// No description provided for @djBpmUncertain.
+  ///
+  /// In fr, this message translates to:
+  /// **'BPM INCERTAIN'**
+  String get djBpmUncertain;
+
+  /// No description provided for @djAutoShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'AUTO'**
+  String get djAutoShort;
+
+  /// No description provided for @djBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get djBack;
+
+  /// No description provided for @djOpenLibrary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bibliothèque et file'**
+  String get djOpenLibrary;
+
+  /// No description provided for @djMoreOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’options'**
+  String get djMoreOptions;
+
+  /// No description provided for @djWavesBand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bande des formes d’onde'**
+  String get djWavesBand;
+
+  /// No description provided for @djDeckSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages de la platine {deck}'**
+  String djDeckSettings(String deck);
+
+  /// No description provided for @djFadeShorter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fondu plus court'**
+  String get djFadeShorter;
+
+  /// No description provided for @djFadeLonger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fondu plus long'**
+  String get djFadeLonger;
+
+  /// No description provided for @djMixLevels.
+  ///
+  /// In fr, this message translates to:
+  /// **'A {a} · B {b}'**
+  String djMixLevels(int a, int b);
+
+  /// No description provided for @djTrackActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions du titre'**
+  String get djTrackActions;
+
+  /// No description provided for @djMix.
+  ///
+  /// In fr, this message translates to:
+  /// **'ENCHAÎNER'**
+  String get djMix;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

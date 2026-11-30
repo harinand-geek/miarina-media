@@ -154,6 +154,8 @@ Maquette : `design/design_handoff_dj_familial/`. Route `/listen/dj`, entrée dan
 | Mélangeur (volumes, GÉNÉRAL, FONDU, vumètres, crossfader, ENCHAÎNER) | `dj_mixer_view.dart` |
 | Sources, table des titres, FILE / SUGGESTIONS / HISTORIQUE | `dj_browser_view.dart` |
 | Tokens et commandes (boutons, segments, faders, molettes) | `dj_style.dart` |
+| Écran téléphone (maquette `design/design_handoff_dj_mobile/`) : barre d’app, platines, mélangeur, bibliothèque | `dj_mobile_screen.dart` |
+| Plateforme Android : platines ExoPlayer, analyse MediaCodec, focus audio | `dj_android.dart`, `android/.../DjAudioChannel.kt` |
 | État, orchestration, cache d’analyse | `dj_controller.dart`, `dj_model.dart`, `dj_analysis.dart` |
 
 Arbitrage de lecture : `features/playback/audio_owner.dart`. Boutons de fenêtre partagés : `WindowControls` dans `features/shell/title_bar.dart`. La barre `DjSessionBar` remplace la barre de lecture ordinaire pendant une session. Couverture et limites : `docs/lots/DJ-familial-implementation.md`.

@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'dj_browser_view.dart';
 import 'dj_controller.dart';
 import 'dj_deck_view.dart';
 import 'dj_mixer_view.dart';
+import 'dj_mobile_screen.dart';
 import 'dj_style.dart';
 import 'dj_wave_view.dart';
 import 'dj_texts.dart';
@@ -24,6 +26,57 @@ import 'dj_texts.dart';
 /// DJ familial, interface v2 (handoff `design/design_handoff_dj_familial`):
 /// title bar, waveform band, banner, decks and mixer, browser, status bar.
 /// The whole window: the session lives on when the screen is left.
+/// Loads [track] on deck [index]; a playing deck is never replaced without
+/// asking (§4.2, DJ-03). Both screens use it.
+Future<void> djLoadTrack(
+  BuildContext context,
+  WidgetRef ref,
+  int index,
+  LibraryItem track,
+) async {
+  final dj = ref.read(djProvider.notifier);
+  if (track.missing) {
+    showMmToast(context, L10n.of(context).djMsgFileMissing);
+    return;
+  }
+  final deck = ref.read(djProvider).decks[index];
+  if (!deck.snapshot.isPlaying) {
+    await dj.load(index, track);
+    return;
+  }
+  final choice = await showDialog<String>(
+    context: context,
+    builder: (_) => _ReplaceDialog(index: index, deck: deck.track, next: track),
+  );
+  switch (choice) {
+    case 'queue':
+      dj.enqueue(track);
+    case 'replace':
+      await dj.load(index, track, replace: true);
+  }
+}
+
+/// « Corriger le BPM » of a title (both screens).
+Future<void> djCorrectBpm(
+  BuildContext context,
+  WidgetRef ref,
+  LibraryItem track,
+) async {
+  final session = ref.read(djProvider);
+  final value = await showDialog<String>(
+    context: context,
+    builder: (_) => _BpmDialog(
+      track: track,
+      initial: session.effectiveBpm(track.id)?.toStringAsFixed(1) ?? '',
+    ),
+  );
+  if (value != null) {
+    await ref
+        .read(djProvider.notifier)
+        .correctBpm(track.id, value == 'reset' ? null : double.parse(value));
+  }
+}
+
 class DjScreen extends ConsumerStatefulWidget {
   const DjScreen({super.key});
   @override
@@ -44,51 +97,18 @@ class _DjScreenState extends ConsumerState<DjScreen>
     super.dispose();
   }
 
-  /// Loads on a deck; a playing deck is never replaced without asking
-  /// (§4.2, DJ-03).
-  Future<void> _load(int index, LibraryItem track) async {
-    final dj = ref.read(djProvider.notifier);
-    if (track.missing) {
-      showMmToast(context, L10n.of(context).djMsgFileMissing);
-      return;
-    }
-    final deck = ref.read(djProvider).decks[index];
-    if (!deck.snapshot.isPlaying) {
-      await dj.load(index, track);
-      return;
-    }
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (_) =>
-          _ReplaceDialog(index: index, deck: deck.track, next: track),
-    );
-    if (!mounted) return;
-    switch (choice) {
-      case 'queue':
-        dj.enqueue(track);
-      case 'replace':
-        await dj.load(index, track, replace: true);
-    }
-  }
+  Future<void> _load(int index, LibraryItem track) =>
+      djLoadTrack(context, ref, index, track);
 
-  Future<void> _correctBpm(LibraryItem track) async {
-    final session = ref.read(djProvider);
-    final value = await showDialog<String>(
-      context: context,
-      builder: (_) => _BpmDialog(
-        track: track,
-        initial: session.effectiveBpm(track.id)?.toStringAsFixed(1) ?? '',
-      ),
-    );
-    if (value != null && mounted) {
-      await ref
-          .read(djProvider.notifier)
-          .correctBpm(track.id, value == 'reset' ? null : double.parse(value));
-    }
-  }
+  Future<void> _correctBpm(LibraryItem track) =>
+      djCorrectBpm(context, ref, track);
 
   @override
   Widget build(BuildContext context) {
+    // Android: the phone screen (handoff design_handoff_dj_mobile).
+    if (Platform.isAndroid && ref.watch(djSupportedProvider)) {
+      return const DjMobileScreen();
+    }
     if (!ref.watch(djSupportedProvider)) {
       return ColoredBox(
         color: DjPro.bg,
@@ -115,7 +135,7 @@ class _DjScreenState extends ConsumerState<DjScreen>
         if (showWaves)
           SizedBox(height: 128, child: DjWaveStrip(playheads: _playheads)),
         if (message != null)
-          _MessageBar(text: djMessageText(L10n.of(context), message)),
+          DjMessageBar(text: djMessageText(L10n.of(context), message)),
         Container(height: 1, color: DjPro.seam),
         SizedBox(
           height: 358,
@@ -236,7 +256,7 @@ class _TopBar extends ConsumerWidget {
                   style: DjPro.cap(DjPro.label, 10),
                 ),
                 const SizedBox(width: 8),
-                const _SessionPicker(),
+                const DjSessionPicker(),
               ],
               drag(),
               DjSegment(
@@ -294,8 +314,8 @@ class _TopBar extends ConsumerWidget {
 
 // ── Banner ────────────────────────────────────────────────────────────────
 
-class _MessageBar extends ConsumerWidget {
-  const _MessageBar({required this.text});
+class DjMessageBar extends ConsumerWidget {
+  const DjMessageBar({super.key, required this.text});
   final String text;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -426,8 +446,11 @@ class _StatusBar extends ConsumerWidget {
 
 /// The named sessions (DJ-15): open a saved one, start, rename or forget.
 /// Changing session while music plays asks first: the decks stop.
-class _SessionPicker extends ConsumerWidget {
-  const _SessionPicker();
+class DjSessionPicker extends ConsumerWidget {
+  const DjSessionPicker({super.key, this.child});
+
+  /// What opens the menu (the phone's title); the 210 px box by default.
+  final Widget? child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -557,29 +580,35 @@ class _SessionPicker extends ConsumerWidget {
             ),
           ),
       ],
-      child: Container(
-        width: 210,
-        height: 24,
-        padding: const EdgeInsets.only(left: 10, right: 6),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1C1C1C),
-          border: Border.all(color: DjPro.border),
-          borderRadius: BorderRadius.circular(3),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                djSessionName(L10n.of(context), s.sessionName),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: DjPro.text(12, weight: 600, c: DjPro.white),
-              ),
+      child:
+          child ??
+          Container(
+            width: 210,
+            height: 24,
+            padding: const EdgeInsets.only(left: 10, right: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1C1C1C),
+              border: Border.all(color: DjPro.border),
+              borderRadius: BorderRadius.circular(3),
             ),
-            const Icon(Icons.expand_more_rounded, size: 16, color: DjPro.label),
-          ],
-        ),
-      ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    djSessionName(L10n.of(context), s.sessionName),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DjPro.text(12, weight: 600, c: DjPro.white),
+                  ),
+                ),
+                const Icon(
+                  Icons.expand_more_rounded,
+                  size: 16,
+                  color: DjPro.label,
+                ),
+              ],
+            ),
+          ),
     );
   }
 }

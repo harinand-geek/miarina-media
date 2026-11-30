@@ -237,6 +237,40 @@ Reste pour l’adaptation complète :
 - analyse en arrière-plan sur secteur ;
 - recette des appels et du Bluetooth sur appareil réel.
 
+## Lot DJ-L06 : écran mobile (30 novembre 2026)
+
+Maquette : `design/design_handoff_dj_mobile/`. Écran `DjMobileScreen` (`lib/features/dj/dj_mobile_screen.dart`). Sous Android, `DjScreen` le choisit ; il reste réservé aux builds `MM_DJ_ANDROID=true`. Il est alors ouvert par une tuile « DJ familial » de l’accueil musique du téléphone et occupe tout l’écran du shell mobile.
+
+- **Paysage** (défaut, largeur ≥ 640 dp et plus large que haute) : barre d’app de 48 dp (retour, « DJ FAMILIAL » et nom de la soirée qui ouvre le choix des soirées, MANUEL | AUTO, pause générale, bibliothèque avec le nombre de titres en file, menu ⋮), bande des formes d’onde de 56 dp, puis platine A | mélangeur 236 dp | platine B. La bibliothèque est un volet droit de 400 dp (220 ms, voile) qui se ferme après un chargement.
+- **Portrait** : tout est empilé (bande 72 dp, platines, mélangeur), les onglets de la bibliothèque restent épinglés en haut au défilement.
+- **Platine** :
+  - en-tête de 52 dp : lettre, titre, artiste, BPM appliqué, « BPM INCERTAIN » en ambre ;
+  - vue d’ensemble de 32 dp, qu’on touche pour se positionner ;
+  - ligne d’état, ligne Auto DJ et temps restant ;
+  - transport de 48 dp : CUE, lecture, SYNC désactivé et `tune` ;
+  - le panneau `tune` donne le tempo ±6 %, le repère et le BPM avec sa confiance ; un seul est ouvert à la fois.
+- **Mélangeur** : VOL A et VOL B en faders horizontaux tactiles (`DjTouchFader`, 44 dp) avec vumètre de 16 segments, crossfader de 48 dp, fondu − / + (2 à 20 s) et ENCHAÎNER.
+- **Bibliothèque** : onglets BIBLIOTHÈQUE, FILE, SUGGESTIONS et HISTORIQUE.
+  - Lignes de 62 dp : titre et sa place dans la soirée, artiste, « BPM durée analyse », boutons A, B et + de 44 dp.
+  - Un appui long ouvre les actions du titre en feuille du bas : corriger le BPM, réanalyser, exclure le titre ou l’artiste.
+  - File (cadenas, monter, retirer), suggestions expliquées, historique.
+- **Menu ⋮** (feuille du bas) : volume général, bande des formes d’onde, Terminer.
+- Rien n’est verrouillé : l’écran suit la rotation, et son état (volet, onglet, panneau ouvert) passe d’une orientation à l’autre.
+
+Partagé avec Windows :
+- `djLoadTrack` (dialogue « platine audible ») et `djCorrectBpm` ;
+- `DjMessageBar`, `DjSessionPicker` et `DjCrossfader` (hauteur réglable) ;
+- `djRowState` et `djAnalysisWord`, la ligne `djAutoLine` ;
+- la hauteur de `DjOverview` ; les libellés de la bande s’adaptent à sa hauteur.
+
+12 clés de traduction ajoutées dans les trois langues.
+
+Vérifié :
+- rendus à 892 × 412 et 412 × 892 : platine `tune` ouverte et volet bibliothèque ouvert, en français, anglais et malgache, sans débordement ;
+- 40 tests DJ et suite complète de 421 tests réussis.
+
+**Non vérifié sur téléphone** : appareil non branché. Le test `integration_test/dj_android_test.dart` et un essai de l’écran restent à faire sur le Redmi.
+
 ## Correspondance avec le cahier des charges
 
 | Exigence | État au 30 novembre 2026 (Windows) |
