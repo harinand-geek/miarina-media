@@ -77,6 +77,18 @@ class _TourTargetState extends State<TourTarget> {
     if (widget.enabled) TourTarget._keys[widget.spot] = _key;
   }
 
+  /// A list's targets are reused for other places (the sidebar's entries
+  /// change with the space): the place follows the widget.
+  @override
+  void didUpdateWidget(TourTarget old) {
+    super.didUpdateWidget(old);
+    if (old.spot == widget.spot && old.enabled == widget.enabled) return;
+    if (identical(TourTarget._keys[old.spot], _key)) {
+      TourTarget._keys.remove(old.spot);
+    }
+    if (widget.enabled) TourTarget._keys[widget.spot] = _key;
+  }
+
   @override
   void dispose() {
     if (identical(TourTarget._keys[widget.spot], _key)) {

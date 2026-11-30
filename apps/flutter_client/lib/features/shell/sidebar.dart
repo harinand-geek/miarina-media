@@ -114,29 +114,25 @@ class Sidebar extends ConsumerWidget {
           ),
         ],
       ),
-      // Outils PC (design_handoff_outils_pc): Windows only.
+      // Outils PC: one entry that opens their workspace (decision 0014),
+      // Windows only. A recording shows its time, a conversion a dot.
       if (Platform.isWindows)
         (
-          t.toolsGroup,
+          null,
           [
             _Entry(
-              Routes.recorder,
-              t.recNav,
-              PhosphorRegular.record,
-              PhosphorFill.record,
+              Routes.convert,
+              t.toolsGroup,
+              PhosphorRegular.squaresFour,
+              PhosphorFill.squaresFour,
               count: recording
                   ? '${(recSecs ~/ 60).toString().padLeft(2, '0')}:'
                         '${(recSecs % 60).toString().padLeft(2, '0')}'
+                  : converting
+                  ? '●'
                   : null,
               live: recording,
-            ),
-            _Entry(
-              Routes.convert,
-              t.navConvert,
-              PhosphorRegular.arrowsClockwise,
-              PhosphorFill.arrowsClockwise,
-              count: converting ? '●' : null,
-              accent: true,
+              accent: !recording,
             ),
           ],
         ),
@@ -310,10 +306,8 @@ class Sidebar extends ConsumerWidget {
                               ),
                             )
                           : TourTarget(
-                              spot: head == t.toolsGroup
-                                  ? TourSpot.tools
-                                  : TourSpot.space,
-                              enabled: head == t.toolsGroup,
+                              spot: TourSpot.space,
+                              enabled: false,
                               child: Padding(
                                 padding: const EdgeInsets.fromLTRB(
                                   13,
@@ -330,30 +324,34 @@ class Sidebar extends ConsumerWidget {
                               ),
                             ),
                     for (final e in entries)
-                      _NavItem(
-                        entry: e,
-                        active:
-                            location == e.route ||
-                            // Album and artist pages keep their list lit.
-                            ((e.route == Routes.albums ||
-                                    e.route == Routes.artists ||
-                                    e.route == Routes.playlists) &&
-                                location.startsWith('${e.route}/')) ||
-                            // Series pages and the player sit under Films &
-                            // séries.
-                            (e.route == Routes.cinema &&
-                                (location == Routes.series ||
-                                    location == Routes.watch)) ||
-                            // The Focus player and program pages too.
-                            (e.route == Routes.focus &&
-                                (location == Routes.focusPlayer ||
-                                    location == Routes.focusProgram)) ||
-                            // The analysis of a link belongs to Obtenir's home.
-                            (e.route == Routes.get &&
-                                (location == Routes.getAnalysis ||
-                                    location == Routes.getBatch)),
-                        collapsed: collapsed,
-                        teal: inGet,
+                      TourTarget(
+                        spot: TourSpot.tools,
+                        enabled: e.route == Routes.convert,
+                        child: _NavItem(
+                          entry: e,
+                          active:
+                              location == e.route ||
+                              // Album and artist pages keep their list lit.
+                              ((e.route == Routes.albums ||
+                                      e.route == Routes.artists ||
+                                      e.route == Routes.playlists) &&
+                                  location.startsWith('${e.route}/')) ||
+                              // Series pages and the player sit under Films &
+                              // séries.
+                              (e.route == Routes.cinema &&
+                                  (location == Routes.series ||
+                                      location == Routes.watch)) ||
+                              // The Focus player and program pages too.
+                              (e.route == Routes.focus &&
+                                  (location == Routes.focusPlayer ||
+                                      location == Routes.focusProgram)) ||
+                              // The analysis of a link belongs to Obtenir's home.
+                              (e.route == Routes.get &&
+                                  (location == Routes.getAnalysis ||
+                                      location == Routes.getBatch)),
+                          collapsed: collapsed,
+                          teal: inGet,
+                        ),
                       ),
                   ],
                 ],
