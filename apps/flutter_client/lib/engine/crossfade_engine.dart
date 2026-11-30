@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
@@ -107,8 +108,9 @@ class CrossfadeEngine implements MediaEngine {
           (DateTime.now().difference(started).inMilliseconds /
                   fade.inMilliseconds)
               .clamp(0.0, 1.0);
-      unawaited(to.setVolume(_volume * k));
-      unawaited(from.setVolume(_volume * (1 - k)));
+      final (fadeIn, fadeOut) = crossfadeVolumes(_volume, k);
+      unawaited(to.setVolume(fadeIn));
+      unawaited(from.setVolume(fadeOut));
       if (k >= 1) unawaited(_endFade(from));
     });
   }
@@ -304,4 +306,19 @@ class CrossfadeEngine implements MediaEngine {
     await _a.dispose();
     await _b.dispose();
   }
+}
+
+/// Engine volumes of the incoming and outgoing files at [k] (0 → 1) of a
+/// fade, for the user's [volume]. Constant power (sin/cos) with a −1.4 dB
+/// margin in the middle; mpv's volume is cubic (amplitude = volume³), so
+/// each gain goes through a cube root. A linear ramp on that scale sank the
+/// middle of every fade to about −24 dB per file.
+(double, double) crossfadeVolumes(double volume, double k) {
+  final x = k.clamp(0.0, 1.0);
+  final margin = 1 - .15 * math.sin(math.pi * x);
+  double cube(double g) => math.pow(g.clamp(0.0, 1.0), 1 / 3).toDouble();
+  return (
+    volume * cube(math.sin(math.pi * x / 2) * margin),
+    volume * cube(math.cos(math.pi * x / 2) * margin),
+  );
 }

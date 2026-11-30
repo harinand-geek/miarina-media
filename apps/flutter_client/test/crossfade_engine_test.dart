@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miarina_media/engine/crossfade_engine.dart';
 import 'package:miarina_media/engine/media_engine.dart';
@@ -63,5 +65,26 @@ void main() {
     expect(b.opened, isEmpty);
     expect(a.prepared, b1);
     await engine.dispose();
+  });
+
+  test('fade volumes keep the power, on the cubic scale of mpv', () {
+    double power(double v) => math.pow(v, 6).toDouble(); // (v³)²
+    for (final k in [0.0, .25, .5, .75, 1.0]) {
+      final (fadeIn, fadeOut) = crossfadeVolumes(.8, k);
+      final margin = 1 - .15 * math.sin(math.pi * k);
+      // Amplitudes (v³) of the two files: constant power, minus the margin.
+      expect(
+        power(fadeIn) + power(fadeOut),
+        closeTo(math.pow(.8, 6) * margin * margin, 1e-9),
+      );
+    }
+    final (startIn, startOut) = crossfadeVolumes(.8, 0);
+    expect(startIn, 0);
+    expect(startOut, closeTo(.8, 1e-9));
+    expect(crossfadeVolumes(.8, 1).$1, closeTo(.8, 1e-9));
+    // Halfway, each file is about −4.4 dB under the user's volume, not
+    // −24 dB as with the linear ramp.
+    final (half, _) = crossfadeVolumes(1, .5);
+    expect(20 * math.log(math.pow(half, 3)) / math.ln10, closeTo(-4.4, .1));
   });
 }
