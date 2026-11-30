@@ -2,6 +2,27 @@
 
 Préversions publiées sur https://media.miarina.org. Depuis la 0.1.7, recherche automatique et téléchargement des mises à jour dans les réglages, puis installation à la demande. L’installateur Windows n’est pas signé avec Authenticode.
 
+## Windows et Android 0.4.0 — 2026-11-30
+
+DJ familial (Windows et Android) : deux platines, mélangeur, tempo ±6 %, analyse locale (tempo, battements, volume perçu, début et fin), suggestions expliquées, Auto DJ, soirées nommées, historique, exclusions, pause générale ; sur Android, écran en paysage et écran allumé pendant la soirée (pas encore de service de premier plan). Audit du module (voir `docs/lots/DJ-familial-implementation.md`). Outils PC dans un espace à part, proposition B (décision 0014), ouverts par un seul bouton. Lecteur : fondu enchaîné à puissance constante. Pas de changement de schéma de la base. Android Stable `org.miarina.media`, versionCode 2015, ARM64, même certificat (`11de8715…6479e1`), **aucune permission ajoutée**.
+
+| Fichier | Octets | SHA-256 |
+|---|---:|---|
+| MiarinaMedia-0.4.0-x64-setup.exe | 137899564 | 26c5d66a0967325a1c33dfd96e7e8c71649de4c3cd3506d50788839ba591edb5 |
+| MiarinaMedia-0.4.0.apk | 69764760 | 4a7af0fcec98652b426fe5cbb8ae93209aea93d767651171af143eadaf74c19f |
+| MiarinaMedia-0.4.0-website.tar.gz | — | b2ab32fcbcd0cfa25f123b8c5fe11eaf1d39413a30a4f5c2dc210e6a065b7a54 |
+
+Validation : 425 tests Flutter, `flutter analyze` sans remarque. Les deux tests de l'égaliseur ont échoué une fois dans la suite complète, puis réussi seuls et dans le passage suivant (charge de la machine). Build du site.
+- Test DJ sur le Redmi Note 10 Pro (Android 13) : 3 sur 3 réussis.
+- Bêtas essayées par le propriétaire : DJ sur le Redmi (`org.miarina.media.beta`), puis Outils PC sur ce PC ; « c'est bon ».
+
+**Non testé** :
+- machine Windows propre ;
+- mise à jour par Réglages › Mises à jour depuis la 0.3.2 ;
+- APK Stable installé par-dessus la 0.3.2 du propriétaire.
+
+Installateur non signé Authenticode.
+
 ## Windows et Android 0.3.2 — 2026-11-28
 
 Décision 0013 : goûts appris sur l'appareil, lecture aléatoire intelligente, radio d'un titre, suite automatique, mix du moment (matin, après-midi, soir, nuit) et listes suggérées qui s'ouvrent d'abord, rétrospective du mois, recherche tolérante aux fautes, égaliseur par sortie, réveil en musique, widget d'écran d'accueil et Android Auto (Android) ; écoute en ligne avec NewPipeExtractor (Android dans l'app, Windows dans un petit processus Java livré avec un environnement réduit), yt-dlp en secours ; flux YouTube demandés par plages (Android) ; partie chargée sur la barre de lecture ; passage au clip sans coupure. Pas de changement de schéma de la base. Android Stable `org.miarina.media`, versionCode 2014, ARM64, même certificat (`11de8715…6479e1`). **Deux permissions ajoutées** pour le réveil : `SCHEDULE_EXACT_ALARM` (Android 12+ la demande une fois) et `RECEIVE_BOOT_COMPLETED`. L'installateur Windows passe de 113,8 à 131,3 Mio (environnement Java réduit de 29 Mo et bibliothèques de l'écoute en ligne). La 0.3.1 n'a pas été publiée : elle a seulement été installée sur le PC et le téléphone du propriétaire.

@@ -11,12 +11,12 @@ export interface ReleaseFile {
 }
 
 export const RELEASE = {
-  version: '0.3.2',
+  version: '0.4.0',
   windows: {
-    version: '0.3.2',
-    name: 'MiarinaMedia-0.3.2-x64-setup.exe',
-    size: '131,3 Mio',
-    sha256: 'f7c87547fba6dd479d0b13757b43e59e18fbd5be3902e646a4cd0cd6b7b32cd9',
+    version: '0.4.0',
+    name: 'MiarinaMedia-0.4.0-x64-setup.exe',
+    size: '131,5 Mio',
+    sha256: '26c5d66a0967325a1c33dfd96e7e8c71649de4c3cd3506d50788839ba591edb5',
   } satisfies ReleaseFile,
   /** Windows on the Beta channel, offered next to the stable build. */
   beta: {
@@ -33,10 +33,10 @@ export const RELEASE = {
     sha256: 'c58a620258ddf02417759d1249187e2acd4d71a3463c8e73b56d82d36aeb73be',
   } satisfies ReleaseFile,
   android: {
-    version: '0.3.2',
-    name: 'MiarinaMedia-0.3.2.apk',
-    size: '66,2 Mio',
-    sha256: '478e67d0a80817246ea6ca52d76d11c9e42ddc0084357dcb1827db3af4b47690',
+    version: '0.4.0',
+    name: 'MiarinaMedia-0.4.0.apk',
+    size: '66,5 Mio',
+    sha256: '4a7af0fcec98652b426fe5cbb8ae93209aea93d767651171af143eadaf74c19f',
   } satisfies ReleaseFile,
 };
 
@@ -65,9 +65,24 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    name: '0.4.0 · Windows et Android',
+    date: '30 novembre 2026',
+    current: true,
+    items: [
+      'DJ familial : deux platines, un mélangeur avec crossfader, le tempo à ±6 % et des repères, pour animer une fête de famille',
+      'Analyse sur l’appareil : tempo, battements, volume perçu, début et fin de la musique, formes d’onde fines',
+      'Le titre suivant proposé et expliqué : tempo proche, énergie de la soirée, variété des artistes, vos préférences',
+      'Auto DJ : suit votre file ou la complète, égalise les volumes et enchaîne sur le dernier son, calé sur un battement',
+      'Soirées nommées et retrouvées, historique de chaque passage, un titre ou un artiste mis de côté, pause générale',
+      'Android : écran DJ en paysage, écran allumé pendant la soirée, pause en cas d’appel ou de casque débranché',
+      'Outils PC : un seul bouton ouvre leur espace, et Convertir présente la file en tableau, avec le choix du format (vidéo, audio, image, appareils) et le détail de chaque fichier',
+      'Lecteur : fondu enchaîné sans creux de volume au milieu',
+      'Messages plus discrets, centrés au-dessus de la barre de lecture',
+    ],
+  },
+  {
     name: '0.3.2 · Windows et Android',
     date: '28 novembre 2026',
-    current: true,
     items: [
       'En ligne plus rapide et plus fiable : un titre se lance en quelques secondes ; les premiers résultats sont préparés pendant que vous les regardez',
       'Voir le clip sans coupure : la musique continue pendant que le clip arrive, puis il reprend au même moment',
