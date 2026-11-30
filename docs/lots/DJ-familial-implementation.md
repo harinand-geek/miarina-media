@@ -291,7 +291,15 @@ Relecture complète du contrôleur, de l’analyse, du canal Android et des écr
 - Logique d’état des lignes dédoublée entre Windows et le téléphone : la table Windows utilise maintenant `djRowState` et `djAnalysisWord`.
 - Mesure du tempo sur Android : le 1,035 relevé venait du son déjà en mémoire tampon, qui joue encore à l’ancienne vitesse. Le test mesure maintenant après 1 s de stabilisation.
 
-Vérifié après correction : `flutter analyze` sans remarque ; 43 tests DJ et suite complète de 424 tests réussis (15 ignorés, comme avant) ; exécutable Windows et APK bêta arm64 compilés. Non vérifié sur téléphone : appareil non branché pendant l’audit (`integration_test/dj_android_test.dart` à relancer, avec la nouvelle mesure du tempo).
+Vérifié après correction : `flutter analyze` sans remarque ; 43 tests DJ et suite complète de 424 tests réussis (15 ignorés, comme avant) ; exécutable Windows et APK bêta arm64 compilés.
+
+Nouveau passage de `integration_test/dj_android_test.dart` sur le Redmi (30 novembre 2026, 19 h 45), **3 tests réussis** :
+- analyse en 1,37 s, 120,05 BPM, confiance 1,0, −21,4 LUFS, premier son à 0,50 s, 59 battements ;
+- deux platines : écart de 40 ms après 4 s ;
+- tempo +6 % mesuré après 1 s de stabilisation : rapport de **1,080**, contre 1,035 au premier passage. Les positions remontent toutes les 100 ms : sur 6 s, cela donne une incertitude d’environ ±0,03, qui couvre les deux valeurs. La vitesse est donc conforme à la précision de cette mesure. Une synchronisation demanderait une mesure plus fine, prise sur l’horloge audio ;
+- Auto DJ de A vers B réussi.
+
+La version de test et la bêta n’ont pas la même signature : lancer ce test désinstalle la bêta et efface ses données. Le propriétaire l’a accepté ; la bêta a été réinstallée vide ensuite.
 
 ## Correspondance avec le cahier des charges
 
