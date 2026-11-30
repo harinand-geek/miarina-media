@@ -41,6 +41,21 @@ ThemeData buildMmTheme(MmColors c) {
       textStyle: MmType.caption.copyWith(color: c.fg),
       waitDuration: const Duration(milliseconds: 500),
     ),
+    // Toasts on the app's own surface, never the white inverse block;
+    // always closable (the placement comes from the shells).
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: c.surface2,
+      elevation: 3,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MmRadius.lg),
+        side: BorderSide(color: c.overlayBorder),
+      ),
+      contentTextStyle: MmType.bodySm.copyWith(color: c.fg),
+      actionTextColor: c.coral,
+      showCloseIcon: true,
+      closeIconColor: c.muted,
+    ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: c.accent,
       selectionColor: c.accent.withValues(alpha: 0.3),

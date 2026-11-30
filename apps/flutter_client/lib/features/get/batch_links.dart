@@ -170,6 +170,8 @@ class _GetBatchScreenState extends ConsumerState<GetBatchScreen> {
     _toast(
       context,
       t.batchDone(added, failed),
+      icon: PhosphorRegular.downloadSimple,
+      lift: _actionBarLift,
       action: added == 0
           ? null
           : SnackBarAction(

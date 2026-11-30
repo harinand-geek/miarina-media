@@ -14,6 +14,7 @@ import '../../design/mm_icons.g.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/cover_art.dart';
 import '../../design/widgets/pressable.dart';
+import '../../design/widgets/toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/open_media.dart';
 import '../home/home_data.dart';
@@ -102,17 +103,16 @@ String _lang(BuildContext context) =>
 String bytes(BuildContext context, int n) =>
     formatBytes(n, lang: _lang(context));
 
-void _toast(BuildContext context, String text, {SnackBarAction? action}) {
-  ScaffoldMessenger.maybeOf(context)
-    ?..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(text),
-        action: action,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-}
+void _toast(
+  BuildContext context,
+  String text, {
+  IconData? icon,
+  SnackBarAction? action,
+  double lift = 0,
+}) => showMmToast(context, text, icon: icon, action: action, lift: lift);
+
+/// Height of the analysis and batch action bars, kept clear of toasts.
+const _actionBarLift = 80.0;
 
 /// Folder picker of "Changer"; tests answer it.
 final downloadFolderPickerProvider = Provider<Future<String?> Function()>(
@@ -1934,7 +1934,11 @@ class _AnalysisResultState extends ConsumerState<_AnalysisResult> {
           );
       if (!mounted) return;
       if (widget.onStarted != null) {
-        _toast(context, t.getAddedToQueue(shortQuality(format)));
+        _toast(
+          context,
+          t.getAddedToQueue(shortQuality(format)),
+          icon: PhosphorRegular.downloadSimple,
+        );
         widget.onStarted!();
       } else if (now) {
         context.go(Routes.getDownloads);
@@ -1942,6 +1946,8 @@ class _AnalysisResultState extends ConsumerState<_AnalysisResult> {
         _toast(
           context,
           t.getAddedToQueue(shortQuality(format)),
+          icon: PhosphorRegular.downloadSimple,
+          lift: _actionBarLift,
           action: SnackBarAction(
             label: t.getView,
             onPressed: () => context.go(Routes.getDownloads),
@@ -1949,7 +1955,7 @@ class _AnalysisResultState extends ConsumerState<_AnalysisResult> {
         );
       }
     } catch (e) {
-      if (mounted) _toast(context, '$e');
+      if (mounted) _toast(context, '$e', lift: _actionBarLift);
     } finally {
       if (mounted) setState(() => _starting = false);
     }

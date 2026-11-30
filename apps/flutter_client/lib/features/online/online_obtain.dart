@@ -11,6 +11,7 @@ import '../../engine/media_engine.dart' show PlaybackSnapshot, PlaybackStatus;
 import '../../engine/media_engine.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/pressable.dart';
+import '../../design/widgets/toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../../src/rust/api/library.dart' show LibraryItem;
 import '../get/get_data.dart';
@@ -208,17 +209,12 @@ Future<bool> startObtain(
   }
 }
 
-void _toast(BuildContext context, String text, {SnackBarAction? action}) {
-  ScaffoldMessenger.maybeOf(context)
-    ?..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(text),
-        action: action,
-      ),
-    );
-}
+void _toast(
+  BuildContext context,
+  String text, {
+  IconData? icon,
+  SnackBarAction? action,
+}) => showMmToast(context, text, icon: icon, action: action);
 
 /// « Obtenir… »: the format (asked unless one is always used), then the
 /// usual download queue.
@@ -268,6 +264,7 @@ Future<void> obtainOnline(
   _toast(
     context,
     ok ? t.onlineObtainStarted(target.title) : t.onlineObtainFailed,
+    icon: ok ? PhosphorRegular.downloadSimple : PhosphorRegular.warningCircle,
     action: ok
         ? SnackBarAction(
             label: t.onlineSeeDownloads,
@@ -664,7 +661,11 @@ class _OnlineObtainListenerState extends ConsumerState<OnlineObtainListener> {
       url,
     );
     if (!ok || !mounted) return;
-    _toast(context, L10n.of(context).onlineObtainAuto(entry.title));
+    _toast(
+      context,
+      L10n.of(context).onlineObtainAuto(entry.title),
+      icon: PhosphorRegular.downloadSimple,
+    );
   }
 
   @override

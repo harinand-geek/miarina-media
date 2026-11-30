@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/toast.dart';
 import '../cinema/watch_screen.dart';
 import '../health/health_screens.dart' show MissingSkipListener;
 import '../mini/mini_player.dart';
@@ -81,39 +82,46 @@ class DesktopShell extends ConsumerWidget {
         ),
       );
     }
+    final playbar = !watching && location != Routes.focusPlayer && !welcome;
     // Keyboard shortcuts of the whole window (W-S3), Ctrl K included.
     return MissingSkipListener(
       child: GlobalShortcuts(
         // W-C4: the full-screen player alone, the window in full screen.
         child: watching && ref.watch(videoFullscreenProvider)
             ? Scaffold(backgroundColor: c.video, body: content)
-            : Scaffold(
-                backgroundColor: c.bg,
-                body: Column(
-                  children: [
-                    TitleBar(
-                      sideWidth: collapsed ? 64 : 232,
-                      location: location,
-                      search: !welcome,
-                    ),
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Settings brings its own navigation (W-S1…S3).
-                          if (!location.startsWith(Routes.settings) && !welcome)
-                            Sidebar(location: location, collapsed: collapsed),
-                          Expanded(child: ClipRect(child: content)),
-                        ],
+            : ToastPlacement(
+                // Above the playback bar (88), in the bottom right corner.
+                bottom: playbar ? 88 + 12 : 16,
+                width: 400,
+                child: Scaffold(
+                  backgroundColor: c.bg,
+                  body: Column(
+                    children: [
+                      TitleBar(
+                        sideWidth: collapsed ? 64 : 232,
+                        location: location,
+                        search: !welcome,
                       ),
-                    ),
-                    // W-C3 and W-F2 have their own controls.
-                    if (!watching && location != Routes.focusPlayer && !welcome)
-                      const TourTarget(
-                        spot: TourSpot.playbar,
-                        child: PlaybackBar(),
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Settings brings its own navigation (W-S1…S3).
+                            if (!location.startsWith(Routes.settings) &&
+                                !welcome)
+                              Sidebar(location: location, collapsed: collapsed),
+                            Expanded(child: ClipRect(child: content)),
+                          ],
+                        ),
                       ),
-                  ],
+                      // W-C3 and W-F2 have their own controls.
+                      if (playbar)
+                        const TourTarget(
+                          spot: TourSpot.playbar,
+                          child: PlaybackBar(),
+                        ),
+                    ],
+                  ),
                 ),
               ),
       ),

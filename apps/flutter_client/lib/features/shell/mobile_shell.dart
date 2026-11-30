@@ -11,6 +11,7 @@ import '../../design/widgets/cover_art.dart';
 import '../../design/widgets/expressive.dart';
 import '../../design/widgets/mm_icon.dart';
 import '../../design/widgets/pressable.dart';
+import '../../design/widgets/toast.dart';
 import '../../design/widgets/track_bar.dart';
 import '../../design/widgets/wavy_slider.dart';
 import '../../l10n/app_localizations.dart';
@@ -58,50 +59,55 @@ class MobileShell extends ConsumerWidget {
     double bottomInset,
   ) {
     final motion = MmMotion.of(context);
-    return Scaffold(
-      backgroundColor: c.bg,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            bottom: navHeight + (hasMedia ? _miniHeight : 0),
-            child: SafeArea(
-              bottom: false,
-              // Musique without the phone's media: A-06 / A-07.
-              child: DeviceMediaGate(
-                active:
-                    location.startsWith('/listen/music') ||
-                    location == Routes.listenHome,
-                child: child,
+    // Toasts sit above the dock (tabs, and the mini player when loaded);
+    // the Scaffold already keeps them off the system bar (bottomInset).
+    return ToastPlacement(
+      bottom: navHeight - bottomInset + (hasMedia ? _miniHeight : 0) + 8,
+      child: Scaffold(
+        backgroundColor: c.bg,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              bottom: navHeight + (hasMedia ? _miniHeight : 0),
+              child: SafeArea(
+                bottom: false,
+                // Musique without the phone's media: A-06 / A-07.
+                child: DeviceMediaGate(
+                  active:
+                      location.startsWith('/listen/music') ||
+                      location == Routes.listenHome,
+                  child: child,
+                ),
               ),
             ),
-          ),
-          // The mini player and the tabs make one dock; the player slides
-          // out of it when something is loaded.
-          AnimatedPositioned(
-            duration: motion.sheetSettle,
-            curve: MmMotion.spring,
-            left: 0,
-            right: 0,
-            bottom: hasMedia ? navHeight - 1 : navHeight - _miniHeight,
-            height: _miniHeight + 1,
-            child: AnimatedOpacity(
-              duration: motion.screen,
-              opacity: hasMedia ? 1 : 0,
-              child: const _MiniPlayer(),
+            // The mini player and the tabs make one dock; the player slides
+            // out of it when something is loaded.
+            AnimatedPositioned(
+              duration: motion.sheetSettle,
+              curve: MmMotion.spring,
+              left: 0,
+              right: 0,
+              bottom: hasMedia ? navHeight - 1 : navHeight - _miniHeight,
+              height: _miniHeight + 1,
+              child: AnimatedOpacity(
+                duration: motion.screen,
+                opacity: hasMedia ? 1 : 0,
+                child: const _MiniPlayer(),
+              ),
             ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: navHeight,
-            child: _TabBar(
-              location: location,
-              bottomInset: bottomInset,
-              attached: hasMedia,
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: navHeight,
+              child: _TabBar(
+                location: location,
+                bottomInset: bottomInset,
+                attached: hasMedia,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
