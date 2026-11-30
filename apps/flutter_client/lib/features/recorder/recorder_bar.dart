@@ -69,6 +69,8 @@ class _RecorderHostState extends ConsumerState<RecorderHost> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 4),
+          // Informative: leaves on its own even with its button.
+          persist: false,
           action: action,
           content: Text(text),
         ),

@@ -55,8 +55,9 @@ void showMmToast(
 }
 
 /// Where the toasts of a shell land: [bottom] above its docked bars, and,
-/// with a [width], in the bottom right corner (Windows) rather than across
-/// the whole width (phone).
+/// with a [width], centred at that width (Windows) rather than across the
+/// whole width (phone). Not in a corner: the rows' buttons sit on the
+/// right.
 class ToastPlacement extends StatelessWidget {
   const ToastPlacement({
     super.key,
@@ -72,14 +73,12 @@ class ToastPlacement extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final right = width == null ? 12.0 : 16.0;
-    final left = width == null
-        ? 12.0
-        : math.max(16.0, MediaQuery.sizeOf(context).width - right - width!);
+    final room = MediaQuery.sizeOf(context).width - 32;
     return Theme(
       data: theme.copyWith(
         snackBarTheme: theme.snackBarTheme.copyWith(
-          insetPadding: EdgeInsets.fromLTRB(left, 0, right, bottom),
+          width: width == null ? null : math.min(width!, room),
+          insetPadding: EdgeInsets.fromLTRB(12, 0, 12, bottom),
         ),
       ),
       child: child,

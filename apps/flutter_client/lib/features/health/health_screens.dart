@@ -1067,6 +1067,8 @@ class MissingSkipListener extends ConsumerWidget {
                   ? t.missingSkipped(skipped.entry.title)
                   : t.missingSkippedLast(skipped.entry.title),
             ),
+            // Informative: leaves on its own even with its button.
+            persist: false,
             action: id == null
                 ? null
                 : SnackBarAction(

@@ -158,6 +158,8 @@ class _ConvertScreenState extends ConsumerState<ConvertScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(text),
+          // Informative: leaves on its own even with its button.
+          persist: false,
           action: action,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 4),
