@@ -231,7 +231,7 @@ But : vérifier sur téléphone, avant de concevoir l’écran mobile, que les p
 **Mesures du 30 novembre 2026** : Redmi Note 10 Pro (M2101K6G), Android 13. Test installé comme « Miarina Media Bêta » (`org.miarina.media.beta`), à côté de l’application du propriétaire, qui n’a pas été touchée. **3 tests réussis.**
 - **Analyse** d’un WAV de 30 s (44,1 kHz) : 1,5 s. BPM 120,05 pour 120 attendus, confiance 1,0, stabilité 1,0, −21,4 LUFS, crête −1,1 dBFS, premier son à 0,50 s pour 0,50 s attendu, fin à 29,55 s, 59 battements pour 59 attendus.
 - **Deux platines simultanées** : après 4 s, A à 3,852 s et B à 3,823 s, soit un écart de **29 ms**.
-- **Tempo +6 %** : rapport mesuré sur 6 s de **1,035** au lieu de 1,06, dans la tolérance du test. Hypothèse : ExoPlayer applique la nouvelle vitesse au son pas encore tamponné, donc une ou deux secondes jouent encore à l’ancienne vitesse. Sans gêne pour un réglage manuel ; à mesurer précisément avant toute synchronisation.
+- **Tempo +6 %** : rapport mesuré sur 6 s de **1,035** au lieu de 1,06, dans la tolérance du test. ExoPlayer applique la nouvelle vitesse au son pas encore tamponné : l’écart (environ 150 ms) correspond à ce tampon. Le test mesure désormais après 1 s (voir l’audit ci-dessous) ; à remesurer au prochain branchement du téléphone.
 - **Auto DJ** : transition complète de A vers B (crossfader à 1, A arrêtée, B en lecture).
 
 Sur Xiaomi (MIUI), l’installation par USB doit être acceptée sur le téléphone, faute de quoi elle échoue avec `INSTALL_FAILED_USER_RESTRICTED`.
@@ -275,7 +275,23 @@ Vérifié :
 - rendus à 892 × 412 et 412 × 892 : platine `tune` ouverte et volet bibliothèque ouvert, en français, anglais et malgache, sans débordement ;
 - 40 tests DJ et suite complète de 421 tests réussis.
 
-**Non vérifié sur téléphone** : appareil non branché. Le test `integration_test/dj_android_test.dart` et un essai de l’écran restent à faire sur le Redmi.
+Sur le Redmi : le test `integration_test/dj_android_test.dart` a réussi (mesures ci-dessus). Une version bêta avec l’écran (`org.miarina.media.beta`) y a été installée pour l’essai du propriétaire ; ses retours sont attendus.
+
+## Audit du module (30 novembre 2026)
+
+Relecture complète du contrôleur, de l’analyse, du canal Android et des écrans. Défauts trouvés et corrigés :
+- **Auto DJ complété par les suggestions (file vide)** : le titre préchargé quittait les suggestions puisqu’il était sur une platine. Le choix suivant changeait donc à chaque battement de l’automate (80 ms), et la seconde platine se rechargeait sans cesse : 6 chargements en 0,5 s dans le test. Le titre préchargé reste désormais le suivant tant qu’il est valable (test ajouté, qui échoue sans la correction).
+- **Erreur de platine répétée** : un moteur renvoie son erreur dans chaque instantané suivant (Android en envoie un à chaque réglage de volume). Chaque instantané coupait de nouveau Auto DJ et réaffichait le bandeau. L’erreur n’est désormais traitée qu’à son apparition (test ajouté).
+- **Annulation d’analyse sur Android** : un seul drapeau d’annulation servait à toutes les analyses. Une nouvelle analyse le remettait à zéro, et une analyse annulée pouvait alors continuer en retardant la suivante. Chaque analyse a maintenant son propre drapeau ; une réponse arrivée après la fermeture est ignorée.
+- **Son bref d’une autre application** (notification qui demande seulement à baisser le son) : il mettait toute la soirée en pause. Android baisse désormais le mélange lui-même et la soirée continue ; un appel ou une autre application de musique arrête toujours les platines.
+- **Annulation pendant un décodeur muet** (disque lent, Windows) : elle attendait le prochain bloc de FFmpeg, jusqu’à 3 min. Le processus est maintenant arrêté dans les 100 ms.
+- **Battements d’un titre chargé avant son analyse** : il n’en recevait jamais, donc la sortie Auto DJ ne se calait pas sur un battement. Ils sont lus dès que l’analyse se termine.
+- **Listes de titres recalculées 10 fois par seconde** pendant la lecture : la table Windows, la bibliothèque et les lignes du téléphone suivaient tout l’état, y compris la position des platines. Elles ne suivent plus que ce qu’elles affichent (`DjState.listView`).
+- **« Oublier » une soirée enregistrée** l’effaçait d’un clic, sans retour possible : une confirmation est demandée (test ajouté, 3 clés de traduction).
+- Logique d’état des lignes dédoublée entre Windows et le téléphone : la table Windows utilise maintenant `djRowState` et `djAnalysisWord`.
+- Mesure du tempo sur Android : le 1,035 relevé venait du son déjà en mémoire tampon, qui joue encore à l’ancienne vitesse. Le test mesure maintenant après 1 s de stabilisation.
+
+Vérifié après correction : `flutter analyze` sans remarque ; 43 tests DJ et suite complète de 424 tests réussis (15 ignorés, comme avant) ; exécutable Windows et APK bêta arm64 compilés. Non vérifié sur téléphone : appareil non branché pendant l’audit (`integration_test/dj_android_test.dart` à relancer, avec la nouvelle mesure du tempo).
 
 ## Correspondance avec le cahier des charges
 

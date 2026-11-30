@@ -9063,6 +9063,24 @@ abstract class L10n {
   /// **'Renommer cette soirée…'**
   String get djRenameSession;
 
+  /// No description provided for @djForgetSessionQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'OUBLIER CETTE SOIRÉE ?'**
+  String get djForgetSessionQ;
+
+  /// No description provided for @djForgetSessionBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sa file d’attente, son historique et ses réglages sont effacés. Vos musiques et vos autres soirées ne sont pas touchées.'**
+  String get djForgetSessionBody;
+
+  /// No description provided for @djForgetSessionGo.
+  ///
+  /// In fr, this message translates to:
+  /// **'OUBLIER'**
+  String get djForgetSessionGo;
+
   /// No description provided for @djForgetSession.
   ///
   /// In fr, this message translates to:

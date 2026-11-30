@@ -5481,6 +5481,16 @@ class L10nMg extends L10n {
   String get djRenameSession => 'Ovay anarana ity fety ity…';
 
   @override
+  String get djForgetSessionQ => 'HADINOINA VE ITY FETY ITY ?';
+
+  @override
+  String get djForgetSessionBody =>
+      'Voafafa ny laharam-piandrasany, ny tantarany ary ny fandrindrana azy. Tsy voakasika ny mozikanao sy ireo fety hafa.';
+
+  @override
+  String get djForgetSessionGo => 'HADINOY';
+
+  @override
   String djForgetSession(String name) {
     return 'Hadinoy « $name »';
   }

@@ -140,6 +140,27 @@ class DjState {
       : library.where((t) => djInScope(t, analysisScope!));
   int get lead => crossfader < .5 ? 0 : 1;
   bool get playing => decks.any((d) => d.snapshot.isPlaying);
+
+  /// What the track lists show: not the decks' positions, which change ten
+  /// times a second while music plays. Lists select this and rebuild only
+  /// when a title's state, analysis or the leading tempo changes.
+  Object get listView => (
+    library,
+    analyses,
+    analysisErrors,
+    bpmOverrides,
+    played,
+    excluded,
+    excludedArtists,
+    queue,
+    lockedNext,
+    complement,
+    history,
+    decks[0].track?.id,
+    decks[1].track?.id,
+    lead,
+    analysisScope,
+  );
   DjState copy({
     List<DjDeck>? decks,
     List<LibraryItem>? queue,

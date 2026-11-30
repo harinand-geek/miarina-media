@@ -793,6 +793,11 @@ Future<({DjAnalysis analysis, DjWave wave})> _decode(
     timedOut = true;
     process.kill();
   });
+  // A decoder silent for a while (a slow drive) is stopped too: a cancel
+  // does not wait for its next block.
+  final watch = Timer.periodic(const Duration(milliseconds: 100), (_) {
+    if (cancelled()) process.kill();
+  });
   // The log only matters for its final summary: keep its last 16 KB.
   final log = StringBuffer();
   final errors = process.stderr
@@ -840,6 +845,7 @@ Future<({DjAnalysis analysis, DjWave wave})> _decode(
     }
     final code = await process.exitCode;
     await errors;
+    if (cancelled()) throw const FormatException('Analyse annulée');
     if (timedOut) throw const FormatException('Analyse trop longue');
     if (code != 0) throw const FormatException('Fichier non décodable');
     final loudness = parseLoudness(log.toString());
@@ -850,6 +856,7 @@ Future<({DjAnalysis analysis, DjWave wave})> _decode(
     );
   } finally {
     timeout.cancel();
+    watch.cancel();
     process.kill();
   }
 }

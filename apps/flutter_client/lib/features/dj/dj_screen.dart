@@ -525,7 +525,37 @@ class DjSessionPicker extends ConsumerWidget {
         );
         if (name != null) dj.renameSession(name);
       } else if (value.startsWith('delete:')) {
-        await dj.deleteSession(value.substring(7));
+        // A saved party (queue, history, settings) is gone for good: asked.
+        if (!context.mounted) return;
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (context) => _DjDialog(
+            title: L10n.of(context).djForgetSessionQ,
+            heading: djSessionName(
+              L10n.of(context),
+              s.sessions
+                      .where((x) => x.id == value.substring(7))
+                      .firstOrNull
+                      ?.name ??
+                  '',
+            ),
+            body: L10n.of(context).djForgetSessionBody,
+            actions: [
+              DjFlatButton(
+                label: L10n.of(context).cancel.toUpperCase(),
+                height: 28,
+                muted: true,
+                onTap: () => Navigator.pop(context, false),
+              ),
+              DjFlatButton(
+                label: L10n.of(context).djForgetSessionGo,
+                height: 28,
+                onTap: () => Navigator.pop(context, true),
+              ),
+            ],
+          ),
+        );
+        if (ok == true) await dj.deleteSession(value.substring(7));
       }
     }
 

@@ -64,7 +64,10 @@ class DjAudioChannel(
   private var focus: AudioFocusRequest? = null
   private var noisyRegistered = false
   private val analysis = Executors.newSingleThreadExecutor()
-  private val cancelled = AtomicBoolean(false)
+  /** Cancel flag of the analysis asked last: a late cancel never reaches
+   *  the next one, and a cancelled one never runs on. */
+  @Volatile private var job = AtomicBoolean(false)
+  private var disposed = false
 
   init {
     methods.setMethodCallHandler(this)
@@ -145,9 +148,11 @@ class DjAudioChannel(
   private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
     main.post {
       when (change) {
+        // A short sound that only asks to duck (a notification): Android
+        // lowers the mix by itself; the party goes on.
+        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> Unit
         AudioManager.AUDIOFOCUS_LOSS,
-        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
-        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
           // A call, an alarm, another app: both decks stop; resuming is the
           // user's choice (no stale transition restarts by itself).
           decks.forEach { it?.pause() }
@@ -254,10 +259,12 @@ class DjAudioChannel(
       }
       "analyse" -> {
         val uri = call.argument<String>("uri") ?: return result.error("args", "uri", null)
-        cancelled.set(false)
+        job.set(true)
+        val cancelled = AtomicBoolean(false).also { job = it }
         analysis.execute {
-          val out = runCatching { analyse(uri) }
+          val out = runCatching { analyse(uri, cancelled) }
           main.post {
+            if (disposed) return@post
             out.fold(
               { result.success(it) },
               { result.error("analysis", it.message ?: "Fichier non décodable", null) },
@@ -265,12 +272,15 @@ class DjAudioChannel(
           }
         }
       }
-      "cancelAnalysis" -> { cancelled.set(true); result.success(null) }
+      "cancelAnalysis" -> { job.set(true); result.success(null) }
       else -> result.notImplemented()
     }
   }
 
   fun dispose() {
+    disposed = true
+    job.set(true)
+    main.removeCallbacks(ticker)
     decks.forEach { it?.release() }
     release()
     analysis.shutdownNow()
@@ -327,7 +337,7 @@ class DjAudioChannel(
     }
   }
 
-  private fun analyse(uri: String): Map<String, Any?> {
+  private fun analyse(uri: String, cancelled: AtomicBoolean): Map<String, Any?> {
     val extractor = MediaExtractor()
     try {
       if (uri.startsWith("content://")) extractor.setDataSource(context, Uri.parse(uri), null)
@@ -341,7 +351,7 @@ class DjAudioChannel(
       codec.configure(format, null, null, 0)
       codec.start()
       try {
-        return decode(extractor, codec, format)
+        return decode(extractor, codec, format, cancelled)
       } finally {
         codec.stop()
         codec.release()
@@ -351,7 +361,12 @@ class DjAudioChannel(
     }
   }
 
-  private fun decode(extractor: MediaExtractor, codec: MediaCodec, input: MediaFormat): Map<String, Any?> {
+  private fun decode(
+    extractor: MediaExtractor,
+    codec: MediaCodec,
+    input: MediaFormat,
+    cancelled: AtomicBoolean,
+  ): Map<String, Any?> {
     var fs = input.getInteger(MediaFormat.KEY_SAMPLE_RATE).toDouble()
     var channels = input.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
     var float = false

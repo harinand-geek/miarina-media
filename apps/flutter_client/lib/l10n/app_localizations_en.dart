@@ -5419,6 +5419,16 @@ class L10nEn extends L10n {
   String get djRenameSession => 'Rename this party…';
 
   @override
+  String get djForgetSessionQ => 'FORGET THIS PARTY?';
+
+  @override
+  String get djForgetSessionBody =>
+      'Its queue, history and settings are erased. Your music and your other parties are not touched.';
+
+  @override
+  String get djForgetSessionGo => 'FORGET';
+
+  @override
   String djForgetSession(String name) {
     return 'Forget “$name”';
   }

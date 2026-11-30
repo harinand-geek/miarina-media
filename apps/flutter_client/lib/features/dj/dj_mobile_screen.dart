@@ -1146,7 +1146,9 @@ List<Widget> _librarySlivers(
   required VoidCallback? onLoaded,
 }) {
   final t = L10n.of(context);
-  final s = ref.watch(djProvider);
+  // Not the deck positions: playback does not refilter the library.
+  ref.watch(djProvider.select((s) => s.listView));
+  final s = ref.read(djProvider);
   final dj = ref.read(djProvider.notifier);
   Future<void> load(int deck, LibraryItem track) async {
     await djLoadTrack(context, ref, deck, track);
@@ -1555,7 +1557,8 @@ class _TrackRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
-    final s = ref.watch(djProvider);
+    ref.watch(djProvider.select((s) => s.listView));
+    final s = ref.read(djProvider);
     final dj = ref.read(djProvider.notifier);
     final (tag, tagColor) = djRowState(t, s, track);
     final (word, wordColor) = djAnalysisWord(t, s, track);

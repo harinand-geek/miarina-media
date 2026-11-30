@@ -144,6 +144,9 @@ void main() {
 
     // Tempo +6 % on B: it runs 1.06 times as fast as A.
     await b.setSpeed(1.06);
+    // The audio already buffered plays at the old speed: measure once the
+    // new one is heard (the first run, measured at once, read 1.035).
+    await Future<void>.delayed(const Duration(seconds: 1));
     final a0 = a.current.position, b0 = b.current.position;
     await Future<void>.delayed(const Duration(seconds: 6));
     final ratio =

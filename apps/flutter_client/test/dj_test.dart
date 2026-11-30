@@ -223,6 +223,51 @@ void main() {
     expect(container.read(djProvider).queue.single.id, 1);
   });
 
+  test('suggestions completing an empty queue preload one title, once', () async {
+    final dj = await setup();
+    dj.complement(true);
+    await dj.auto(true);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(decks[0].current.isPlaying, isTrue);
+    // The preloaded title leaves the suggestions (it is on a deck): it must
+    // stay the next one, not be swapped at every tick.
+    expect(decks[1].opened.length, 1);
+    final next = decks[1].opened.single.title;
+    decks[0].emit(
+      decks[0].current.copyWith(position: const Duration(seconds: 239)),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final s = container.read(djProvider);
+    expect(s.transitioning, isTrue);
+    expect(decks[1].current.isPlaying, isTrue);
+    expect(decks[1].opened.single.title, next);
+  });
+
+  test('a deck error is acted on once, not at every later snapshot', () async {
+    final dj = await setup();
+    await dj.load(0, track(1, 'One'));
+    await dj.load(1, track(2, 'Two'));
+    final failed = decks[0].current.copyWith(
+      error: const PlaybackError('decoder'),
+    );
+    decks[0].emit(failed);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    int errors() => container
+        .read(djProvider)
+        .history
+        .where((h) => h.status == DjHistoryStatus.error)
+        .length;
+    expect(errors(), 1);
+    expect(container.read(djProvider).message?.notice, DjNotice.audioError);
+    dj.dismissMessage();
+    // The engine repeats its error with each change (here the mix volume):
+    // no new history entry, no new banner.
+    decks[0].emit(failed.copyWith(volume: .5));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(errors(), 1);
+    expect(container.read(djProvider).message, isNull);
+  });
+
   test(
     'saved queue preserves duplicate occurrences and restores silently',
     () async {
@@ -312,6 +357,63 @@ void main() {
       }
     },
   );
+
+  testWidgets('forgetting a saved party is asked first', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final store = FakeSettingsStore();
+    final now = DateTime(2026, 11, 30).millisecondsSinceEpoch;
+    store.values['dj.sessions.v1'] = {
+      'current': djDefaultSession,
+      'list': [
+        {'id': djDefaultSession, 'name': '', 'updated': now},
+        {'id': '42', 'name': 'Anniversaire', 'updated': now},
+      ],
+    };
+    store.values['dj.session.v1.42'] = {'queue': <int>[]};
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          djSupportedProvider.overrideWithValue(true),
+          djDecoderProvider.overrideWith((ref) async => null),
+          playlistsProvider.overrideWith((ref) async => []),
+          libraryApiProvider.overrideWithValue(FakeLibraryApi([])),
+          settingsStoreProvider.overrideWithValue(store),
+        ],
+        child: MaterialApp(
+          theme: buildMmTheme(MmColors.dark),
+          locale: const Locale('fr'),
+          localizationsDelegates: [
+            L10n.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: L10n.supportedLocales,
+          home: const Scaffold(body: DjScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> forget() async {
+      await tester.tap(find.byTooltip('Soirées enregistrées'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Oublier « Anniversaire »'));
+      await tester.pumpAndSettle();
+      expect(find.text('OUBLIER CETTE SOIRÉE ?'), findsOneWidget);
+    }
+
+    await forget();
+    await tester.tap(find.text('ANNULER'));
+    await tester.pumpAndSettle();
+    expect(store.values['dj.session.v1.42'], isA<Map>());
+    await forget();
+    await tester.tap(find.text('OUBLIER'));
+    await tester.pumpAndSettle();
+    expect(store.values['dj.session.v1.42'], isNull);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets(
     'an audible deck asks before replacing; a manual move offers to resume Auto DJ',

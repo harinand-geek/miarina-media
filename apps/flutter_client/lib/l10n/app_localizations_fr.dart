@@ -5464,6 +5464,16 @@ class L10nFr extends L10n {
   String get djRenameSession => 'Renommer cette soirée…';
 
   @override
+  String get djForgetSessionQ => 'OUBLIER CETTE SOIRÉE ?';
+
+  @override
+  String get djForgetSessionBody =>
+      'Sa file d’attente, son historique et ses réglages sont effacés. Vos musiques et vos autres soirées ne sont pas touchées.';
+
+  @override
+  String get djForgetSessionGo => 'OUBLIER';
+
+  @override
   String djForgetSession(String name) {
     return 'Oublier « $name »';
   }

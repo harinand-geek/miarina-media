@@ -598,7 +598,9 @@ class _Table extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(djProvider);
+    // Not the deck positions: playback does not refilter the library.
+    ref.watch(djProvider.select((s) => s.listView));
+    final s = ref.read(djProvider);
     final leadBpm = s.effectiveBpm(s.decks[s.lead].track?.id);
     final needle = search.trim().toLowerCase();
     final rows = [
@@ -614,8 +616,6 @@ class _Table extends ConsumerWidget {
           t,
     ];
     final energy = djEnergyLevels(s.analyses);
-    final onA = s.decks[0].track?.id, onB = s.decks[1].track?.id;
-    final queued = {for (final q in s.queue) q.id};
 
     Widget filter(String label, bool on, VoidCallback onTap) => Padding(
       padding: const EdgeInsets.only(left: 6),
@@ -698,36 +698,14 @@ class _Table extends ConsumerWidget {
                   itemCount: rows.length,
                   itemBuilder: (context, i) {
                     final t = rows[i];
-                    final a = s.analyses[t.id];
-                    final error = s.analysisErrors[t.id];
                     final bpm = s.effectiveBpm(t.id);
-                    final (state, stateColor) = t.missing
-                        ? (L10n.of(context).djRowMissing, DjPro.danger)
-                        : t.id == onA
-                        ? (L10n.of(context).djRowOnDeck('A'), DjPro.deckAStrong)
-                        : t.id == onB
-                        ? (L10n.of(context).djRowOnDeck('B'), DjPro.deckBStrong)
-                        : queued.contains(t.id)
-                        ? (L10n.of(context).djRowQueued, DjPro.fg)
-                        : s.excluded.contains(t.id) || s.artistExcluded(t)
-                        ? (L10n.of(context).djRowExcluded, DjPro.off)
-                        : s.played.contains(t.id)
-                        ? (L10n.of(context).djRowPlayed, DjPro.fg2)
-                        : error != null
-                        ? (L10n.of(context).djRowError, DjPro.danger)
-                        : ('', DjPro.off);
-                    final (
-                      analysisText,
-                      analysisColor,
-                    ) = s.bpmOverrides.containsKey(t.id)
-                        ? (L10n.of(context).djAnaCorrected, DjPro.label)
-                        : error != null
-                        ? (L10n.of(context).djAnaUnavailable, DjPro.danger)
-                        : a == null
-                        ? (L10n.of(context).djAnaPending, DjPro.off)
-                        : a.bpm == null || a.confidence < djReliableConfidence
-                        ? (L10n.of(context).djAnaUncertain, DjPro.warn)
-                        : (L10n.of(context).djAnaReliable, DjPro.label);
+                    final t10n = L10n.of(context);
+                    final (state, stateColor) = djRowState(t10n, s, t);
+                    final (analysisText, analysisColor) = djAnalysisWord(
+                      t10n,
+                      s,
+                      t,
+                    );
                     return _TrackRow(
                       track: t,
                       number: i + 1,

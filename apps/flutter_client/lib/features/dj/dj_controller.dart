@@ -617,6 +617,11 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
               snapshot.source?.uri != Uri.file(expected.path)) {
             return;
           }
+          // An engine repeats its error in every later snapshot (a volume
+          // change of the mix pushes one): it is acted on once.
+          final newError =
+              snapshot.error != null &&
+              state.decks[index].snapshot.error == null;
           _deck(index, state.decks[index].copy(snapshot: snapshot));
           final track = state.decks[index].track;
           // Heard: audible for 10 s (a silent preload never counts).
@@ -630,7 +635,7 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
             _mark(index, track.id, DjHistoryStatus.played);
             _save();
           }
-          if (snapshot.error != null) {
+          if (newError) {
             if (track != null) _mark(index, track.id, DjHistoryStatus.error);
             _cancelAuto();
             state = state.copy(
@@ -785,8 +790,8 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     }
   }
 
-  /// Loads [track] on a deck. A playing deck is never replaced silently:
-  /// without [replace] (the confirmation of the screen) it is refused.
+  /// Tracked beats of [id] from its wave file, kept for the eight last
+  /// loaded titles.
   Future<void> _readBeats(int id) async {
     if (_beats.containsKey(id)) return;
     try {
@@ -802,6 +807,8 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     }
   }
 
+  /// Loads [track] on a deck. A playing deck is never replaced silently:
+  /// without [replace] (the confirmation of the screen) it is refused.
   Future<void> load(int index, LibraryItem track, {bool replace = false}) {
     _cancelAuto();
     if (!state.autoSuspended) state = state.copy(clearMessage: true);
@@ -1053,6 +1060,18 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
     }
     if (state.queue.isNotEmpty) return state.queue.first;
     if (!state.complement) return null;
+    // A suggestion already preloaded stays the next title: on its deck it
+    // has left the suggestions, and choosing again would swap it at every
+    // tick.
+    final waiting = state.decks[1 - state.lead].track;
+    if (waiting != null &&
+        waiting.id == _preparedId &&
+        !waiting.missing &&
+        !state.excluded.contains(waiting.id) &&
+        !state.artistExcluded(waiting) &&
+        !state.played.contains(waiting.id)) {
+      return waiting;
+    }
     final choices = djSuggestions(state);
     return choices.isEmpty ? null : choices.first.track;
   }
@@ -1497,6 +1516,11 @@ class DjController extends Notifier<DjState> implements DjAudioOwner {
               try {
                 await writeWaveFile(wavePath, result.wave);
                 ref.invalidate(djWaveProvider(track.id));
+                // A title loaded before its analysis gets its beats now.
+                _beats.remove(track.id);
+                if (state.decks.any((d) => d.track?.id == track.id)) {
+                  unawaited(_readBeats(track.id));
+                }
               } on FileSystemException {
                 // No cache: the decks show the overview instead.
               }

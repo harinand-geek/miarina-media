@@ -2869,6 +2869,9 @@
   "djSavedSessions": "Soirées enregistrées",
   "djNewSession": "Nouvelle soirée…",
   "djRenameSession": "Renommer cette soirée…",
+  "djForgetSessionQ": "OUBLIER CETTE SOIRÉE ?",
+  "djForgetSessionBody": "Sa file d’attente, son historique et ses réglages sont effacés. Vos musiques et vos autres soirées ne sont pas touchées.",
+  "djForgetSessionGo": "OUBLIER",
   "djForgetSession": "Oublier « {name} »",
   "@djForgetSession": {
     "placeholders": {
